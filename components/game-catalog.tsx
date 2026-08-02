@@ -1,0 +1,27 @@
+'use client'
+
+import { GameCard } from '@/components/game-card'
+import { GAMES } from '@/lib/games'
+
+export function GameCatalog() {
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-14">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            Puzzle Catalog
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {GAMES.length} logic games · pick a difficulty and dive in
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {GAMES.map((game) => (
+          <GameCard key={game.id} game={game} />
+        ))}
+      </div>
+    </section>
+  )
+}
