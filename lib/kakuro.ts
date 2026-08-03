@@ -204,7 +204,7 @@ export function checkKakuroWin(grid: KakuroCell[][]): boolean {
           const seen = new Set<number>()
           let cur = c + 1
           while (cur < grid[r].length && grid[r][cur].type === 'white') {
-            const v = (grid[r][cur] as any).value
+            const v = (grid[r][cur] as Extract<KakuroCell, { type: 'white' }>).value
             if (!v) return false
             if (seen.has(v)) return false
             seen.add(v)
@@ -219,7 +219,7 @@ export function checkKakuroWin(grid: KakuroCell[][]): boolean {
           const seen = new Set<number>()
           let cur = r + 1
           while (cur < grid.length && grid[cur][c].type === 'white') {
-            const v = (grid[cur][c] as any).value
+            const v = (grid[cur][c] as Extract<KakuroCell, { type: 'white' }>).value
             if (!v) return false
             if (seen.has(v)) return false
             seen.add(v)
@@ -249,7 +249,7 @@ export function getKakuroConflicts(grid: KakuroCell[][]): Set<string> {
           let allFilled = true
           const runCells: string[] = []
           while (cur < grid[r].length && grid[r][cur].type === 'white') {
-            const v = (grid[r][cur] as any).value
+            const v = (grid[r][cur] as Extract<KakuroCell, { type: 'white' }>).value
             const pos = `${r},${cur}`
             runCells.push(pos)
             if (v) {
@@ -282,7 +282,7 @@ export function getKakuroConflicts(grid: KakuroCell[][]): Set<string> {
           let allFilled = true
           const runCells: string[] = []
           while (cur < grid.length && grid[cur][c].type === 'white') {
-            const v = (grid[cur][c] as any).value
+            const v = (grid[cur][c] as Extract<KakuroCell, { type: 'white' }>).value
             const pos = `${cur},${c}`
             runCells.push(pos)
             if (v) {

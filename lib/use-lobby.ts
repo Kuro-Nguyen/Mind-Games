@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/supabase/client'
 import { useAuth } from '@/components/auth-provider'
+import type { Json } from '@/types/supabase'
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
 import { generatePuzzle as generateShikaku, DIFFICULTIES as SHIKAKU_DIFFS } from '@/lib/shikaku'
@@ -85,7 +86,7 @@ export function useLobby(roomCode: string): LobbyState {
   const [guest, setGuest] = useState<PlayerInfo | null>(null)
   const [myReadyState, setMyReadyState] = useState(false)
   const [timeLimit, setTimeLimitState] = useState(600)
-  const [difficulty, setDifficultyState] = useState<'Easy'|'Medium'|'Hard'|'Extreme'>('Medium')
+  const [difficulty, setDifficultyState] = useState<'Easy' | 'Medium' | 'Hard' | 'Extreme'>('Medium')
   const [selectedGames, setSelectedGamesState] = useState<string[]>(['sudoku'])
   const [format, setFormatState] = useState('Best of 1')
 
@@ -98,6 +99,49 @@ export function useLobby(roomCode: string): LobbyState {
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const myDisplayNameRef = useRef('')
   const hasJoinedRef = useRef(false)
+
+  const latestSettingsRef = useRef({
+    timeLimit: 600,
+    difficulty: 'Medium' as 'Easy' | 'Medium' | 'Hard' | 'Extreme',
+    selectedGames: ['sudoku'],
+    format: 'Best of 1',
+    myReadyState: false
+  })
+  const lastTrackedPayloadRef = useRef<string>('')
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+  const syncWorker = useCallback(() => {
+    if (!channelRef.current || !hasJoinedRef.current || !user) return
+
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
+
+    debounceTimerRef.current = setTimeout(async () => {
+      if (!channelRef.current) return
+
+      try {
+        const payload = {
+          userId: user.id,
+          displayName: myDisplayNameRef.current,
+          isReady: latestSettingsRef.current.myReadyState,
+          isHost: isHostRef.current,
+          ...(isHostRef.current && {
+            timeLimit: latestSettingsRef.current.timeLimit,
+            difficulty: latestSettingsRef.current.difficulty,
+            selectedGames: latestSettingsRef.current.selectedGames,
+            format: latestSettingsRef.current.format,
+          })
+        }
+
+        const payloadStr = JSON.stringify(payload)
+        if (lastTrackedPayloadRef.current !== payloadStr) {
+          lastTrackedPayloadRef.current = payloadStr
+          await channelRef.current.track(payload)
+        }
+      } catch (err) {
+        console.error('Presence track error:', err)
+      }
+    }, 800)
+  }, [user])
 
   const CODE = roomCode.toUpperCase()
 
@@ -133,10 +177,10 @@ export function useLobby(roomCode: string): LobbyState {
     }
 
     const firstGame = gamesSequence[0] || 'sudoku'
-    let board_state: any
+    let board_state: Record<string, any>
 
     if (firstGame === 'sudoku') {
-      const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as any)
+      const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
       board_state = { puzzle, solution, timeLimit, gameType: firstGame }
     } else if (firstGame === 'minesweeper') {
       const diff = MINESWEEPER_DIFFS[difficulty.toLowerCase() as keyof typeof MINESWEEPER_DIFFS]
@@ -161,7 +205,7 @@ export function useLobby(roomCode: string): LobbyState {
       const state = generateBinairo(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }
     } else {
-      const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as any)
+      const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
       board_state = { puzzle, solution, timeLimit, gameType: 'sudoku' }
     }
 
@@ -173,9 +217,11 @@ export function useLobby(roomCode: string): LobbyState {
       selectedGames,
       scores: {
         [user!.id]: 0,
+        ...(guest?.userId ? { [guest.userId]: 0 } : {})
       },
       readyForNext: {
         [user!.id]: false,
+        ...(guest?.userId ? { [guest.userId]: false } : {})
       },
       rematch: {}
     }
@@ -183,35 +229,40 @@ export function useLobby(roomCode: string): LobbyState {
     const { error: updateError } = await supabase
       .from('pvp_matches')
       .update({
-        board_state,
-        round_scores,
+        board_state: board_state as unknown as Json,
+        round_scores: round_scores as unknown as Json,
         started_at: new Date().toISOString(),
         status: 'playing',
-        game_type: board_state.gameType,
+        game_type: board_state.gameType as string,
       })
       .eq('id', matchIdRef.current)
-      
+
     if (updateError) {
       console.error('Failed to start match:', updateError)
       hasStartedRef.current = false // Allow retrying
-      // @ts-ignore
-      alert('Failed to start match: ' + updateError.message)
+      window.alert('Failed to start match: ' + updateError.message)
       return
     }
-    
+
     // Notify the guest via broadcast
     if (channelRef.current) {
-      channelRef.current.send({
-        type: 'broadcast',
-        event: 'match_start',
-        payload: { matchId: matchIdRef.current },
-      })
+      try {
+        await channelRef.current.send({
+          type: 'broadcast',
+          event: 'match_start',
+          payload: { matchId: matchIdRef.current },
+        })
+
+        // Wait a tiny bit to ensure the WebSocket buffer flushes
+        // before we navigate away (which unmounts and removes the channel)
+        await new Promise(resolve => setTimeout(resolve, 300))
+      } catch (err) {
+        console.error('Broadcast failed:', err)
+      }
     }
-    
-    // Host redirects after a short delay to ensure broadcast is sent
-    setTimeout(() => {
-      router.push(`/pvp/${matchIdRef.current}`)
-    }, 200)
+
+    // Host redirects after broadcast is confirmed
+    router.push(`/pvp/${matchIdRef.current}`)
   }
 
   // ── Presence sync handler ─────────────────────────────────
@@ -226,10 +277,15 @@ export function useLobby(roomCode: string): LobbyState {
         if (!meta) continue
         if (meta.isHost) {
           foundHost = presenceToPlayer(meta)
-          if (meta.timeLimit) setTimeLimitState(prev => prev !== meta.timeLimit ? meta.timeLimit! : prev)
-          if (meta.difficulty) setDifficultyState(prev => prev !== meta.difficulty ? meta.difficulty! : prev)
-          if (meta.selectedGames) setSelectedGamesState(prev => JSON.stringify(prev) !== JSON.stringify(meta.selectedGames) ? meta.selectedGames! : prev)
-          if (meta.format) setFormatState(prev => prev !== meta.format ? meta.format! : prev)
+          // The host should never overwrite its own local settings with stale network state.
+          // This prevents a "state ping-pong" rate-limit loop where the Host updates state,
+          // then reads its old state back from the network and reverts itself.
+          if (!isHostRef.current) {
+            if (meta.timeLimit) setTimeLimitState(prev => prev !== meta.timeLimit ? meta.timeLimit! : prev)
+            if (meta.difficulty) setDifficultyState(prev => prev !== meta.difficulty ? meta.difficulty! : prev)
+            if (meta.selectedGames) setSelectedGamesState(prev => JSON.stringify(prev) !== JSON.stringify(meta.selectedGames) ? meta.selectedGames! : prev)
+            if (meta.format) setFormatState(prev => prev !== meta.format ? meta.format! : prev)
+          }
         } else {
           foundGuest = presenceToPlayer(meta)
         }
@@ -291,7 +347,7 @@ export function useLobby(roomCode: string): LobbyState {
           return
         }
 
-        currentMatchId = (created as any).id
+        currentMatchId = created.id
         currentIsHost = true
       } else {
         // c) Guest or returning host
@@ -336,7 +392,7 @@ export function useLobby(roomCode: string): LobbyState {
         .single()
 
       const displayName =
-        (profile as any)?.display_name ||
+        profile?.display_name ||
         user.email?.split('@')[0] ||
         'Player'
       myDisplayNameRef.current = displayName
@@ -397,33 +453,42 @@ export function useLobby(roomCode: string): LobbyState {
     const newReady = !myReadyRef.current
     myReadyRef.current = newReady
     setMyReadyState(newReady)
-  }, [])
 
-  // ── 3. setTimeLimit ──────────────────────────────────────
+    latestSettingsRef.current.myReadyState = newReady
+    syncWorker()
+  }, [syncWorker])
+
+  // ── 3. setTimeLimit & Stable Setters ─────────────────────
 
   const setTimeLimit = useCallback(async (limit: number) => {
     if (!channelRef.current || !isHostRef.current) return
     setTimeLimitState(limit)
-  }, [])
+    latestSettingsRef.current.timeLimit = limit
+    syncWorker()
+  }, [syncWorker])
 
-  // ── Sync Presence on State Change (Debounced) ────────────
-  useEffect(() => {
-    if (!channelRef.current || !hasJoinedRef.current) return
-    const timer = setTimeout(() => {
-      if (!channelRef.current || !user) return
-      channelRef.current.track({
-        userId: user.id,
-        displayName: myDisplayNameRef.current,
-        isReady: myReadyRef.current,
-        isHost: isHostRef.current,
-        timeLimit: isHostRef.current ? timeLimit : undefined,
-        difficulty: isHostRef.current ? difficulty : undefined,
-        selectedGames: isHostRef.current ? selectedGames : undefined,
-        format: isHostRef.current ? format : undefined,
-      } satisfies PresenceMeta).catch(err => console.error('Presence track error:', err))
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [timeLimit, difficulty, selectedGames, format, myReadyState])
+  const setDifficulty = useCallback(async (diff: 'Easy' | 'Medium' | 'Hard' | 'Extreme') => {
+    if (!channelRef.current || !isHostRef.current) return
+    setDifficultyState(diff)
+    latestSettingsRef.current.difficulty = diff
+    syncWorker()
+  }, [syncWorker])
+
+  const setSelectedGames = useCallback(async (games: string[]) => {
+    if (!channelRef.current || !isHostRef.current) return
+    setSelectedGamesState(games)
+    latestSettingsRef.current.selectedGames = games
+    syncWorker()
+  }, [syncWorker])
+
+  const setFormat = useCallback(async (newFormat: string) => {
+    if (!channelRef.current || !isHostRef.current) return
+    setFormatState(newFormat)
+    latestSettingsRef.current.format = newFormat
+    syncWorker()
+  }, [syncWorker])
+
+
 
   return {
     isLoading,
@@ -437,20 +502,11 @@ export function useLobby(roomCode: string): LobbyState {
     timeLimit,
     setTimeLimit,
     difficulty,
-    setDifficulty: async (diff: 'Easy'|'Medium'|'Hard'|'Extreme') => {
-      if (!channelRef.current || !isHostRef.current) return
-      setDifficultyState(diff)
-    },
+    setDifficulty,
     selectedGames,
-    setSelectedGames: async (games: string[]) => {
-      if (!channelRef.current || !isHostRef.current) return
-      setSelectedGamesState(games)
-    },
+    setSelectedGames,
     format,
-    setFormat: async (newFormat: string) => {
-      if (!channelRef.current || !isHostRef.current) return
-      setFormatState(newFormat)
-    },
+    setFormat,
     toggleReady,
     startMatch,
   }

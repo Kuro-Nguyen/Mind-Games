@@ -1,6 +1,6 @@
 'use client'
 
-import { use } from 'react'
+import { use, useEffect } from 'react'
 import { useAuth } from '@/components/auth-provider'
 import { Scoreboard } from '@/components/pvp/scoreboard'
 import { PvpPuzzleBoard } from '@/components/pvp/puzzle-board'

@@ -104,10 +104,8 @@ export function usePvpGame(matchId: string): PvpGameState {
       .from('pvp_matches')
       .update({
         winner_id: user.id,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         status: 'finished',
         finished_at: new Date().toISOString(),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       })
       .eq('id', matchId)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,10 +119,8 @@ export function usePvpGame(matchId: string): PvpGameState {
     await supabase
       .from('pvp_matches')
       .update({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         status: 'draw',
         finished_at: new Date().toISOString(),
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
       })
       .eq('id', matchId)
   }
@@ -157,7 +153,6 @@ export function usePvpGame(matchId: string): PvpGameState {
 
       if (cancelled) return
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const row = match
       const myIsPlayer1 = row.player_1 === user.id
       setIsPlayer1(myIsPlayer1)
@@ -197,7 +192,6 @@ export function usePvpGame(matchId: string): PvpGameState {
           .select('display_name')
           .eq('id', opponentId)
           .single()
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const name = (oppProfile)?.display_name || 'Opponent'
         setOpponent({
           userId: opponentId,
@@ -212,7 +206,6 @@ export function usePvpGame(matchId: string): PvpGameState {
         .select('display_name')
         .eq('id', user.id)
         .single()
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setMyDisplayName((myProfile)?.display_name || user.email?.split('@')[0] || 'You')
 
       // Compute time remaining from started_at (server-sync)
@@ -227,7 +220,7 @@ export function usePvpGame(matchId: string): PvpGameState {
           timerRef.current = setInterval(() => {
             setSecondsLeft((s) => {
               if (s <= 1) {
-                clearInterval(timerRef.current!)
+                if (timerRef.current) clearInterval(timerRef.current)
                 handleDraw()
                 return 0
               }

@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createClient } from '@/supabase/client'
 import { useAuth } from '@/components/auth-provider'
 import type { SudokuGrid } from '@/lib/sudoku'
+import type { Json } from '@/types/supabase'
 
 /** The shape we persist in `current_state` JSONB. */
 export interface SavedSudokuState {
@@ -86,32 +87,30 @@ export function useGameSession({
     }
 
     let cancelled = false
-    ;(async () => {
-      const { data, error } = await supabase
-        .from('game_sessions')
-        .select('id, current_state, time_elapsed')
-        .eq('user_id', user.id)
-        .eq('game_type', gameType)
-        .eq('is_completed', false)
-        .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+      ; (async () => {
+        const { data, error } = await supabase
+          .from('game_sessions')
+          .select('id, current_state, time_elapsed')
+          .eq('user_id', user.id)
+          .eq('game_type', gameType)
+          .eq('is_completed', false)
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
 
-      if (cancelled) return
+        if (cancelled) return
 
-      if (!error && data) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const row = data as any
-        setSessionId(row.id)
-        sessionIdRef.current = row.id
-        const state = row.current_state as SavedSudokuState | null
-        if (state?.board && state?.puzzle && state?.solution) {
-          setRestoredState(state)
-          setRestoredTime(row.time_elapsed ?? 0)
+        if (!error && data) {
+          setSessionId(data.id)
+          sessionIdRef.current = data.id
+          const state = data.current_state as unknown as SavedSudokuState | null
+          if (state?.board && state?.puzzle && state?.solution) {
+            setRestoredState(state)
+            setRestoredTime(data.time_elapsed ?? 0)
+          }
         }
-      }
-      setIsLoadingSession(false)
-    })()
+        setIsLoadingSession(false)
+      })()
 
     return () => {
       cancelled = true
@@ -129,8 +128,7 @@ export function useGameSession({
           user_id: user.id,
           game_type: gameType,
           difficulty,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          current_state: state as unknown as any,
+          current_state: state as unknown as Json,
           time_elapsed: 0,
           is_completed: false,
         })
@@ -160,8 +158,7 @@ export function useGameSession({
         await supabase
           .from('game_sessions')
           .update({
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            current_state: pendingState.current as unknown as any,
+            current_state: pendingState.current as unknown as Json,
             time_elapsed: pendingTime.current,
           })
           .eq('id', sessionIdRef.current)
@@ -179,8 +176,7 @@ export function useGameSession({
         void supabase
           .from('game_sessions')
           .update({
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            current_state: pendingState.current as unknown as any,
+            current_state: pendingState.current as unknown as Json,
             time_elapsed: pendingTime.current,
           })
           .eq('id', sessionIdRef.current)

@@ -1,6 +1,6 @@
 'use client'
 
-import { use } from 'react'
+import { use, useEffect } from 'react'
 import { Lock, Play } from 'lucide-react'
 import { LobbyHeader } from '@/components/lobby/lobby-header'
 import { RoomSettings } from '@/components/lobby/room-settings'
