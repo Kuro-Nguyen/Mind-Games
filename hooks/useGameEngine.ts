@@ -71,13 +71,13 @@ export interface UseGameEngineReturn<TState> {
   myDisplayName: string
   isPlayer1: boolean
   secondsLeft: number
-  
+
   matchResult: GameResult
   roundResult: GameResult
   roundScores: RoundScores | null
   countdown: number | null
   opponentStatus: OpponentStatus
-  
+
   submitWin: () => Promise<void>
   toggleNextRoundReady: () => void
   toggleRematch: () => void
@@ -114,11 +114,11 @@ export function useGameEngine<TState>({
   const [myDisplayName, setMyDisplayName] = useState('You')
   const [isPlayer1, setIsPlayer1] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(PVP_TIME_LIMIT_DEFAULT)
-  
+
   const [matchResult, setMatchResult] = useState<GameResult>(null)
   const [roundResult, setRoundResult] = useState<GameResult>(null)
   const [roundScores, setRoundScores] = useState<RoundScores | null>(null)
-  
+
   const [countdown, setCountdown] = useState<number | null>(3)
   const [opponentStatus, setOpponentStatus] = useState<OpponentStatus>('solving')
 
@@ -127,7 +127,7 @@ export function useGameEngine<TState>({
   const roundResultRef = useRef<GameResult>(null)
   const roundScoresRef = useRef<RoundScores | null>(null)
   const countdownRef = useRef<number | null>(3)
-  
+
   const matchChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
@@ -138,12 +138,12 @@ export function useGameEngine<TState>({
     matchResultRef.current = result
     setMatchResult(result)
   }
-  
+
   function setRoundResultState(result: GameResult) {
     roundResultRef.current = result
     setRoundResult(result)
   }
-  
+
   function setRoundScoresState(scores: RoundScores | null) {
     roundScoresRef.current = scores
     setRoundScores(scores)
@@ -170,13 +170,13 @@ export function useGameEngine<TState>({
     hasWonRef.current = true
 
     if (timerRef.current) clearInterval(timerRef.current)
-    
+
     const scoresObj = roundScoresRef.current?.scores || {}
     const currentScore = (scoresObj[user.id] || 0) + 1
     const formatN = roundScoresRef.current?.format || 1
     const requiredToWin = Math.floor(formatN / 2) + 1
     const isMatchWin = currentScore >= requiredToWin
-    
+
     setRoundResultState('victory')
     if (isMatchWin) {
       setMatchResultState('victory')
@@ -192,33 +192,33 @@ export function useGameEngine<TState>({
     const newRoundScores = { ...roundScoresRef.current, scores: newScores } as RoundScores
     setRoundScoresState(newRoundScores)
 
-    const updateData: Database['public']['Tables']['pvp_matches']['Update'] = { 
-      round_scores: newRoundScores as unknown as Json 
+    const updateData: Database['public']['Tables']['pvp_matches']['Update'] = {
+      round_scores: newRoundScores as unknown as Json
     }
-    
+
     if (isMatchWin) {
       updateData.winner_id = user.id
       updateData.status = 'finished'
       updateData.finished_at = new Date().toISOString()
     }
-    
+
     await supabase
       .from('pvp_matches')
       .update(updateData)
       .eq('id', matchId)
-      
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchId, user?.id, mode])
 
   async function handleDraw() {
     if (matchResultRef.current !== null || roundResultRef.current !== null || mode !== 'pvp' || !matchId) return
-    
+
     setRoundResultState('draw')
 
     const currentRound = roundScoresRef.current?.currentRound || 0
     const formatN = roundScoresRef.current?.format || 1
     const isMatchDraw = currentRound >= formatN - 1
-    
+
     if (isMatchDraw) {
       setMatchResultState('draw')
     }
@@ -236,7 +236,7 @@ export function useGameEngine<TState>({
         updateData.status = 'draw'
         updateData.finished_at = new Date().toISOString()
       }
-      
+
       await supabase
         .from('pvp_matches')
         .update(updateData)
@@ -253,28 +253,28 @@ export function useGameEngine<TState>({
     }
 
     let cancelled = false
-    ;(async () => {
-      const { data, error: fetchError } = await supabase
-        .from('game_sessions')
-        .select('id, current_state, time_elapsed')
-        .eq('user_id', user.id)
-        .eq('game_type', gameType)
-        .eq('difficulty', difficulty)
-        .eq('is_completed', false)
-        .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
+      ; (async () => {
+        const { data, error: fetchError } = await supabase
+          .from('game_sessions')
+          .select('id, current_state, time_elapsed')
+          .eq('user_id', user.id)
+          .eq('game_type', gameType)
+          .eq('difficulty', difficulty)
+          .eq('is_completed', false)
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle()
 
-      if (cancelled) return
+        if (cancelled) return
 
-      if (!fetchError && data) {
-        setSessionId(data.id)
-        sessionIdRef.current = data.id
-        setGameState(data.current_state as TState | null)
-        setRestoredTime(data.time_elapsed ?? 0)
-      }
-      setIsLoading(false)
-    })()
+        if (!fetchError && data) {
+          setSessionId(data.id)
+          sessionIdRef.current = data.id
+          setGameState(data.current_state as TState | null)
+          setRestoredTime(data.time_elapsed ?? 0)
+        }
+        setIsLoading(false)
+      })()
 
     return () => {
       cancelled = true
@@ -318,7 +318,7 @@ export function useGameEngine<TState>({
         setIsLoading(false)
         return
       }
-      
+
       if (match.round_scores) {
         setRoundScoresState(match.round_scores as unknown as RoundScores)
       }
@@ -361,7 +361,7 @@ export function useGameEngine<TState>({
           timerRef.current = setInterval(() => {
             if (countdownRef.current !== null) return // don't tick during countdown
             if (matchResultRef.current !== null || roundResultRef.current !== null) return // don't tick when round is over
-            
+
             setSecondsLeft((s) => {
               if (s <= 1) {
                 if (timerRef.current) clearInterval(timerRef.current)
@@ -387,14 +387,14 @@ export function useGameEngine<TState>({
               if (timerRef.current) clearInterval(timerRef.current)
               setMatchResultState('defeat')
             }
-            
+
             // Sync local score state
             if (roundScoresRef.current) {
-               const newScores = {
-                 ...roundScoresRef.current.scores,
-                 [payload.winnerId]: (roundScoresRef.current.scores[payload.winnerId] || 0) + 1
-               }
-               setRoundScoresState({ ...roundScoresRef.current, scores: newScores })
+              const newScores = {
+                ...roundScoresRef.current.scores,
+                [payload.winnerId]: (roundScoresRef.current.scores[payload.winnerId] || 0) + 1
+              }
+              setRoundScoresState({ ...roundScoresRef.current, scores: newScores })
             }
           }
         })
@@ -408,33 +408,33 @@ export function useGameEngine<TState>({
           }
         })
         .on('broadcast', { event: 'next_round_start' }, ({ payload }) => {
-           // A new round begins
-           setRoundResultState(null)
-           setOpponentStatus('solving')
-           setGameState(payload.boardState)
-           hasWonRef.current = false
-           
-           if (roundScoresRef.current) {
-             setRoundScoresState({
-               ...roundScoresRef.current,
-               currentRound: payload.newCurrentRound,
-               readyForNext: {}
-             })
-           }
-           
-           // Reset timer to original limit
-           const limit = payload.boardState.timeLimit || PVP_TIME_LIMIT_DEFAULT
-           setSecondsLeft(limit)
-           
-           // Trigger countdown
-           setCountdown(3)
-           countdownRef.current = 3
+          // A new round begins
+          setRoundResultState(null)
+          setOpponentStatus('solving')
+          setGameState(payload.boardState)
+          hasWonRef.current = false
+
+          if (roundScoresRef.current) {
+            setRoundScoresState({
+              ...roundScoresRef.current,
+              currentRound: payload.newCurrentRound,
+              readyForNext: {}
+            })
+          }
+
+          // Reset timer to original limit
+          const limit = payload.boardState.timeLimit || PVP_TIME_LIMIT_DEFAULT
+          setSecondsLeft(limit)
+
+          // Trigger countdown
+          setCountdown(3)
+          countdownRef.current = 3
         })
         .on('broadcast', { event: 'do_rematch' }, () => {
-           // Host triggered rematch
-           if (roomCodeRef.current) {
-             router.push(`/lobby/${roomCodeRef.current}`)
-           }
+          // Host triggered rematch
+          if (roomCodeRef.current) {
+            router.push(`/lobby/${roomCodeRef.current}`)
+          }
         })
         .on('broadcast', { event: 'forfeit' }, ({ payload }) => {
           if (payload.forfeiterId !== user.id && matchResultRef.current === null) {
@@ -449,42 +449,42 @@ export function useGameEngine<TState>({
       const presenceChannel = supabase.channel(`match_presence:${matchId}`, {
         config: { presence: { key: user.id } },
       })
-      
+
       presenceChannel
         .on('presence', { event: 'sync' }, () => {
-           const state = presenceChannel.presenceState<PresenceMeta>()
-           let oppReady = false
-           for (const [uid, presences] of Object.entries(state)) {
-             if (uid !== user.id) {
-               const meta = presences[0]
-               if (meta?.isReadyForNext) oppReady = true
-             }
-           }
-           
-           // Determine if host needs to start next round
-           const myMeta = state[user.id]?.[0]
-           const iAmReady = myMeta?.isReadyForNext
-           
-           if (myIsPlayer1 && oppReady && iAmReady && roundResultRef.current !== null && matchResultRef.current === null) {
-              // Both are ready! Host generates the next board.
-              startNextRound()
-           }
-           
-           // Same for rematch
-           let oppRematch = false
-           for (const [uid, presences] of Object.entries(state)) {
-             if (uid !== user.id) {
-               const meta = presences[0]
-               if (meta?.wantsRematch) oppRematch = true
-             }
-           }
-           
-           if (myIsPlayer1 && oppRematch && myMeta?.wantsRematch && matchResultRef.current !== null) {
-              matchChannel.send({ type: 'broadcast', event: 'do_rematch' })
-              if (roomCodeRef.current) {
-                router.push(`/lobby/${roomCodeRef.current}`)
-              }
-           }
+          const state = presenceChannel.presenceState<PresenceMeta>()
+          let oppReady = false
+          for (const [uid, presences] of Object.entries(state)) {
+            if (uid !== user.id) {
+              const meta = presences[0]
+              if (meta?.isReadyForNext) oppReady = true
+            }
+          }
+
+          // Determine if host needs to start next round
+          const myMeta = state[user.id]?.[0]
+          const iAmReady = myMeta?.isReadyForNext
+
+          if (myIsPlayer1 && oppReady && iAmReady && roundResultRef.current !== null && matchResultRef.current === null) {
+            // Both are ready! Host generates the next board.
+            startNextRound()
+          }
+
+          // Same for rematch
+          let oppRematch = false
+          for (const [uid, presences] of Object.entries(state)) {
+            if (uid !== user.id) {
+              const meta = presences[0]
+              if (meta?.wantsRematch) oppRematch = true
+            }
+          }
+
+          if (myIsPlayer1 && oppRematch && myMeta?.wantsRematch && matchResultRef.current !== null) {
+            matchChannel.send({ type: 'broadcast', event: 'do_rematch' })
+            if (roomCodeRef.current) {
+              router.push(`/lobby/${roomCodeRef.current}`)
+            }
+          }
         })
         .on('presence', { event: 'leave' }, ({ leftPresences }) => {
           const currentState = presenceChannel.presenceState<PresenceMeta>()
@@ -517,7 +517,7 @@ export function useGameEngine<TState>({
       if (matchChannelRef.current) supabase.removeChannel(matchChannelRef.current)
       if (presenceChannelRef.current) supabase.removeChannel(presenceChannelRef.current)
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, matchId, mode])
 
   // ── Flush Solo on unmount ──
@@ -541,15 +541,15 @@ export function useGameEngine<TState>({
   async function startNextRound() {
     if (!roundScoresRef.current || !matchId) return
     const nextRoundIndex = roundScoresRef.current.currentRound
-    
+
     const formatN = roundScoresRef.current.format || 1
     const requiredToWin = Math.floor(formatN / 2) + 1
-    
+
     const scores = roundScoresRef.current.scores
     const myScore = scores[user?.id || ''] || 0
     const oppId = Object.keys(scores).find(id => id !== user?.id)
     const oppScore = oppId ? (scores[oppId] || 0) : 0
-    
+
     // 1. Correctly count the wins required for BO3
     const hasWinner = myScore >= requiredToWin || oppScore >= requiredToWin
     const matchWinner = myScore > oppScore ? user.id : (myScore < oppScore && oppId ? oppId : null)
@@ -557,21 +557,21 @@ export function useGameEngine<TState>({
     // Check if match is already over before starting next round
     if (hasWinner || nextRoundIndex >= formatN) {
       if (!user) return
-      
+
       if (matchWinner === user.id) {
-         setMatchResultState('victory')
+        setMatchResultState('victory')
       } else if (matchWinner === oppId) {
-         setMatchResultState('defeat')
+        setMatchResultState('defeat')
       } else {
-         setMatchResultState('draw')
+        setMatchResultState('draw')
       }
-      
+
       await supabase.from('pvp_matches').update({
         status: 'finished',
         winner_id: matchWinner,
         finished_at: new Date().toISOString()
       }).eq('id', matchId)
-      
+
       return
     }
 
@@ -583,7 +583,7 @@ export function useGameEngine<TState>({
       gamesSeq.push(nextGame)
       roundScoresRef.current.gamesSequence = gamesSeq
     }
-    
+
     // Default config assuming Medium diff
     // In a real app we'd save difficulty in pvp_matches, but for now we default to Medium
     // or we can extract difficulty from the current boardState if it was saved.
@@ -591,7 +591,7 @@ export function useGameEngine<TState>({
     let nextBoardState: any
     // @ts-ignore
     const timeLimit = gameState?.timeLimit || PVP_TIME_LIMIT_DEFAULT
-    
+
     if (nextGame === 'sudoku') {
       const { puzzle, solution } = generateSudoku('medium')
       nextBoardState = { puzzle, solution, timeLimit, gameType: nextGame }
@@ -621,22 +621,22 @@ export function useGameEngine<TState>({
       const { puzzle, solution } = generateSudoku('medium')
       nextBoardState = { puzzle, solution, timeLimit, gameType: 'sudoku' }
     }
-    
+
     const newCurrentRound = nextRoundIndex + 1
-    
+
     const newRoundScores = {
-       ...roundScoresRef.current,
-       currentRound: newCurrentRound,
-       readyForNext: {}
+      ...roundScoresRef.current,
+      currentRound: newCurrentRound,
+      readyForNext: {}
     }
-    
+
     // Broadcast immediately so guest loads it
     matchChannelRef.current?.send({
-       type: 'broadcast',
-       event: 'next_round_start',
-       payload: { boardState: nextBoardState, newCurrentRound }
+      type: 'broadcast',
+      event: 'next_round_start',
+      payload: { boardState: nextBoardState, newCurrentRound }
     })
-    
+
     // Host also sets local
     setRoundResultState(null)
     hasWonRef.current = false
@@ -645,24 +645,26 @@ export function useGameEngine<TState>({
     setSecondsLeft(timeLimit)
     setCountdown(3)
     countdownRef.current = 3
-    
+
     // Save to DB
     await supabase.from('pvp_matches').update({
-       board_state: nextBoardState,
-       round_scores: newRoundScores,
-       game_type: nextBoardState.gameType,
-       status: 'playing',
-       started_at: new Date().toISOString()
+      board_state: nextBoardState,
+      round_scores: newRoundScores,
+      game_type: nextBoardState.gameType,
+      status: 'playing',
+      started_at: new Date().toISOString()
     }).eq('id', matchId)
   }
 
   // ── Public Methods ──
   const updateState = useCallback(
     (newState: TState, timeElapsed: number = 0) => {
-      // Don't allow moves during countdown or after match/round ends
-      if (countdownRef.current !== null) return
-      if (matchResultRef.current !== null || roundResultRef.current !== null) return
-      
+      // Chỉ khóa màn hình (Countdown / Hết trận) khi đang ở chế độ PvP
+      if (mode === 'pvp') {
+        if (countdownRef.current !== null) return
+        if (matchResultRef.current !== null || roundResultRef.current !== null) return
+      }
+
       setGameState(newState)
 
       if (mode === 'solo') {
@@ -739,50 +741,50 @@ export function useGameEngine<TState>({
     if (hasWonRef.current || matchResultRef.current !== null || roundResultRef.current !== null) return
     await awardSelfWin()
   }, [mode, awardSelfWin])
-  
+
   const toggleNextRoundReady = useCallback(async () => {
-     if (mode !== 'pvp' || !presenceChannelRef.current) return
-     const state = presenceChannelRef.current.presenceState<PresenceMeta>()
-     const currentState = user?.id ? state[user.id]?.[0] : undefined
-     const newReady = !(currentState?.isReadyForNext)
-     
-     // Optimistically set local roundScores ready state
-     if (roundScoresRef.current && user) {
-        setRoundScoresState({
-           ...roundScoresRef.current,
-           readyForNext: {
-              ...roundScoresRef.current.readyForNext,
-              [user.id]: newReady
-           }
-        })
-     }
-     
-     await presenceChannelRef.current.track({
-        ...currentState,
-        isReadyForNext: newReady
-     })
+    if (mode !== 'pvp' || !presenceChannelRef.current) return
+    const state = presenceChannelRef.current.presenceState<PresenceMeta>()
+    const currentState = user?.id ? state[user.id]?.[0] : undefined
+    const newReady = !(currentState?.isReadyForNext)
+
+    // Optimistically set local roundScores ready state
+    if (roundScoresRef.current && user) {
+      setRoundScoresState({
+        ...roundScoresRef.current,
+        readyForNext: {
+          ...roundScoresRef.current.readyForNext,
+          [user.id]: newReady
+        }
+      })
+    }
+
+    await presenceChannelRef.current.track({
+      ...currentState,
+      isReadyForNext: newReady
+    })
   }, [mode, user])
-  
+
   const toggleRematch = useCallback(async () => {
-     if (mode !== 'pvp' || !presenceChannelRef.current) return
-     const state = presenceChannelRef.current.presenceState<PresenceMeta>()
-     const currentState = user?.id ? state[user.id]?.[0] : undefined
-     const newRematch = !(currentState?.wantsRematch)
-     
-     if (roundScoresRef.current && user) {
-        setRoundScoresState({
-           ...roundScoresRef.current,
-           rematch: {
-              ...roundScoresRef.current.rematch,
-              [user.id]: newRematch
-           }
-        })
-     }
-     
-     await presenceChannelRef.current.track({
-        ...currentState,
-        wantsRematch: newRematch
-     })
+    if (mode !== 'pvp' || !presenceChannelRef.current) return
+    const state = presenceChannelRef.current.presenceState<PresenceMeta>()
+    const currentState = user?.id ? state[user.id]?.[0] : undefined
+    const newRematch = !(currentState?.wantsRematch)
+
+    if (roundScoresRef.current && user) {
+      setRoundScoresState({
+        ...roundScoresRef.current,
+        rematch: {
+          ...roundScoresRef.current.rematch,
+          [user.id]: newRematch
+        }
+      })
+    }
+
+    await presenceChannelRef.current.track({
+      ...currentState,
+      wantsRematch: newRematch
+    })
   }, [mode, user])
 
   // Keep sessionIdRef updated
@@ -803,13 +805,13 @@ export function useGameEngine<TState>({
     myDisplayName,
     isPlayer1,
     secondsLeft,
-    
+
     matchResult,
     roundResult,
     roundScores,
     countdown,
     opponentStatus,
-    
+
     submitWin,
     toggleNextRoundReady,
     toggleRematch,
