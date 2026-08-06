@@ -46,7 +46,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
       <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
           <p className="text-destructive mb-4">{error}</p>
-          <a href="/" className="text-neon-cyan hover:underline">Return to Home</a>
+          <a href="/" className="text-muted-foreground hover:text-foreground hover:underline">Return to Home</a>
         </div>
       </main>
     )
@@ -60,7 +60,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
 
       <div className="mx-auto w-full max-w-6xl px-6 py-10">
         <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-neon-cyan">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
             Private Room
           </p>
           <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight sm:text-4xl">
@@ -92,7 +92,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
           {isHost && bothReady ? (
             <button
               onClick={startMatch}
-              className="flex items-center justify-center gap-2 rounded-xl border border-neon-cyan bg-neon-cyan px-10 py-4 text-base font-bold text-primary-foreground shadow-[0_0_24px_-6px_var(--neon-cyan)] transition-all hover:brightness-110"
+              className="flex items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-10 py-4 text-base font-bold text-primary-foreground transition-all hover:bg-primary/90 subtle-active-button"
             >
               <Play className="h-4 w-4" />
               Start Match
@@ -101,10 +101,10 @@ export default function LobbyPage({ params }: LobbyPageProps) {
             <button
               onClick={toggleReady}
               className={[
-                'flex items-center justify-center gap-2 rounded-xl border px-10 py-4 text-base font-bold transition-all',
+                'flex items-center justify-center gap-2 rounded-xl border px-10 py-4 text-base font-bold transition-all subtle-active-button',
                 myReadyState
-                  ? 'border-neon-emerald bg-neon-emerald text-primary-foreground shadow-[0_0_24px_-6px_var(--neon-emerald)] hover:brightness-110'
-                  : 'border-border bg-card hover:bg-secondary text-foreground'
+                  ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+                  : 'border-border bg-card hover:bg-white/5 text-foreground'
               ].join(' ')}
             >
               {!myReadyState ? (

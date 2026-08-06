@@ -47,7 +47,7 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Binairo puzzle">
       <div 
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border-2 border-border bg-card",
+          "grid select-none overflow-hidden rounded-xl border border-white/10 bg-[#111111]",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -69,14 +69,14 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
                 className={cn(
                   "relative flex aspect-square items-center justify-center border border-border/50 transition-colors",
                   cell.isInitial ? "bg-black/20" : "cursor-pointer hover:bg-secondary",
-                  isConflicted && "bg-neon-rose/20 ring-inset ring-1 ring-neon-rose"
+                  isConflicted && "bg-destructive/20 ring-inset ring-1 ring-destructive"
                 )}
               >
                 {cell.value === 0 && (
                   <div className={cn(
                     "flex h-[60%] w-[60%] items-center justify-center rounded-full",
-                    cell.isInitial ? "bg-neon-cyan shadow-[0_0_10px_rgba(34,211,238,0.5)]" : "bg-neon-cyan/80",
-                    isConflicted && "bg-neon-rose shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                    cell.isInitial ? "bg-primary drop-shadow-sm" : "bg-primary/80",
+                    isConflicted && "bg-destructive drop-shadow-sm"
                   )}>
                     <div className="h-1/2 w-1/2 rounded-full bg-background/80" />
                   </div>
@@ -84,8 +84,8 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
                 {cell.value === 1 && (
                   <div className={cn(
                     "flex h-[60%] w-[60%] items-center justify-center rounded-md",
-                    cell.isInitial ? "bg-neon-emerald shadow-[0_0_10px_rgba(52,211,153,0.5)]" : "bg-neon-emerald/80",
-                    isConflicted && "bg-neon-rose shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                    cell.isInitial ? "bg-emerald-500 drop-shadow-sm" : "bg-emerald-500/80",
+                    isConflicted && "bg-destructive drop-shadow-sm"
                   )}>
                     <div className="h-1/2 w-1/2 rounded-sm bg-background/80" />
                   </div>

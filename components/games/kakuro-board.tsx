@@ -106,7 +106,7 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Kakuro puzzle">
       <div 
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border-2 border-border bg-card",
+          "grid select-none overflow-hidden rounded-xl border border-white/10 bg-[#111111]",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -152,12 +152,12 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
                 onClick={() => setSelected({ row: r, col: c })}
                 className={cn(
                   "relative flex aspect-square cursor-pointer items-center justify-center border border-border/50 text-xl font-medium transition-colors sm:text-2xl",
-                  isSelected ? "bg-neon-cyan/20 ring-inset ring-2 ring-neon-cyan z-10" : "bg-card hover:bg-secondary",
-                  isConflicted && !isSelected && "bg-neon-rose/20 text-neon-rose"
+                  isSelected ? "bg-primary/20 ring-inset ring-2 ring-primary z-10" : "bg-card hover:bg-secondary",
+                  isConflicted && !isSelected && "bg-destructive/20 text-destructive"
                 )}
               >
                 {val ? (
-                  <span className={cn(isConflicted && "text-neon-rose font-bold drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]")}>
+                  <span className={cn(isConflicted && "text-destructive font-bold drop-shadow-sm")}>
                     {val}
                   </span>
                 ) : (
@@ -186,9 +186,9 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
             disabled={disabled}
             className={cn(
               'flex flex-1 items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-all',
-              notesMode
-                ? 'bg-neon-cyan/20 text-neon-cyan border-neon-cyan/50 shadow-[0_0_15px_-3px_var(--neon-cyan)]'
-                : 'bg-card/30 text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground',
+                notesMode
+                  ? 'bg-primary/20 text-primary border-primary/50'
+                  : 'bg-card/30 text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground',
               'disabled:cursor-not-allowed disabled:opacity-40',
             )}
           >

@@ -7,17 +7,17 @@ interface OpponentStatusProps {
 
 const STATUS_MAP: Record<OpponentStatus, { dot: string; text: string; pulse: boolean }> = {
   solving: {
-    dot: 'bg-neon-cyan',
+    dot: 'bg-muted-foreground',
     text: 'Opponent is solving...',
     pulse: true,
   },
   finished: {
-    dot: 'bg-neon-emerald',
+    dot: 'bg-primary',
     text: 'Opponent finished!',
     pulse: false,
   },
   disconnected: {
-    dot: 'bg-neon-rose',
+    dot: 'bg-destructive',
     text: 'Opponent disconnected',
     pulse: false,
   },

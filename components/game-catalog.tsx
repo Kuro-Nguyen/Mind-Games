@@ -5,10 +5,10 @@ import { GAMES } from '@/lib/games'
 
 export function GameCatalog() {
   return (
-    <section className="mx-auto max-w-7xl px-6 py-14">
+    <section className="mx-auto max-w-5xl px-6 py-16">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
             Puzzle Catalog
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -17,7 +17,7 @@ export function GameCatalog() {
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
         {GAMES.map((game) => (
           <GameCard key={game.id} game={game} />
         ))}

@@ -17,7 +17,7 @@ type SudokuBoardProps = {
 
 export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoardProps) {
   return (
-    <div className="grid grid-cols-9 overflow-hidden rounded-lg border-2 border-border bg-background shadow-[0_0_60px_-15px_var(--neon-cyan)]">
+    <div className="grid grid-cols-9 overflow-hidden rounded-lg border-2 border-border bg-card">
       {board.map((rowCells, row) =>
         rowCells.map((cell, col) => {
           const key = `${row}-${col}`
@@ -47,7 +47,7 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                 cell.value ? `, value ${cell.value}` : ', empty'
               }`}
               className={cn(
-                'relative flex aspect-square h-14 w-14 items-center justify-center text-2xl font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 focus-visible:ring-inset',
+                'relative flex aspect-square h-14 w-14 items-center justify-center text-2xl font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-inset',
                 'border-r border-b border-border/40',
                 col === 8 && 'border-r-0',
                 row === 8 && 'border-b-0',
@@ -55,21 +55,21 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                 row % 3 === 2 && row !== 8 && 'border-b-2 border-b-border',
                 // Text colour: conflicts > given > user input
                 isConflict
-                  ? 'text-neon-rose'
+                  ? 'text-rose-400'
                   : cell.given
-                    ? 'text-foreground'
-                    : 'text-neon-cyan',
+                    ? 'text-white font-bold'
+                    : 'text-foreground/70',
                 // Background: conflict > selected > sameValue > inScope > default
                 isConflict && isSelected
-                  ? 'bg-neon-rose/20 ring-1 ring-inset ring-neon-rose/50'
+                  ? 'bg-rose-950/50 ring-1 ring-inset ring-rose-500/50'
                   : isConflict
-                    ? 'bg-neon-rose/10'
+                    ? 'bg-rose-950/30'
                     : isSelected
-                      ? 'bg-neon-cyan/15 ring-1 ring-inset ring-neon-cyan/40'
+                      ? 'bg-white/[0.08] ring-1 ring-inset ring-white/20'
                       : sameValue
-                        ? 'bg-neon-cyan/10'
+                        ? 'bg-white/[0.04]'
                         : inScope
-                          ? 'bg-white/[0.03]'
+                          ? 'bg-white/[0.02]'
                           : 'hover:bg-white/[0.04]',
               )}
             >

@@ -116,7 +116,7 @@ export function ShikakuBoard({
 
   return (
     <div
-      className="inline-grid overflow-hidden rounded-lg border-2 border-border bg-background shadow-[0_0_60px_-15px_var(--neon-cyan)] select-none touch-none"
+      className="inline-grid overflow-hidden rounded-lg border border-white/10 bg-[#111111] select-none touch-none"
       style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
     >
       {grid.map((rowCells, row) =>
@@ -152,12 +152,12 @@ export function ShikakuBoard({
                 'border-r border-b border-border/40',
                 col === size - 1 && 'border-r-0',
                 row === size - 1 && 'border-b-0',
-                isDragHover && 'bg-neon-cyan/20 ring-1 ring-inset ring-neon-cyan',
-                ownerRect && !isDragHover && 'bg-neon-cyan/10',
+                isDragHover && 'bg-primary/20 ring-1 ring-inset ring-primary',
+                ownerRect && !isDragHover && 'bg-primary/10',
               )}
             >
               {clue > 0 ? (
-                <span className={cn('z-10', ownerRect && ownerRect.area !== clue ? 'text-neon-rose' : 'text-neon-cyan')}>
+                <span className={cn('z-10', ownerRect && ownerRect.area !== clue ? 'text-destructive' : 'text-primary')}>
                   {clue}
                 </span>
               ) : null}
@@ -166,7 +166,7 @@ export function ShikakuBoard({
               {ownerRect && !isDragHover && (
                 <div
                   className={cn(
-                    'absolute inset-0 pointer-events-none border-neon-cyan',
+                    'absolute inset-0 pointer-events-none border-primary',
                     isTopEdge && 'border-t-2',
                     isBottomEdge && 'border-b-2',
                     isLeftEdge && 'border-l-2',

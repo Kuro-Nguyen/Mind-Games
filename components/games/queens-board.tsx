@@ -40,7 +40,7 @@ export function QueensBoard({ state, onStateChange, disabled = false }: QueensBo
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Queens puzzle">
       <div 
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border-4 border-foreground bg-card",
+          "grid select-none overflow-hidden rounded-xl border-4 border-foreground bg-[#111111]",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -70,14 +70,14 @@ export function QueensBoard({ state, onStateChange, disabled = false }: QueensBo
                   borderBottom && "border-b-4 border-b-foreground",
                   !borderRight && c < state.width - 1 && "border-r border-r-border/30",
                   !borderBottom && r < state.height - 1 && "border-b border-b-border/30",
-                  isConflicted && "bg-neon-rose/20 ring-inset ring-2 ring-neon-rose z-10"
+                  isConflicted && "bg-destructive/20 ring-inset ring-2 ring-destructive z-10"
                 )}
               >
                 {cell.hasQueen && (
                   <Crown 
                     className={cn(
                       "h-1/2 w-1/2 transition-transform",
-                      isConflicted ? "text-neon-rose drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]" : "text-neon-amber drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]"
+                      isConflicted ? "text-destructive drop-shadow-sm" : "text-primary drop-shadow-sm"
                     )} 
                     strokeWidth={2.5}
                   />

@@ -28,14 +28,14 @@ type GameOption = {
 }
 
 const GAMES: GameOption[] = [
-  { id: 'minesweeper', name: 'Minesweeper', icon: Bomb, colorClass: 'text-neon-cyan' },
-  { id: 'sudoku', name: 'Classic Sudoku', icon: Grid3x3, colorClass: 'text-neon-emerald' },
-  { id: 'water-sort', name: 'Water Sort', icon: FlaskConical, colorClass: 'text-neon-amber' },
-  { id: 'shikaku', name: 'Shikaku', icon: Shapes, colorClass: 'text-neon-rose' },
-  { id: 'kakuro', name: 'Kakuro', icon: Calculator, colorClass: 'text-neon-cyan' },
-  { id: 'queens', name: 'Queens', icon: Crown, colorClass: 'text-neon-emerald' },
-  { id: 'pipes', name: 'Pipes', icon: Network, colorClass: 'text-neon-amber' },
-  { id: 'binairo', name: 'Binairo', icon: ArrowRightLeft, colorClass: 'text-neon-violet' },
+  { id: 'minesweeper', name: 'Minesweeper', icon: Bomb, colorClass: '' },
+  { id: 'sudoku', name: 'Classic Sudoku', icon: Grid3x3, colorClass: '' },
+  { id: 'water-sort', name: 'Water Sort', icon: FlaskConical, colorClass: '' },
+  { id: 'shikaku', name: 'Shikaku', icon: Shapes, colorClass: '' },
+  { id: 'kakuro', name: 'Kakuro', icon: Calculator, colorClass: '' },
+  { id: 'queens', name: 'Queens', icon: Crown, colorClass: '' },
+  { id: 'pipes', name: 'Pipes', icon: Network, colorClass: '' },
+  { id: 'binairo', name: 'Binairo', icon: ArrowRightLeft, colorClass: '' },
 ]
 
 interface RoomSettingsProps {
@@ -91,7 +91,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card">
-            <Settings2 className="h-4 w-4 text-neon-cyan" />
+            <Settings2 className="h-4 w-4 text-foreground" />
           </div>
           <div>
             <h2 className="text-lg font-bold text-foreground">Room Setup</h2>
@@ -121,8 +121,8 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 className={[
                   'rounded-xl border px-3 py-3 text-sm font-semibold transition-colors',
                   active
-                    ? 'border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan'
-                    : 'border-border bg-card/40 text-muted-foreground',
+                    ? 'border-border bg-foreground text-background'
+                    : 'border-border bg-card/40 text-muted-foreground hover:bg-white/5',
                   isHost && !active ? 'hover:border-border/80 hover:text-foreground' : '',
                   !isHost ? 'cursor-default opacity-80' : '',
                 ].join(' ')}
@@ -151,8 +151,8 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 className={[
                   'rounded-xl border px-3 py-3 text-sm font-semibold transition-colors',
                   active
-                    ? 'border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan'
-                    : 'border-border bg-card/40 text-muted-foreground',
+                    ? 'border-border bg-foreground text-background'
+                    : 'border-border bg-card/40 text-muted-foreground hover:bg-white/5',
                   isHost && !active ? 'hover:border-border/80 hover:text-foreground' : '',
                   !isHost ? 'cursor-default opacity-80' : '',
                 ].join(' ')}
@@ -181,8 +181,8 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 className={[
                   'rounded-xl border px-3 py-3 text-sm font-semibold transition-colors',
                   active
-                    ? 'border-neon-rose/50 bg-neon-rose/10 text-neon-rose'
-                    : 'border-border bg-card/40 text-muted-foreground',
+                    ? 'border-border bg-foreground text-background'
+                    : 'border-border bg-card/40 text-muted-foreground hover:bg-white/5',
                   isHost && !active ? 'hover:border-border/80 hover:text-foreground' : '',
                   !isHost ? 'cursor-default opacity-80' : '',
                 ].join(' ')}
@@ -215,24 +215,24 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 onClick={() => toggleGame(game.id)}
                 disabled={!isHost}
                 className={[
-                  'flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors',
+                  'flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors subtle-hover-card',
                   active
-                    ? 'border-neon-cyan/40 bg-neon-cyan/[0.06]'
-                    : 'border-border bg-card/40',
+                    ? 'border-border bg-card/60'
+                    : 'border-border bg-card/10 opacity-60 hover:opacity-100',
                   isHost && !active ? 'hover:border-border/80' : '',
                   !isHost ? 'cursor-default opacity-80' : '',
                 ].join(' ')}
                 aria-pressed={active}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
-                  <Icon className={['h-4 w-4', game.colorClass].join(' ')} />
+                  <Icon className="h-4 w-4 text-foreground" />
                 </span>
                 <span className="flex-1 text-sm font-medium text-foreground">{game.name}</span>
                 <span
                   className={[
                     'flex h-5 w-5 items-center justify-center rounded-md border transition-colors',
                     active
-                      ? 'border-neon-cyan bg-neon-cyan text-primary-foreground'
+                      ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-transparent',
                   ].join(' ')}
                 >
@@ -253,10 +253,10 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
         <button
           onClick={copyLink}
           className={[
-            'flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold transition-all',
+            'flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold transition-all subtle-active-button',
             copied
-              ? 'bg-neon-emerald text-primary-foreground'
-              : 'bg-neon-cyan text-primary-foreground shadow-[0_0_24px_-6px_var(--neon-cyan)] hover:brightness-110',
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-primary text-primary-foreground hover:bg-primary/90',
           ].join(' ')}
         >
           {copied ? (

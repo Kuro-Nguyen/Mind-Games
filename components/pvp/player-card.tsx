@@ -25,14 +25,14 @@ export function PlayerCard({
         className={cn(
           'flex size-11 items-center justify-center overflow-hidden rounded-full ring-1 text-sm font-bold',
           isYou
-            ? 'bg-neon-cyan/20 text-neon-cyan ring-neon-cyan/50'
+            ? 'bg-primary/20 text-foreground ring-primary/50'
             : 'bg-secondary text-foreground ring-border',
         )}
       >
         {avatarInitial}
       </div>
       {isYou && (
-        <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-neon-cyan" />
+        <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-primary" />
       )}
     </div>
   )
@@ -45,7 +45,7 @@ export function PlayerCard({
         <span
           className={cn(
             'text-lg font-semibold tabular-nums leading-none',
-            isYou ? 'text-neon-cyan' : 'text-foreground',
+            isYou ? 'text-foreground' : 'text-foreground',
           )}
         >
           {wins}

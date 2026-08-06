@@ -50,7 +50,7 @@ export function Scoreboard({
         {/* Center — versus + timer */}
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            <Swords className="size-3.5 text-neon-cyan" />
+            <Swords className="size-3.5 text-foreground" />
             PvP · BO{format} · Round {currentRound + 1}
           </div>
           <GameTimer seconds={secondsLeft} />

@@ -19,9 +19,9 @@ export function NumPad({ onInput, onErase, disabled }: NumPadProps) {
           disabled={disabled}
           onClick={() => onInput(n)}
           className={cn(
-            'flex aspect-square items-center justify-center rounded-lg border border-border bg-card/30 text-lg font-medium text-foreground tabular-nums transition-all duration-150 outline-none',
-            'hover:border-neon-cyan/40 hover:bg-neon-cyan/10 hover:text-neon-cyan',
-            'focus-visible:ring-2 focus-visible:ring-neon-cyan/60',
+            'flex aspect-square items-center justify-center rounded-lg border border-border bg-card text-lg font-medium text-foreground tabular-nums transition-all duration-150 outline-none',
+            'hover:border-foreground/30 hover:bg-white/5',
+            'focus-visible:ring-2 focus-visible:ring-foreground/50',
             'disabled:cursor-not-allowed disabled:opacity-40',
           )}
         >
@@ -33,13 +33,13 @@ export function NumPad({ onInput, onErase, disabled }: NumPadProps) {
         disabled={disabled}
         onClick={onErase}
         className={cn(
-          'col-span-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-card/30 py-3 text-sm font-medium text-muted-foreground transition-all duration-150 outline-none',
-          'hover:border-border hover:bg-secondary hover:text-foreground',
-          'focus-visible:ring-2 focus-visible:ring-neon-cyan/60',
+          'col-span-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-card py-3 text-sm font-medium text-muted-foreground transition-all duration-150 outline-none',
+          'hover:border-foreground/30 hover:bg-white/5 hover:text-foreground',
+          'focus-visible:ring-2 focus-visible:ring-foreground/50',
           'disabled:cursor-not-allowed disabled:opacity-40',
         )}
       >
-        <Eraser className="h-4 w-4" strokeWidth={1.75} />
+        <Eraser className="h-4 w-4" strokeWidth={2} />
         Erase
       </button>
     </div>

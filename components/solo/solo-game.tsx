@@ -221,7 +221,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   if (!gameReady || !gameState) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
-        <Loader2 className="h-8 w-8 animate-spin text-neon-cyan" strokeWidth={1.5} />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" strokeWidth={1.5} />
         <p className="mt-3 text-sm text-muted-foreground">
           {isLoading ? 'Resuming your last session…' : 'Generating puzzle…'}
         </p>
@@ -252,7 +252,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-        <div className="flex items-center gap-2 rounded-lg border border-neon-rose/30 bg-neon-rose/10 px-3 py-2 text-xs text-neon-rose">
+        <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
             <span className="font-semibold">{conflicts.size}</span>
             <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
           </div>
@@ -503,7 +503,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-neon-rose/30 bg-neon-rose/10 px-3 py-2 text-xs text-neon-rose">
+          <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
             <span className="font-semibold">{conflicts.size}</span>
             <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
           </div>
@@ -539,7 +539,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-neon-rose/30 bg-neon-rose/10 px-3 py-2 text-xs text-neon-rose">
+          <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
             <span className="font-semibold">{conflicts.size / 2}</span>
             <span>conflicting pair{conflicts.size > 2 ? 's' : ''}</span>
           </div>
@@ -591,7 +591,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-neon-rose/30 bg-neon-rose/10 px-3 py-2 text-xs text-neon-rose">
+          <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
             <span className="font-semibold">{conflicts.size}</span>
             <span>open end{conflicts.size > 1 ? 's' : ''}</span>
           </div>
@@ -653,7 +653,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
 
         <div className="flex items-center gap-3">
           <h1 className="text-base font-semibold tracking-tight text-foreground">{gameTitle}</h1>
-          <span className="rounded-full border border-neon-cyan/30 bg-neon-cyan/10 px-2.5 py-0.5 text-xs font-medium text-neon-cyan">
+          <span className="rounded-full border border-border bg-card/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
             {difficulty}
           </span>
           {user && (
@@ -664,7 +664,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         </div>
 
         <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-sm tabular-nums text-foreground">
-          <Clock className="h-4 w-4 text-neon-cyan" strokeWidth={1.75} />
+          <Clock className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
           {formatTime(seconds)}
         </div>
       </header>
@@ -675,13 +675,13 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {boardComponent}
 
             {paused && !completed && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-border bg-background/90 backdrop-blur-md z-10">
-                <Pause className="h-8 w-8 text-neon-cyan" strokeWidth={1.5} />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border border-border bg-background/95 backdrop-blur-md z-10">
+                <Pause className="h-8 w-8 text-foreground" strokeWidth={1.5} />
                 <p className="text-sm text-muted-foreground">Game paused</p>
                 <button
                   type="button"
                   onClick={() => setPaused(false)}
-                  className="flex items-center gap-2 rounded-lg border border-neon-cyan/40 bg-neon-cyan/10 px-4 py-2 text-sm font-medium text-neon-cyan transition-colors hover:bg-neon-cyan/20"
+                  className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/5"
                 >
                   <Play className="h-4 w-4" strokeWidth={1.75} />
                   Resume
@@ -690,16 +690,16 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             )}
 
             {completed && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-lg border-2 border-neon-cyan/30 bg-background/95 backdrop-blur-md z-10">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-lg border border-border bg-background/95 backdrop-blur-md z-10">
                 <div className="flex flex-col items-center gap-2">
                   <CheckCircle2
-                    className="h-12 w-12 text-neon-cyan drop-shadow-[0_0_12px_var(--neon-cyan)]"
+                    className="h-12 w-12 text-foreground"
                     strokeWidth={1.5}
                   />
                   <p className="text-lg font-semibold text-foreground">
                     {gameState.hitMine ? 'Game Over!' : 'Puzzle Complete!'}
                   </p>
-                  <p className="font-mono text-2xl tabular-nums text-neon-cyan">
+                  <p className="font-mono text-2xl tabular-nums text-foreground">
                     {formatTime(seconds)}
                   </p>
                   <p className="text-xs text-muted-foreground">Time elapsed</p>
@@ -708,7 +708,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
                   <button
                     type="button"
                     onClick={handleNewGame}
-                    className="flex items-center gap-2 rounded-lg border border-neon-cyan/40 bg-neon-cyan/10 px-4 py-2 text-sm font-medium text-neon-cyan transition-colors hover:bg-neon-cyan/20"
+                    className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/5"
                   >
                     New Puzzle
                   </button>

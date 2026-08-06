@@ -22,19 +22,14 @@ export function GameTimer({ seconds }: GameTimerProps) {
         className={cn(
           'relative rounded-xl border px-5 py-2 transition-colors',
           isUrgent
-            ? 'border-destructive/40 bg-destructive/10'
-            : 'border-neon-cyan/30 bg-neon-cyan/5',
+            ? 'border-destructive bg-destructive/10'
+            : 'border-border bg-card',
         )}
-        style={{
-          boxShadow: isUrgent
-            ? '0 0 24px -6px var(--destructive)'
-            : '0 0 24px -6px var(--neon-cyan)',
-        }}
       >
         <span
           className={cn(
             'font-mono text-2xl font-semibold tabular-nums tracking-wider transition-colors',
-            isUrgent ? 'text-destructive' : 'text-neon-cyan',
+            isUrgent ? 'text-destructive' : 'text-foreground',
             isUrgent && seconds <= 30 && 'animate-pulse',
           )}
           aria-live="polite"

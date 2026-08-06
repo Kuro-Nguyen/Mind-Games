@@ -18,7 +18,7 @@ const numColors: Record<number, string> = {
   3: 'text-red-400',
   4: 'text-purple-400',
   5: 'text-yellow-400',
-  6: 'text-neon-cyan',
+  6: 'text-teal-400',
   7: 'text-white',
   8: 'text-gray-400',
 }
@@ -31,13 +31,13 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
   return (
     <div className="flex flex-col gap-4 items-center">
       {totalMines !== undefined && (
-        <div className="flex items-center gap-2 rounded-full border border-neon-rose/30 bg-neon-rose/10 px-3 py-1 text-sm font-medium text-neon-rose drop-shadow-[0_0_8px_var(--neon-rose)]">
+        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#111111] px-3 py-1 text-sm font-medium text-foreground">
           <Bomb className="h-4 w-4" />
           {totalMines - flagsCount}
         </div>
       )}
       <div 
-        className="inline-grid overflow-hidden rounded-lg border-2 border-border bg-background shadow-[0_0_60px_-15px_var(--neon-cyan)]"
+        className="inline-grid overflow-hidden rounded-lg border border-white/10 bg-[#111111]"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
       {board.map((rowCells, row) =>
@@ -60,14 +60,14 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
               }}
               aria-label={`Row ${row + 1}, column ${col + 1}`}
               className={cn(
-                'relative flex aspect-square items-center justify-center font-bold tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 focus-visible:ring-inset border-r border-b border-border/40',
+                'relative flex aspect-square items-center justify-center font-bold tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset border-r border-b border-border/40',
                 cols > 20 ? 'h-6 w-6 sm:h-8 sm:w-8 text-xs sm:text-sm' : 'h-8 w-8 sm:h-10 sm:w-10 text-base sm:text-lg',
                 col === cols - 1 && 'border-r-0',
                 row === rows - 1 && 'border-b-0',
                 cell.isRevealed
                   ? 'bg-white/[0.03]'
                   : 'bg-white/[0.08] hover:bg-white/[0.12] shadow-sm',
-                cell.isRevealed && cell.isMine && 'bg-neon-rose/20 text-neon-rose',
+                cell.isRevealed && cell.isMine && 'bg-destructive/20 text-destructive',
               )}
             >
               {cell.isRevealed ? (
@@ -79,7 +79,7 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
                   </span>
                 ) : null
               ) : cell.isFlagged ? (
-                <Flag className="h-5 w-5 text-neon-cyan" strokeWidth={2.5} />
+                <Flag className="h-5 w-5 text-foreground" strokeWidth={2.5} />
               ) : null}
             </button>
           )

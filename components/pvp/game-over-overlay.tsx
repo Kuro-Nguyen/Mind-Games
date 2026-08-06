@@ -26,28 +26,28 @@ const RESULT_CONFIG = {
     icon: Trophy,
     label: 'Victory',
     sublabel: 'You solved it first — well played!',
-    iconClass: 'text-neon-amber',
-    bgClass: 'bg-neon-amber/10 border-neon-amber/30',
-    glowStyle: { boxShadow: '0 0 80px -20px var(--neon-amber)' },
-    labelClass: 'text-neon-amber',
+    iconClass: 'text-foreground',
+    bgClass: 'bg-card border-border',
+    glowStyle: {},
+    labelClass: 'text-foreground',
   },
   defeat: {
     icon: Skull,
     label: 'Defeat',
     sublabel: 'Your opponent was faster this time.',
-    iconClass: 'text-neon-rose',
-    bgClass: 'bg-neon-rose/10 border-neon-rose/30',
-    glowStyle: { boxShadow: '0 0 80px -20px var(--neon-rose)' },
-    labelClass: 'text-neon-rose',
+    iconClass: 'text-foreground',
+    bgClass: 'bg-card border-border',
+    glowStyle: {},
+    labelClass: 'text-foreground',
   },
   draw: {
     icon: Handshake,
     label: 'Draw',
     sublabel: "Time's up — neither player finished in time.",
-    iconClass: 'text-neon-cyan',
-    bgClass: 'bg-neon-cyan/10 border-neon-cyan/30',
-    glowStyle: { boxShadow: '0 0 80px -20px var(--neon-cyan)' },
-    labelClass: 'text-neon-cyan',
+    iconClass: 'text-foreground',
+    bgClass: 'bg-card border-border',
+    glowStyle: {},
+    labelClass: 'text-foreground',
   },
 }
 
@@ -131,10 +131,8 @@ export function GameOverOverlay({
             <button
               onClick={onRematch}
               className={cn(
-                'flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all',
-                activeResult === 'victory'
-                  ? 'bg-neon-amber text-primary-foreground shadow-[0_0_24px_-6px_var(--neon-amber)] hover:brightness-110'
-                  : 'bg-neon-cyan text-primary-foreground shadow-[0_0_24px_-6px_var(--neon-cyan)] hover:brightness-110',
+                'flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all subtle-active-button',
+                'bg-primary text-primary-foreground hover:bg-primary/90'
               )}
             >
               <RotateCcw className="h-4 w-4" />
@@ -144,7 +142,7 @@ export function GameOverOverlay({
             <button
               onClick={onNextRoundReady}
               className={cn(
-                'flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all',
+                'flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all subtle-active-button',
                 'bg-foreground text-background hover:opacity-90'
               )}
             >

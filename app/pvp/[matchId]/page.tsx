@@ -61,7 +61,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
         <p className="text-destructive mb-4">{error || 'Failed to load game state.'}</p>
-        <a href="/" className="text-neon-cyan hover:underline">Return Home</a>
+        <a href="/" className="text-muted-foreground hover:text-foreground hover:underline">Return Home</a>
       </main>
     )
   }
@@ -98,7 +98,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-cyan" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Minesweeper · Blind Race
         </div>
         <MinesweeperBoard
@@ -127,7 +127,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-cyan" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Shikaku · Blind Race
         </div>
         <ShikakuBoard
@@ -148,7 +148,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-amber" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Water Sort · Blind Race
         </div>
         <WaterSortBoard
@@ -166,7 +166,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-cyan" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Kakuro · Blind Race
         </div>
         <KakuroBoard
@@ -186,7 +186,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-amber" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Queens · Blind Race
         </div>
         <QueensBoard
@@ -222,7 +222,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-cyan" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Pipes · Blind Race
         </div>
         <PipesBoard
@@ -242,7 +242,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-neon-rose" />
+          <span className="size-1.5 rounded-full bg-foreground" />
           Binairo · Blind Race
         </div>
         <BinairoBoard
@@ -264,7 +264,7 @@ export default function PvPPage({ params }: PvPPageProps) {
   if (countdown !== null) {
     countdownOverlay = (
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-background/50 backdrop-blur-sm pointer-events-none">
-        <div className="text-9xl font-black text-neon-cyan animate-ping drop-shadow-[0_0_20px_var(--neon-cyan)]">
+        <div className="text-9xl font-black text-foreground animate-ping drop-shadow-md">
           {countdown}
         </div>
       </div>

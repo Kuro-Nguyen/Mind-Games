@@ -94,7 +94,7 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
               <div 
                 className={cn(
                   "absolute inset-x-0 bottom-0 rounded-b-2xl border-[3px] border-t-0 bg-black/40 backdrop-blur-md transition-colors",
-                  isSelected ? "border-neon-amber" : "border-border/60 group-hover:border-border"
+                  isSelected ? "border-primary" : "border-border/60 group-hover:border-border"
                 )}
                 style={{ height: '100%' }}
               />

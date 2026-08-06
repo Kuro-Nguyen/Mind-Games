@@ -13,7 +13,7 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
     <section className="flex flex-col rounded-2xl border border-border bg-card/40 p-6">
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card">
-          <Swords className="h-4 w-4 text-neon-cyan" />
+          <Swords className="h-4 w-4 text-foreground" />
         </div>
         <div>
           <h2 className="text-lg font-bold text-foreground">Player Roster</h2>
@@ -23,21 +23,21 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
 
       <div className="mt-8 flex flex-1 flex-col items-stretch gap-4">
         {/* Host */}
-        <div className="relative flex flex-1 flex-col items-center justify-center rounded-2xl border border-neon-cyan/30 bg-neon-cyan/[0.05] p-6 text-center transition-all">
-          <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-neon-amber/30 bg-neon-amber/10 px-2.5 py-1 text-xs font-semibold text-neon-amber">
+        <div className="relative flex flex-1 flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 text-center transition-all">
+          <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
             <Crown className="h-3.5 w-3.5" />
             Host
           </span>
           {host ? (
             <>
               <div className="relative">
-                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-neon-cyan/50 bg-neon-cyan/10">
-                  <span className="text-3xl font-bold text-neon-cyan">
+                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
+                  <span className="text-3xl font-bold text-foreground">
                     {host.avatarInitial}
                   </span>
                 </div>
                 {host.isReady && (
-                  <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-neon-emerald">
+                  <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-primary">
                     <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
                   </span>
                 )}
@@ -45,8 +45,8 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
               <p className="mt-4 text-base font-bold text-foreground">{host.displayName}</p>
               <p className="text-sm text-muted-foreground">Rank: Contender</p>
               {host.isReady ? (
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-neon-emerald/30 bg-neon-emerald/10 px-3 py-1 text-xs font-semibold text-neon-emerald">
-                  <span className="h-1.5 w-1.5 rounded-full bg-neon-emerald" />
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                   Ready
                 </span>
               ) : (
@@ -78,13 +78,13 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
           {guest ? (
             <>
               <div className="relative">
-                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-neon-cyan/50 bg-neon-cyan/10">
-                  <span className="text-3xl font-bold text-neon-cyan">
+                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
+                  <span className="text-3xl font-bold text-foreground">
                     {guest.avatarInitial}
                   </span>
                 </div>
                 {guest.isReady && (
-                  <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-neon-emerald">
+                  <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-primary">
                     <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
                   </span>
                 )}
@@ -92,8 +92,8 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
               <p className="mt-4 text-base font-bold text-foreground">{guest.displayName}</p>
               <p className="text-sm text-muted-foreground">Rank: Contender</p>
               {guest.isReady ? (
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-neon-emerald/30 bg-neon-emerald/10 px-3 py-1 text-xs font-semibold text-neon-emerald">
-                  <span className="h-1.5 w-1.5 rounded-full bg-neon-emerald" />
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                   Ready
                 </span>
               ) : (

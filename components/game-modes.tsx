@@ -11,7 +11,6 @@ type Mode = {
   description: string
   icon: LucideIcon
   iconClass: string
-  glowClass: string
   borderClass: string
   badge: string
   badgeClass: string
@@ -23,23 +22,20 @@ const MODES: Mode[] = [
     title: 'Solo Practice',
     description: 'Sharpen skills at your own pace, no pressure.',
     icon: User,
-    iconClass: 'text-neon-cyan bg-neon-cyan/12',
-    glowClass: 'hover:shadow-[0_0_50px_-12px_var(--neon-cyan)]',
-    borderClass: 'hover:border-neon-cyan/50',
+    iconClass: 'text-pastel-blue-fg bg-pastel-blue',
+    borderClass: 'hover:border-pastel-blue-fg/30',
     badge: 'Warm-up',
-    badgeClass: 'text-neon-cyan bg-neon-cyan/10',
+    badgeClass: 'text-pastel-blue-fg bg-pastel-blue',
     href: '/solo/sudoku',
   },
-
   {
     title: 'Custom Room',
     description: 'Invite friends and set your own rules.',
     icon: Users,
-    iconClass: 'text-neon-emerald bg-neon-emerald/12',
-    glowClass: 'hover:shadow-[0_0_50px_-12px_var(--neon-emerald)]',
-    borderClass: 'hover:border-neon-emerald/50',
+    iconClass: 'text-pastel-green-fg bg-pastel-green',
+    borderClass: 'hover:border-pastel-green-fg/30',
     badge: 'Private',
-    badgeClass: 'text-neon-emerald bg-neon-emerald/10',
+    badgeClass: 'text-pastel-green-fg bg-pastel-green',
     href: '/lobby/new',
   },
 ]
@@ -56,15 +52,15 @@ export function GameModes() {
     }
   }
   return (
-    <section className="mx-auto max-w-7xl px-6 pt-12 pb-4">
+    <section className="mx-auto max-w-5xl px-6 pt-24 pb-8">
       <div className="max-w-2xl">
-        <p className="mb-3 text-xs font-medium tracking-[0.25em] text-neon-cyan uppercase">
+        <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">
           Choose your arena
         </p>
-        <h1 className="text-4xl font-bold tracking-tight text-balance text-foreground md:text-5xl">
+        <h1 className="text-4xl font-bold tracking-tight text-balance text-foreground md:text-5xl lg:text-6xl">
           Train your mind. Outthink the rest.
         </h1>
-        <p className="mt-4 text-base leading-relaxed text-pretty text-muted-foreground">
+        <p className="mt-4 text-base leading-relaxed text-pretty text-muted-foreground max-w-xl">
           A focused, distraction-free space for logic puzzles. Pick a mode, choose your
           challenge, and let the deduction begin.
         </p>
@@ -75,25 +71,25 @@ export function GameModes() {
           <Link
             key={mode.title}
             href={mode.href}
-            className={`group relative overflow-hidden rounded-2xl border border-border bg-card p-5 text-left transition-all duration-300 hover:-translate-y-1 ${mode.borderClass} ${mode.glowClass}`}
+            className={`group relative overflow-hidden rounded-lg border border-border bg-card p-6 md:p-8 text-left subtle-hover-card transition-colors ${mode.borderClass}`}
           >
             <div className="flex items-center justify-between">
               <span
-                className={`flex size-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${mode.iconClass}`}
+                className={`flex size-10 items-center justify-center rounded-md ${mode.iconClass}`}
               >
-                <mode.icon className="size-5" />
+                <mode.icon className="size-4" strokeWidth={2.5} />
               </span>
               <span
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-wide uppercase ${mode.badgeClass}`}
+                className={`rounded px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${mode.badgeClass}`}
               >
                 {mode.badge}
               </span>
             </div>
-            <h2 className="mt-5 flex items-center gap-1 text-lg font-semibold text-foreground">
+            <h2 className="mt-5 flex items-center gap-1 text-xl md:text-2xl font-bold text-foreground">
               {mode.title}
-              <ArrowUpRight className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+              <ArrowUpRight className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" strokeWidth={2.5} />
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-sm md:text-base leading-relaxed text-muted-foreground">
               {mode.description}
             </p>
           </Link>
@@ -101,28 +97,28 @@ export function GameModes() {
       </div>
       
       {/* Join Room Section */}
-      <div className="mt-8 flex flex-col items-start gap-3 rounded-2xl border border-border bg-card/50 p-6 sm:max-w-md">
+      <div className="mt-8 flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-6 md:p-8 sm:max-w-md">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Have an invite code?</h3>
-          <p className="text-xs text-muted-foreground mt-1">
+          <h3 className="text-xl md:text-2xl font-bold text-foreground">Have an invite code?</h3>
+          <p className="text-sm md:text-base text-muted-foreground mt-2">
             Enter a 6-character room code to join a friend's lobby.
           </p>
         </div>
-        <form onSubmit={handleJoinRoom} className="flex w-full items-center gap-2">
+        <form onSubmit={handleJoinRoom} className="flex w-full items-center gap-2 mt-1">
           <input
             type="text"
             placeholder="Room code"
             value={roomCode}
             onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
             maxLength={6}
-            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm uppercase tracking-widest text-foreground placeholder:text-muted-foreground/50 placeholder:normal-case placeholder:tracking-normal focus:border-neon-emerald/50 focus:outline-none focus:ring-2 focus:ring-neon-emerald/30"
+            className="w-full rounded border border-border bg-background px-3 py-1.5 text-sm uppercase tracking-widest text-foreground placeholder:text-muted-foreground/50 placeholder:normal-case placeholder:tracking-normal focus:border-foreground/30 focus:outline-none transition-colors"
           />
           <button
             type="submit"
             disabled={roomCode.trim().length === 0}
-            className="flex shrink-0 items-center justify-center rounded-xl bg-neon-emerald px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-[0_0_15px_-3px_var(--neon-emerald)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+            className="flex shrink-0 items-center justify-center rounded bg-foreground px-3 py-1.5 text-xs font-semibold text-background subtle-active-button hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Join <ArrowRight className="ml-1 size-4" />
+            Join <ArrowRight className="ml-1 size-3" strokeWidth={2.5} />
           </button>
         </form>
       </div>

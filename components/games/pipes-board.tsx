@@ -73,7 +73,7 @@ export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoar
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Pipes puzzle">
       <div 
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border-2 border-border bg-card p-1",
+          "grid select-none overflow-hidden rounded-xl border border-white/10 bg-[#111111] p-1",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -95,8 +95,8 @@ export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoar
             const numConns = [cell.baseTop, cell.baseRight, cell.baseBottom, cell.baseLeft].filter(Boolean).length
             const isEnd = numConns === 1
             
-            const outerFill = hasConflict ? "fill-neon-rose" : isFilled ? "fill-[#d2b48c]" : "fill-slate-500"
-            const innerFill = hasConflict ? "fill-neon-rose/40" : isFilled ? "fill-[#c4a47c]" : "fill-card"
+            const outerFill = hasConflict ? "fill-destructive" : isFilled ? "fill-[#d2b48c]" : "fill-slate-500"
+            const innerFill = hasConflict ? "fill-destructive/40" : isFilled ? "fill-[#c4a47c]" : "fill-card"
 
             const wOuter = 24
             const rOuter = 12
