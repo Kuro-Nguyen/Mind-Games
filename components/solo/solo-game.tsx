@@ -1,18 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  Undo2,
-  Edit3,
-} from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { SudokuBoard, type Cell } from '@/components/solo/sudoku-board'
@@ -49,6 +37,85 @@ import { generatePipes, checkPipesWin, getPipesConflicts } from '@/lib/pipes'
 import { BinairoBoard } from '@/components/games/binairo-board'
 import { generateBinairo, checkBinairoWin } from '@/lib/binairo'
 
+// ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
+function IconArrowLeft({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconCheckCircle({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 12.5l3 3 5-5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconClock({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M12 7v5l3 3" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconLoader({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconPause({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" opacity="0.9" />
+      <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" opacity="0.9" />
+    </svg>
+  )
+}
+
+function IconPlay({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M6 4.5l14 7.5-14 7.5V4.5Z" />
+    </svg>
+  )
+}
+
+function IconPlus({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconRotateCcw({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M3 12a9 9 0 1 0 2.5-6.3L3 8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 3v5h5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconEdit({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
 interface SoloGameProps {
   gameId?: string
 }
@@ -69,6 +136,7 @@ function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string,
   )
 }
 
+// ── Main Component ─────────────────────────────────────────────────────────────
 export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   const searchParams = useSearchParams()
   const urlDifficulty = searchParams.get('difficulty') as 'Easy' | 'Medium' | 'Hard' | 'Extreme' | null
@@ -221,7 +289,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   if (!gameReady || !gameState) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" strokeWidth={1.5} />
+        <IconLoader className="h-8 w-8 animate-spin text-muted-foreground" />
         <p className="mt-3 text-sm text-muted-foreground">
           {isLoading ? 'Resuming your last session…' : 'Generating puzzle…'}
         </p>
@@ -252,7 +320,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
             <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
           </div>
@@ -263,14 +331,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             Tools
           </p>
           <ToolButton
-            icon={paused ? Play : Pause}
+            icon={paused ? IconPlay : IconPause}
             label={paused ? 'Resume' : 'Pause'}
             active={paused}
             disabled={completed}
             onClick={() => setPaused((p) => !p)}
           />
           <ToolButton
-            icon={RotateCcw}
+            icon={IconRotateCcw}
             label="Reset"
             onClick={() => {
               if (paused || completed) return
@@ -281,13 +349,13 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             disabled={paused || completed}
           />
           <ToolButton
-            icon={Plus}
+            icon={IconPlus}
             label="New Game"
             onClick={handleNewGame}
             disabled={paused || completed}
           />
           <ToolButton
-            icon={Edit3}
+            icon={IconEdit}
             label="Notes"
             active={notesMode}
             disabled={paused || completed}
@@ -351,14 +419,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             Tools
           </p>
           <ToolButton
-            icon={paused ? Play : Pause}
+            icon={paused ? IconPlay : IconPause}
             label={paused ? 'Resume' : 'Pause'}
             active={paused}
             disabled={completed}
             onClick={() => setPaused((p) => !p)}
           />
           <ToolButton
-            icon={RotateCcw}
+            icon={IconRotateCcw}
             label="Reset"
             onClick={() => {
               if (paused || completed) return
@@ -367,7 +435,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             disabled={paused || completed}
           />
           <ToolButton
-            icon={Plus}
+            icon={IconPlus}
             label="New Game"
             onClick={handleNewGame}
             disabled={paused || completed}
@@ -402,14 +470,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             Tools
           </p>
           <ToolButton
-            icon={paused ? Play : Pause}
+            icon={paused ? IconPlay : IconPause}
             label={paused ? 'Resume' : 'Pause'}
             active={paused}
             disabled={completed}
             onClick={() => setPaused((p) => !p)}
           />
           <ToolButton
-            icon={RotateCcw}
+            icon={IconRotateCcw}
             label="Reset"
             onClick={() => {
               if (paused || completed) return
@@ -419,7 +487,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             disabled={paused || completed}
           />
           <ToolButton
-            icon={Plus}
+            icon={IconPlus}
             label="New Game"
             onClick={handleNewGame}
             disabled={paused || completed}
@@ -454,14 +522,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             Tools
           </p>
           <ToolButton
-            icon={paused ? Play : Pause}
+            icon={paused ? IconPlay : IconPause}
             label={paused ? 'Resume' : 'Pause'}
             active={paused}
             disabled={completed}
             onClick={() => setPaused((p) => !p)}
           />
           <ToolButton
-            icon={RotateCcw}
+            icon={IconRotateCcw}
             label="Reset"
             onClick={() => {
               if (paused || completed) return
@@ -470,7 +538,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             disabled={paused || completed}
           />
           <ToolButton
-            icon={Plus}
+            icon={IconPlus}
             label="New Game"
             onClick={handleNewGame}
             disabled={paused || completed}
@@ -503,7 +571,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
             <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
           </div>
@@ -512,9 +580,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Tools
           </p>
-          <ToolButton icon={paused ? Play : Pause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={RotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
-          <ToolButton icon={Plus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Tip: Fill the white cells with digits 1-9 so that the sum in each contiguous run matches the given clue. No digit can repeat within a single sum.
@@ -539,7 +607,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size / 2}</span>
             <span>conflicting pair{conflicts.size > 2 ? 's' : ''}</span>
           </div>
@@ -548,9 +616,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Tools
           </p>
-          <ToolButton icon={paused ? Play : Pause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={RotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
-          <ToolButton icon={Plus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Tip: Place exactly {gameState.targetQueens} queens so that no two queens touch each other, even diagonally.
@@ -591,7 +659,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     asideComponent = (
       <aside className="flex w-full flex-col gap-6 lg:w-56">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-rose-950/50 bg-rose-950/30 px-3 py-2 text-xs text-rose-400">
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
             <span>open end{conflicts.size > 1 ? 's' : ''}</span>
           </div>
@@ -600,9 +668,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Tools
           </p>
-          <ToolButton icon={paused ? Play : Pause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={RotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
-          <ToolButton icon={Plus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Tip: Rotate the pipes to connect them all into a single closed network. There should be no open ends anywhere.
@@ -629,9 +697,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Tools
           </p>
-          <ToolButton icon={paused ? Play : Pause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={RotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
-          <ToolButton icon={Plus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Tip: Connect matching colored dots with paths. Drag or click sequentially from a dot to draw a path. All empty space must be covered.
@@ -647,24 +715,25 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           href="/"
           className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          <IconArrowLeft className="h-4 w-4" />
           Back to Catalog
         </Link>
 
         <div className="flex items-center gap-3">
           <h1 className="text-base font-semibold tracking-tight text-foreground">{gameTitle}</h1>
-          <span className="rounded-full border border-border bg-card/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
+          {/* Difficulty badge — rounded (not rounded-full) per spec */}
+          <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
             {difficulty}
           </span>
           {user && (
-            <span className="rounded-full border border-border bg-card/40 px-2.5 py-0.5 text-xs text-muted-foreground">
+            <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs text-muted-foreground">
               Auto-saving
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-sm tabular-nums text-foreground">
-          <Clock className="h-4 w-4 text-muted-foreground" strokeWidth={1.75} />
+          <IconClock className="h-4 w-4 text-muted-foreground" />
           {formatTime(seconds)}
         </div>
       </header>
@@ -676,14 +745,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
 
             {paused && !completed && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border border-border bg-background/95 backdrop-blur-md z-10">
-                <Pause className="h-8 w-8 text-foreground" strokeWidth={1.5} />
+                <IconPause className="h-8 w-8 text-foreground" />
                 <p className="text-sm text-muted-foreground">Game paused</p>
                 <button
                   type="button"
                   onClick={() => setPaused(false)}
                   className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/5"
                 >
-                  <Play className="h-4 w-4" strokeWidth={1.75} />
+                  <IconPlay className="h-4 w-4" />
                   Resume
                 </button>
               </div>
@@ -692,9 +761,8 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {completed && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-lg border border-border bg-background/95 backdrop-blur-md z-10">
                 <div className="flex flex-col items-center gap-2">
-                  <CheckCircle2
+                  <IconCheckCircle
                     className="h-12 w-12 text-foreground"
-                    strokeWidth={1.5}
                   />
                   <p className="text-lg font-semibold text-foreground">
                     {gameState.hitMine ? 'Game Over!' : 'Puzzle Complete!'}

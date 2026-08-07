@@ -2,25 +2,48 @@
 
 import { cn } from '@/lib/utils'
 import type { MinesweeperBoard as BoardState } from '@/lib/minesweeper'
-import { Flag, Bomb } from 'lucide-react'
 
+// ── Inline SVG Icons ──────────────────────────────────────────────────────────
+function IconFlag({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M4 21V4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M4 4l12 4-12 4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" fill="currentColor" fillOpacity="0.2" />
+    </svg>
+  )
+}
+
+function IconBomb({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="11" cy="13" r="7" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M11 6V4M15 5l2-2M17.5 8.5l2-2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <circle cx="8.5" cy="10.5" r="1.5" fill="currentColor" opacity="0.4" />
+    </svg>
+  )
+}
+
+// ── Digit color map — stays semantic for accessibility ────────────────────────
+// Digit colors — blue/green/red semantics are legible in both themes
+// 7 changed from text-white (invisible on cream) to text-foreground
+const numColors: Record<number, string> = {
+  1: 'text-blue-500',
+  2: 'text-green-600',
+  3: 'text-red-500',
+  4: 'text-purple-600',
+  5: 'text-yellow-600',
+  6: 'text-teal-600',
+  7: 'text-foreground',
+  8: 'text-muted-foreground',
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 type MinesweeperBoardProps = {
   board: BoardState
   onReveal: (row: number, col: number) => void
   onFlag: (row: number, col: number) => void
   disabled?: boolean
   totalMines?: number
-}
-
-const numColors: Record<number, string> = {
-  1: 'text-blue-400',
-  2: 'text-green-400',
-  3: 'text-red-400',
-  4: 'text-purple-400',
-  5: 'text-yellow-400',
-  6: 'text-teal-400',
-  7: 'text-white',
-  8: 'text-gray-400',
 }
 
 export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines }: MinesweeperBoardProps) {
@@ -31,13 +54,13 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
   return (
     <div className="flex flex-col gap-4 items-center">
       {totalMines !== undefined && (
-        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#111111] px-3 py-1 text-sm font-medium text-foreground">
-          <Bomb className="h-4 w-4" />
+        <div className="flex items-center gap-2 rounded border border-border bg-card px-3 py-1 text-sm font-medium text-foreground">
+          <IconBomb className="h-4 w-4" />
           {totalMines - flagsCount}
         </div>
       )}
       <div 
-        className="inline-grid overflow-hidden rounded-lg border border-white/10 bg-[#111111]"
+        className="inline-grid overflow-hidden rounded-lg border border-border bg-card"
         style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
       >
       {board.map((rowCells, row) =>
@@ -65,21 +88,21 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
                 col === cols - 1 && 'border-r-0',
                 row === rows - 1 && 'border-b-0',
                 cell.isRevealed
-                  ? 'bg-white/[0.03]'
-                  : 'bg-white/[0.08] hover:bg-white/[0.12] shadow-sm',
+                  ? 'bg-foreground/[0.03]'
+                  : 'bg-foreground/[0.07] hover:bg-foreground/[0.11] shadow-sm',
                 cell.isRevealed && cell.isMine && 'bg-destructive/20 text-destructive',
               )}
             >
               {cell.isRevealed ? (
                 cell.isMine ? (
-                  <Bomb className="h-5 w-5" strokeWidth={2} />
+                  <IconBomb className="h-5 w-5" />
                 ) : cell.adjacentMines > 0 ? (
                   <span className={numColors[cell.adjacentMines]}>
                     {cell.adjacentMines}
                   </span>
                 ) : null
               ) : cell.isFlagged ? (
-                <Flag className="h-5 w-5 text-foreground" strokeWidth={2.5} />
+                <IconFlag className="h-5 w-5 text-foreground" />
               ) : null}
             </button>
           )

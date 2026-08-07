@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { Play } from 'lucide-react'
 import Link from 'next/link'
 import {
   DIFFICULTIES,
@@ -9,6 +8,16 @@ import {
   type Game,
 } from '@/lib/games'
 
+// ── Inline SVG Icons ──────────────────────────────────────────────────────────
+function IconPlay({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M6 4.5l14 7.5-14 7.5V4.5Z" />
+    </svg>
+  )
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 export function GameCard({ game }: { game: Game }) {
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium')
   const Icon = game.icon
@@ -56,7 +65,7 @@ export function GameCard({ game }: { game: Game }) {
           href={`/solo/${game.id}?difficulty=${difficulty}`}
           className="inline-flex w-full items-center justify-center gap-2 rounded bg-primary py-2 text-xs font-semibold text-primary-foreground subtle-active-button hover:opacity-90 transition-opacity"
         >
-          <Play className="size-3 fill-current" />
+          <IconPlay className="size-3" />
           Play {difficulty}
         </Link>
       </div>

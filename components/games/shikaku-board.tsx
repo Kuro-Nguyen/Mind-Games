@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { ShikakuGrid, Rectangle } from '@/lib/shikaku'
 
@@ -12,6 +12,18 @@ type ShikakuBoardProps = {
 }
 
 type CellCoord = { r: number; c: number }
+
+// Soft pastel palette: [bg RGBA, border RGBA]
+// Designed to be subtle in both light and dark mode
+const PASTEL_PALETTE: [string, string][] = [
+  ['rgba(167,243,208,0.42)', 'rgba(52,168,108,0.65)'],   // Soft Mint
+  ['rgba(254,215,170,0.42)', 'rgba(234,131,58,0.62)'],   // Soft Peach
+  ['rgba(221,214,254,0.42)', 'rgba(139,92,246,0.60)'],   // Lavender
+  ['rgba(186,230,253,0.42)', 'rgba(14,165,233,0.62)'],   // Baby Blue
+  ['rgba(251,207,232,0.40)', 'rgba(236,72,153,0.58)'],   // Blush Pink
+  ['rgba(254,240,138,0.38)', 'rgba(202,162,20,0.62)'],   // Muted Sand
+  ['rgba(254,202,202,0.40)', 'rgba(239,68,68,0.55)'],    // Soft Rose
+]
 
 export function ShikakuBoard({
   grid,
@@ -28,13 +40,11 @@ export function ShikakuBoard({
   useEffect(() => {
     const handleMouseUp = () => {
       if (dragStart && dragCurrent) {
-        // Create new rectangle
         const startRow = Math.min(dragStart.r, dragCurrent.r)
         const endRow = Math.max(dragStart.r, dragCurrent.r)
         const startCol = Math.min(dragStart.c, dragCurrent.c)
         const endCol = Math.max(dragStart.c, dragCurrent.c)
 
-        // Generate an ID
         const id = `rect-${Date.now()}`
 
         const newRect: Rectangle = {
@@ -43,7 +53,6 @@ export function ShikakuBoard({
           endRow,
           startCol,
           endCol,
-          // Calculate if it encloses exactly one clue
           clueRow: -1,
           clueCol: -1,
           area: (endRow - startRow + 1) * (endCol - startCol + 1),
@@ -59,15 +68,23 @@ export function ShikakuBoard({
             }
           }
         }
-        
+
         if (clueCount !== 1) {
           newRect.clueRow = -1
           newRect.clueCol = -1
         }
 
-        // Add rect, maybe remove overlapping
-        // A simple interaction model: just add it. The user can click it to delete.
-        onRectanglesChange([...rectangles, newRect])
+        // Remove overlapping rectangles
+        const filteredRectangles = rectangles.filter((rect) => {
+          return !(
+            rect.startRow <= endRow &&
+            rect.endRow >= startRow &&
+            rect.startCol <= endCol &&
+            rect.endCol >= startCol
+          )
+        })
+
+        onRectanglesChange([...filteredRectangles, newRect])
       }
       setDragStart(null)
       setDragCurrent(null)
@@ -79,13 +96,11 @@ export function ShikakuBoard({
 
   const handlePointerDown = (r: number, c: number) => {
     if (disabled) return
-    // Check if clicked inside an existing rectangle
     const clickedRectIndex = rectangles.findIndex(
       (rect) => r >= rect.startRow && r <= rect.endRow && c >= rect.startCol && c <= rect.endCol
     )
 
     if (clickedRectIndex !== -1) {
-      // Remove it
       const next = [...rectangles]
       next.splice(clickedRectIndex, 1)
       onRectanglesChange(next)
@@ -101,13 +116,16 @@ export function ShikakuBoard({
     setDragCurrent({ r, c })
   }
 
-  // Pre-compute cell ownership
   const cellOwnership = useMemo(() => {
-    const ownership = Array.from({ length: size }, () => Array(size).fill(null))
-    rectangles.forEach((rect) => {
+    // Store both the rect and its stable index for color assignment
+    const ownership: Array<Array<{ rect: Rectangle; idx: number } | null>> = Array.from(
+      { length: size },
+      () => Array(size).fill(null)
+    )
+    rectangles.forEach((rect, idx) => {
       for (let r = rect.startRow; r <= rect.endRow; r++) {
         for (let c = rect.startCol; c <= rect.endCol; c++) {
-          ownership[r][c] = rect
+          ownership[r][c] = { rect, idx }
         }
       }
     })
@@ -116,13 +134,14 @@ export function ShikakuBoard({
 
   return (
     <div
-      className="inline-grid overflow-hidden rounded-lg border border-white/10 bg-[#111111] select-none touch-none"
+      className="inline-grid overflow-hidden rounded-lg border border-border bg-card select-none touch-none"
       style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
     >
       {grid.map((rowCells, row) =>
         rowCells.map((clue, col) => {
           const key = `${row}-${col}`
-          const ownerRect = cellOwnership[row][col]
+          const ownerInfo = cellOwnership[row][col]
+          const ownerRect = ownerInfo?.rect ?? null
 
           let isDragHover = false
           if (dragStart && dragCurrent) {
@@ -135,11 +154,14 @@ export function ShikakuBoard({
             }
           }
 
-          // Determine border styling for ownerRect
           const isTopEdge = ownerRect?.startRow === row
           const isBottomEdge = ownerRect?.endRow === row
           const isLeftEdge = ownerRect?.startCol === col
           const isRightEdge = ownerRect?.endCol === col
+
+          // Assign pastel color by the rectangle's stable array index
+          const colorIdx = ownerInfo ? ownerInfo.idx % PASTEL_PALETTE.length : 0
+          const [pastelBg, pastelBorder] = PASTEL_PALETTE[colorIdx]
 
           return (
             <div
@@ -153,25 +175,34 @@ export function ShikakuBoard({
                 col === size - 1 && 'border-r-0',
                 row === size - 1 && 'border-b-0',
                 isDragHover && 'bg-primary/20 ring-1 ring-inset ring-primary',
-                ownerRect && !isDragHover && 'bg-primary/10',
               )}
+              style={ownerInfo && !isDragHover ? { backgroundColor: pastelBg } : undefined}
             >
               {clue > 0 ? (
-                <span className={cn('z-10', ownerRect && ownerRect.area !== clue ? 'text-destructive' : 'text-primary')}>
+                <span
+                  className={cn(
+                    'z-10 relative',
+                    ownerRect && ownerRect.area !== clue
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-foreground font-black',
+                  )}
+                >
                   {clue}
                 </span>
               ) : null}
 
-              {/* Rectangle borders */}
+              {/* Pastel rectangle border — color matches the fill */}
               {ownerRect && !isDragHover && (
                 <div
-                  className={cn(
-                    'absolute inset-0 pointer-events-none border-primary',
-                    isTopEdge && 'border-t-2',
-                    isBottomEdge && 'border-b-2',
-                    isLeftEdge && 'border-l-2',
-                    isRightEdge && 'border-r-2',
-                  )}
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    borderColor: pastelBorder,
+                    borderTopWidth: isTopEdge ? '2.5px' : '0',
+                    borderBottomWidth: isBottomEdge ? '2.5px' : '0',
+                    borderLeftWidth: isLeftEdge ? '2.5px' : '0',
+                    borderRightWidth: isRightEdge ? '2.5px' : '0',
+                    borderStyle: 'solid',
+                  }}
                 />
               )}
             </div>

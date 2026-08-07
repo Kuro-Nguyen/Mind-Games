@@ -1,10 +1,11 @@
 'use client'
 
-import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+type IconComponent = React.FC<{ className?: string }>
+
 type ToolButtonProps = {
-  icon: LucideIcon
+  icon: IconComponent
   label: string
   onClick?: () => void
   disabled?: boolean
@@ -26,7 +27,7 @@ export function ToolButton({ icon: Icon, label, onClick, disabled, active }: Too
           : 'border-border bg-card text-foreground hover:border-foreground/30 hover:bg-white/5',
       )}
     >
-      <Icon className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-110" strokeWidth={2} />
+      <Icon className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-110" />
       <span>{label}</span>
     </button>
   )

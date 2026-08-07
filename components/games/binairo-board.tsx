@@ -26,12 +26,12 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
     if (disabled) return
     const cell = state.grid[r][c]
     if (cell.isInitial) return
-    
+
     let nextValue: 0 | 1 | null = null
     if (cell.value === null) nextValue = 0
     else if (cell.value === 0) nextValue = 1
     else if (cell.value === 1) nextValue = null
-    
+
     const nextGrid = state.grid.map((row, i) =>
       row.map((cl, j) => {
         if (i === r && j === c) {
@@ -45,9 +45,9 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
 
   return (
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Binairo puzzle">
-      <div 
+      <div
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border border-white/10 bg-[#111111]",
+          "grid select-none overflow-hidden rounded-lg border border-border bg-card",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -58,17 +58,17 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
         {state.grid.map((row, r) => (
           row.map((cell, c) => {
             const isConflicted = conflicts.has(`${r},${c}`)
-            
+
             const hClue = c < state.width - 1 && state.hClues?.[r]?.[c] ? state.hClues[r][c] : null
             const vClue = r < state.height - 1 && state.vClues?.[r]?.[c] ? state.vClues[r][c] : null
-            
+
             return (
               <div
                 key={`${r}-${c}`}
                 onClick={() => handleCellClick(r, c)}
                 className={cn(
                   "relative flex aspect-square items-center justify-center border border-border/50 transition-colors",
-                  cell.isInitial ? "bg-black/20" : "cursor-pointer hover:bg-secondary",
+                  cell.isInitial ? "bg-foreground/[0.04]" : "cursor-pointer hover:bg-secondary",
                   isConflicted && "bg-destructive/20 ring-inset ring-1 ring-destructive"
                 )}
               >
@@ -90,13 +90,13 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
                     <div className="h-1/2 w-1/2 rounded-sm bg-background/80" />
                   </div>
                 )}
-                
+
                 {hClue && (
                   <div className="absolute -right-[13px] top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-border bg-card text-sm font-bold text-muted-foreground shadow-sm">
                     {hClue === 'same' ? '=' : '×'}
                   </div>
                 )}
-                
+
                 {vClue && (
                   <div className="absolute -bottom-[13px] left-1/2 z-10 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border-2 border-border bg-card text-sm font-bold text-muted-foreground shadow-sm">
                     {vClue === 'same' ? '=' : '×'}

@@ -53,24 +53,25 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                 row === 8 && 'border-b-0',
                 col % 3 === 2 && col !== 8 && 'border-r-2 border-r-border',
                 row % 3 === 2 && row !== 8 && 'border-b-2 border-b-border',
-                // Text colour: conflicts > given > user input
+                // Text: conflict > given > user — all use theme tokens now
                 isConflict
-                  ? 'text-rose-400'
+                  ? 'text-[var(--pastel-red-fg)]'
                   : cell.given
-                    ? 'text-white font-bold'
+                    ? 'text-foreground font-bold'
                     : 'text-foreground/70',
                 // Background: conflict > selected > sameValue > inScope > default
+                // Uses foreground-relative overlays so they work in both themes
                 isConflict && isSelected
-                  ? 'bg-rose-950/50 ring-1 ring-inset ring-rose-500/50'
+                  ? 'bg-[var(--pastel-red)]/60 ring-1 ring-inset ring-[var(--pastel-red-fg)]/40'
                   : isConflict
-                    ? 'bg-rose-950/30'
+                    ? 'bg-[var(--pastel-red)]/40'
                     : isSelected
-                      ? 'bg-white/[0.08] ring-1 ring-inset ring-white/20'
+                      ? 'bg-foreground/[0.08] ring-1 ring-inset ring-foreground/20'
                       : sameValue
-                        ? 'bg-white/[0.04]'
+                        ? 'bg-foreground/[0.04]'
                         : inScope
-                          ? 'bg-white/[0.02]'
-                          : 'hover:bg-white/[0.04]',
+                          ? 'bg-foreground/[0.02]'
+                          : 'hover:bg-foreground/[0.04]',
               )}
             >
               {cell.value ? (

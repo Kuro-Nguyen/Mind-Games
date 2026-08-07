@@ -4,19 +4,44 @@ import { useCallback } from 'react'
 import { cn } from '@/lib/utils'
 import type { QueensState } from '@/lib/queens'
 import { getQueensConflicts } from '@/lib/queens'
-import { Crown, X } from 'lucide-react'
 
+// ── Inline SVG Icons ──────────────────────────────────────────────────────────
+function IconCrown({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3 18h18M3 18l2-8 4.5 4L12 6l2.5 8L19 10l2 8"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function IconX({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// ── Region color indices → CSS custom properties (theme-aware via globals.css) ─
+// --qr-0..11 defined in :root (warm pastels) and .dark (deep muted) in globals.css
+const REGION_COUNT = 12
+
+function getRegionBg(regionId: number): string {
+  return `var(--qr-${regionId % REGION_COUNT})`
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 interface QueensBoardProps {
   state: QueensState
   onStateChange: (state: QueensState) => void
   disabled?: boolean
 }
-
-const REGION_COLORS = [
-  'bg-red-950', 'bg-emerald-950', 'bg-blue-950', 'bg-yellow-950',
-  'bg-fuchsia-950', 'bg-teal-950', 'bg-orange-950', 'bg-indigo-950',
-  'bg-lime-950', 'bg-pink-950', 'bg-cyan-950', 'bg-rose-950'
-]
 
 export function QueensBoard({ state, onStateChange, disabled = false }: QueensBoardProps) {
   const conflicts = getQueensConflicts(state)
@@ -38,9 +63,9 @@ export function QueensBoard({ state, onStateChange, disabled = false }: QueensBo
 
   return (
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Queens puzzle">
-      <div 
+      <div
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border-4 border-foreground bg-[#111111]",
+          "grid select-none overflow-hidden rounded-lg border-2 border-foreground/20",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -51,42 +76,39 @@ export function QueensBoard({ state, onStateChange, disabled = false }: QueensBo
         {state.grid.map((row, r) => (
           row.map((cell, c) => {
             const isConflicted = conflicts.has(`${r},${c}`)
-            
-            // Determine borders
-            const borderRight = c < state.width - 1 && state.grid[r][c+1].regionId !== cell.regionId
-            const borderBottom = r < state.height - 1 && state.grid[r+1][c].regionId !== cell.regionId
-            
-            const bgColor = REGION_COLORS[cell.regionId % REGION_COLORS.length]
-            
+
+            const borderRight = c < state.width - 1 && state.grid[r][c + 1].regionId !== cell.regionId
+            const borderBottom = r < state.height - 1 && state.grid[r + 1][c].regionId !== cell.regionId
+
             return (
               <div
                 key={`${r}-${c}`}
                 onClick={() => handleCellClick(r, c)}
                 className={cn(
                   "flex aspect-square cursor-pointer items-center justify-center transition-colors relative",
-                  bgColor,
-                  "hover:brightness-125",
-                  borderRight && "border-r-4 border-r-foreground",
-                  borderBottom && "border-b-4 border-b-foreground",
+                  "hover:brightness-110",
+                  borderRight && "border-r-2 border-r-foreground/25",
+                  borderBottom && "border-b-2 border-b-foreground/25",
                   !borderRight && c < state.width - 1 && "border-r border-r-border/30",
                   !borderBottom && r < state.height - 1 && "border-b border-b-border/30",
-                  isConflicted && "bg-destructive/20 ring-inset ring-2 ring-destructive z-10"
+                  isConflicted && "ring-inset ring-1 ring-[var(--pastel-red-fg)]/50 z-10"
                 )}
+                style={{
+                  backgroundColor: isConflicted
+                    ? 'var(--pastel-red)'
+                    : getRegionBg(cell.regionId),
+                }}
               >
                 {cell.hasQueen && (
-                  <Crown 
+                  <IconCrown
                     className={cn(
                       "h-1/2 w-1/2 transition-transform",
-                      isConflicted ? "text-destructive drop-shadow-sm" : "text-primary drop-shadow-sm"
-                    )} 
-                    strokeWidth={2.5}
+                      isConflicted ? "text-[var(--pastel-red-fg)]" : "text-primary"
+                    )}
                   />
                 )}
                 {cell.isCrossed && (
-                  <X 
-                    className="h-1/3 w-1/3 text-muted-foreground opacity-50"
-                    strokeWidth={2}
-                  />
+                  <IconX className="h-1/3 w-1/3 text-foreground/40" />
                 )}
               </div>
             )

@@ -63,7 +63,6 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!selected || disabled) return
-      
       const n = parseInt(e.key)
       if (n >= 1 && n <= 9) {
         handleInput(n)
@@ -74,7 +73,6 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
       } else if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
         handleUndo()
       }
-      
       const moves: Record<string, [number, number]> = {
         ArrowUp: [-1, 0],
         ArrowDown: [1, 0],
@@ -86,7 +84,6 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
         const [dr, dc] = moves[e.key]
         let nr = selected.row + dr
         let nc = selected.col + dc
-        // Find next white cell in direction
         while (nr >= 0 && nr < state.height && nc >= 0 && nc < state.width) {
           if (state.grid[nr][nc].type === 'white') {
             setSelected({ row: nr, col: nc })
@@ -97,16 +94,17 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
         }
       }
     }
-    
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selected, disabled, handleInput, handleUndo, onToggleNotes, state])
 
+
+
   return (
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Kakuro puzzle">
-      <div 
+      <div
         className={cn(
-          "grid select-none overflow-hidden rounded-xl border border-white/10 bg-[#111111]",
+          "grid select-none overflow-hidden rounded-xl border border-border",
           disabled && "pointer-events-none opacity-50"
         )}
         style={{
@@ -117,23 +115,36 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
         {state.grid.map((row, r) => (
           row.map((cell, c) => {
             if (cell.type === 'black') {
+              // Only render clue numbers when strictly > 0 (fixes the zero-clue bug)
+              const hasDown  = cell.down  !== null && cell.down  > 0
+              const hasRight = cell.right !== null && cell.right > 0
+              const hasAnyClue = hasDown || hasRight
+
               return (
-                <div 
-                  key={`${r}-${c}`} 
-                  className="relative aspect-square border border-border/50 bg-[#111113] overflow-hidden"
+                <div
+                  key={`${r}-${c}`}
+                  className="relative aspect-square overflow-hidden border border-border bg-muted"
                 >
-                  {(cell.down !== null || cell.right !== null) && (
-                    <svg className="absolute inset-0 h-full w-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
-                      <line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" className="text-border" strokeWidth="2" />
+                  {/* Classic diagonal divider — SVG adapts to border color in any theme */}
+                  {hasAnyClue && (
+                    <svg
+                      className="absolute inset-0 h-full w-full pointer-events-none text-border"
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <line x1="2" y1="2" x2="98" y2="98" stroke="currentColor" strokeWidth="1.5" />
                     </svg>
                   )}
-                  {cell.right !== null && (
-                    <span className="absolute right-1 sm:right-2 top-0.5 sm:top-1 text-[11px] sm:text-[13px] font-bold text-foreground/90">
+                  {/* Across (right) clue — top-right quadrant */}
+                  {hasRight && (
+                    <span className="absolute right-[6%] top-[5%] z-10 text-[9px] font-semibold leading-none text-foreground sm:text-[11px]">
                       {cell.right}
                     </span>
                   )}
-                  {cell.down !== null && (
-                    <span className="absolute bottom-0.5 sm:bottom-1 left-1 sm:left-2 text-[11px] sm:text-[13px] font-bold text-foreground/90">
+                  {/* Down clue — bottom-left quadrant */}
+                  {hasDown && (
+                    <span className="absolute bottom-[5%] left-[6%] z-10 text-[9px] font-semibold leading-none text-foreground sm:text-[11px]">
                       {cell.down}
                     </span>
                   )}
@@ -141,23 +152,32 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
               )
             }
 
-            const isSelected = selected?.row === r && selected?.col === c
+            // ── White / Playable Cell ─────────────────────────────────────
+            const isSelected   = selected?.row === r && selected?.col === c
             const isConflicted = conflicts.has(`${r},${c}`)
-            const val = cell.value
-            const cellNotes = notes[`${r}-${c}`] || []
+            const val          = cell.value
+            const cellNotes    = notes[`${r}-${c}`] || []
 
             return (
               <div
                 key={`${r}-${c}`}
                 onClick={() => setSelected({ row: r, col: c })}
                 className={cn(
-                  "relative flex aspect-square cursor-pointer items-center justify-center border border-border/50 text-xl font-medium transition-colors sm:text-2xl",
-                  isSelected ? "bg-primary/20 ring-inset ring-2 ring-primary z-10" : "bg-card hover:bg-secondary",
-                  isConflicted && !isSelected && "bg-destructive/20 text-destructive"
+                  "relative flex aspect-square cursor-pointer items-center justify-center border border-border text-xl font-semibold transition-colors sm:text-2xl",
+                  isSelected
+                    ? "bg-primary/15 ring-2 ring-inset ring-primary z-10"
+                    : isConflicted
+                    ? "bg-destructive/15 hover:bg-destructive/20"
+                    : "bg-card hover:bg-secondary",
                 )}
               >
                 {val ? (
-                  <span className={cn(isConflicted && "text-destructive font-bold drop-shadow-sm")}>
+                  <span
+                    className={cn(
+                      "font-bold",
+                      isConflicted ? "text-destructive-foreground" : "text-primary",
+                    )}
+                  >
                     {val}
                   </span>
                 ) : (
@@ -186,9 +206,9 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
             disabled={disabled}
             className={cn(
               'flex flex-1 items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-all',
-                notesMode
-                  ? 'bg-primary/20 text-primary border-primary/50'
-                  : 'bg-card/30 text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground',
+              notesMode
+                ? 'bg-primary/20 text-primary border-primary/50'
+                : 'bg-card/30 text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground',
               'disabled:cursor-not-allowed disabled:opacity-40',
             )}
           >

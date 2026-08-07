@@ -1,8 +1,18 @@
 'use client'
 
-import { Eraser } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+// ── Inline SVG Icons ──────────────────────────────────────────────────────────
+function IconEraser({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M20 20H7L3 16l10-10 7 7-4 4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6.5 17.5l4-4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 type NumPadProps = {
   onInput: (value: number) => void
   onErase: () => void
@@ -39,7 +49,7 @@ export function NumPad({ onInput, onErase, disabled }: NumPadProps) {
           'disabled:cursor-not-allowed disabled:opacity-40',
         )}
       >
-        <Eraser className="h-4 w-4" strokeWidth={2} />
+        <IconEraser className="h-4 w-4" />
         Erase
       </button>
     </div>

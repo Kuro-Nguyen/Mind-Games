@@ -39,7 +39,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
 
-  /* Muted pastels (Dark Mode) */
+  /* Muted pastels (theme-aware via CSS var) */
   --color-pastel-red: var(--pastel-red);
   --color-pastel-red-fg: var(--pastel-red-fg);
   --color-pastel-blue: var(--pastel-blue);
@@ -49,12 +49,12 @@
   --color-pastel-yellow: var(--pastel-yellow);
   --color-pastel-yellow-fg: var(--pastel-yellow-fg);
 
-  /* Typography overriding default tailwind variables */
+  /* Typography */
   --font-sans: 'SF Pro Display', 'Geist Sans', 'Helvetica Neue', 'Switzer', sans-serif;
   --font-serif: 'Lyon Text', 'Newsreader', 'Playfair Display', 'Instrument Serif', serif;
   --font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', monospace;
 
-  /* Constrain radius to 8px max per guidelines (radius-lg = 8px) */
+  /* Constrain radius to 8px max per guidelines */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -68,42 +68,117 @@
   --animate-blob: blob 20s infinite alternate;
 }
 
+/* ── Light Theme (Warm Cream) — Default ────────────────────────────────────── */
 :root {
-  /* DARK MODE ONLY. We hardcode dark mode hexes in :root to ensure it's always dark. */
+  color-scheme: light;
+
+  /* Canvas */
+  --background: #F8F6F0;
+  --foreground: #2C2A29;
+
+  /* Surfaces */
+  --card: #FFFDF9;
+  --card-foreground: #2C2A29;
+  --popover: #FFFDF9;
+  --popover-foreground: #2C2A29;
+
+  /* Primary CTA */
+  --primary: #2C2A29;
+  --primary-foreground: #F8F6F0;
+
+  /* Hierarchy surfaces */
+  --secondary: #EDE8DF;
+  --secondary-foreground: #2C2A29;
+  --muted: #EDE8DF;
+  --muted-foreground: #78726A;
+  --accent: #EDE8DF;
+  --accent-foreground: #2C2A29;
+
+  /* Destructive */
+  --destructive: #FEE2E2;
+  --destructive-foreground: #991B1B;
+
+  /* Borders / Inputs */
+  --border: rgba(0, 0, 0, 0.08);
+  --input: rgba(0, 0, 0, 0.08);
+  --ring: rgba(0, 0, 0, 0.15);
+
+  /* Muted Pastels — warm tones for light mode */
+  --pastel-red: #FDEAEA;
+  --pastel-red-fg: #B91C1C;
+  --pastel-blue: #EBF2FD;
+  --pastel-blue-fg: #1D4ED8;
+  --pastel-green: #EDFAF0;
+  --pastel-green-fg: #15803D;
+  --pastel-yellow: #FEF9E7;
+  --pastel-yellow-fg: #A16207;
+
+  /* Charts */
+  --chart-1: #2C2A29;
+  --chart-2: #78726A;
+  --chart-3: #A89E94;
+  --chart-4: #C8BFB4;
+  --chart-5: #E0D8CE;
+
+  /* Radius */
+  --radius: 0.5rem;
+
+  /* Sidebar */
+  --sidebar: #F8F6F0;
+  --sidebar-foreground: #2C2A29;
+  --sidebar-primary: #2C2A29;
+  --sidebar-primary-foreground: #F8F6F0;
+  --sidebar-accent: #EDE8DF;
+  --sidebar-accent-foreground: #2C2A29;
+  --sidebar-border: rgba(0, 0, 0, 0.08);
+  --sidebar-ring: rgba(0, 0, 0, 0.15);
+
+  /* Queens board region colors — warm muted pastels for light mode */
+  --qr-0: #f0ece8;
+  --qr-1: #e8f0e8;
+  --qr-2: #e8edf4;
+  --qr-3: #f4f0e4;
+  --qr-4: #f0e8f0;
+  --qr-5: #e8f0f0;
+  --qr-6: #f4ece4;
+  --qr-7: #eceaf4;
+  --qr-8: #ecf0e8;
+  --qr-9: #f4e8ec;
+  --qr-10: #e8f2f4;
+  --qr-11: #f4ede8;
+}
+
+/* ── Dark Theme — All original values preserved exactly ────────────────────── */
+.dark {
   color-scheme: dark;
-  
+
   /* Deep warm dark monochrome */
-  --background: #0A0A0A; 
-  --foreground: #EDEDED; 
-  
+  --background: #0A0A0A;
+  --foreground: #EDEDED;
+
   --card: #111111;
   --card-foreground: #EDEDED;
-  
   --popover: #111111;
   --popover-foreground: #EDEDED;
-  
-  /* Primary Call-To-Action (Buttons) */
+
   --primary: #EDEDED;
   --primary-foreground: #0A0A0A;
-  
+
   --secondary: #1A1A1A;
   --secondary-foreground: #EDEDED;
-  
   --muted: #1A1A1A;
-  --muted-foreground: #888888; 
-  
+  --muted-foreground: #888888;
   --accent: #1A1A1A;
   --accent-foreground: #EDEDED;
-  
-  --destructive: #3A1F1F; 
+
+  --destructive: #3A1F1F;
   --destructive-foreground: #FCA5A5;
-  
-  /* Structural Borders / Dividers: Ultra-light gray equivalent */
-  --border: rgba(255, 255, 255, 0.08); 
+
+  --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.08);
   --ring: rgba(255, 255, 255, 0.15);
-  
-  /* Muted Pastels (adapted for dark mode - washed out, subtle) */
+
+  /* Muted Pastels — washed out for dark mode */
   --pastel-red: #2B1616;
   --pastel-red-fg: #FCA5A5;
   --pastel-blue: #111E2B;
@@ -119,11 +194,11 @@
   --chart-3: #737373;
   --chart-4: #525252;
   --chart-5: #404040;
-  
-  /* Radius: crisp 8px maximum per spec */
-  --radius: 0.5rem; 
-  
-  /* Sidebar uses same monochrome hierarchy */
+
+  /* Radius */
+  --radius: 0.5rem;
+
+  /* Sidebar */
   --sidebar: #0A0A0A;
   --sidebar-foreground: #EDEDED;
   --sidebar-primary: #EDEDED;
@@ -132,6 +207,20 @@
   --sidebar-accent-foreground: #EDEDED;
   --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: rgba(255, 255, 255, 0.15);
+
+  /* Queens board region colors — deep muted dark tones */
+  --qr-0: #1a1220;
+  --qr-1: #0f1f18;
+  --qr-2: #0e1824;
+  --qr-3: #1f1a10;
+  --qr-4: #1e0f1e;
+  --qr-5: #0e1e1e;
+  --qr-6: #1e1208;
+  --qr-7: #12101e;
+  --qr-8: #141f10;
+  --qr-9: #1e0f14;
+  --qr-10: #0e1a1e;
+  --qr-11: #1e1510;
 }
 
 @layer base {
@@ -144,13 +233,13 @@
     line-height: 1.6;
     letter-spacing: -0.01em;
   }
-  
+
   /* Keystroke Micro-UIs */
   kbd {
     @apply font-mono border border-border rounded text-[11px] px-1.5 py-0.5 bg-card text-muted-foreground;
   }
-  
-  /* Editorial Serif Headings (h1, h2) */
+
+  /* Editorial Serif Headings */
   h1, h2 {
     @apply font-serif tracking-[-0.02em] leading-[1.1];
   }
@@ -161,10 +250,13 @@
     transition: box-shadow 200ms ease, transform 200ms ease;
   }
   .subtle-hover-card:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); /* higher opacity for dark mode to be visible */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     transform: translateY(-1px);
   }
-  
+  .dark .subtle-hover-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
   .subtle-active-button {
     transition: transform 150ms ease;
   }

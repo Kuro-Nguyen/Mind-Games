@@ -1,7 +1,8 @@
-import type { Metadata, Viewport } from 'next'
+import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { AuthProvider } from '@/components/auth-provider'
+import { ThemeProvider } from '@/components/theme-provider'
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -13,11 +14,6 @@ export const metadata: Metadata = {
   keywords: ['logic puzzles', 'minesweeper', 'sudoku', 'brain training', 'pvp'],
 }
 
-export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#0A0A0A',
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -26,12 +22,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark bg-background ${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="font-sans antialiased text-foreground bg-background" suppressHydrationWarning>
-        <AuthProvider>{children}</AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
 }
-

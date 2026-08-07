@@ -2,7 +2,6 @@
 
 import type React from 'react'
 import { useState } from 'react'
-import { X, Loader2, Eye, EyeOff, Mail, ArrowRight, LogIn, UserPlus } from 'lucide-react'
 import { createClient } from '@/supabase/client'
 
 // ── Google SVG ────────────────────────────────────────────────────────────────
@@ -13,6 +12,68 @@ function GoogleIcon() {
       <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
       <path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 0 1 0-4.22V7.05H2.18a11 11 0 0 0 0 9.9l3.66-2.84Z" />
       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.82 6.05l3.66 2.84C6.71 7.29 9.14 5.38 12 5.38Z" />
+    </svg>
+  )
+}
+
+// ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
+function IconX({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconLoader({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M12 3a9 9 0 1 0 9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconEye({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.75" />
+    </svg>
+  )
+}
+
+function IconEyeOff({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M10.73 10.73A2 2 0 0 0 14 13" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconArrowRight({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconLogIn({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 17l5-5-5-5M15 12H3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function IconUserPlus({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="10" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M2 20c0-4 3.6-7 8-7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M19 12v6M16 15h6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }
@@ -203,24 +264,24 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
         </div>
 
         {/* Tab Switcher */}
-        <div className="mb-5 flex rounded-xl border border-border bg-secondary/50 p-1">
+        <div className="mb-5 flex rounded-lg border border-border bg-secondary/50 p-1">
           <TabButton
             active={view === 'sign-in'}
             onClick={() => switchView('sign-in')}
-            icon={<LogIn className="size-3.5" />}
+            icon={<IconLogIn className="size-3.5" />}
             label="Sign In"
           />
           <TabButton
             active={view === 'sign-up'}
             onClick={() => switchView('sign-up')}
-            icon={<UserPlus className="size-3.5" />}
+            icon={<IconUserPlus className="size-3.5" />}
             label="Create Account"
           />
         </div>
 
         {/* Error banner */}
         {error && (
-          <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <div className="mb-4 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)] px-3 py-2 text-sm text-[var(--pastel-red-fg)]">
             {error}
           </div>
         )}
@@ -230,9 +291,9 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isAnyLoading}
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-secondary/60 px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-150 hover:border-border/80 hover:bg-secondary active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-secondary/60 px-4 py-2.5 text-sm font-medium text-foreground transition-all duration-150 hover:border-border/80 hover:bg-secondary active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isGoogleLoading ? <Loader2 className="size-[18px] animate-spin" /> : <GoogleIcon />}
+          {isGoogleLoading ? <IconLoader className="size-[18px] animate-spin" /> : <GoogleIcon />}
           {isGoogleLoading ? 'Redirecting...' : 'Continue with Google'}
         </button>
 
@@ -270,9 +331,9 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
             <button
               type="submit"
               disabled={isAnyLoading || !siUsername.trim() || !siPassword}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-cyan px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-neon-cyan/20 transition-all duration-150 hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-all duration-150 hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
+              {isSubmitting ? <IconLoader className="size-4 animate-spin" /> : <IconArrowRight className="size-4" />}
               {isSubmitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
@@ -306,9 +367,9 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
             <button
               type="submit"
               disabled={isAnyLoading || !suUsername.trim() || suPassword.length < 6}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl bg-neon-cyan px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-neon-cyan/20 transition-all duration-150 hover:brightness-110 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-all duration-150 hover:opacity-90 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <UserPlus className="size-4" />}
+              {isSubmitting ? <IconLoader className="size-4 animate-spin" /> : <IconUserPlus className="size-4" />}
               {isSubmitting ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
@@ -341,7 +402,7 @@ function Backdrop({ children, onClose }: { children: React.ReactNode; onClose?: 
 function ModalCard({ children, onClose }: { children: React.ReactNode; onClose?: () => void }) {
   return (
     <div
-      className="relative w-full max-w-[420px] rounded-2xl border border-border bg-card p-7 shadow-2xl shadow-black/40"
+      className="relative w-full max-w-[420px] rounded-lg border border-border bg-card p-7 shadow-[0_4px_24px_rgba(0,0,0,0.35)]"
       onClick={(e) => e.stopPropagation()}
     >
       {onClose && (
@@ -351,7 +412,7 @@ function ModalCard({ children, onClose }: { children: React.ReactNode; onClose?:
           aria-label="Close auth modal"
           className="absolute right-4 top-4 flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
-          <X className="size-4" />
+          <IconX className="size-4" />
         </button>
       )}
       {children}
@@ -371,7 +432,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all duration-200 ${
+      className={`flex flex-1 items-center justify-center gap-1.5 rounded px-3 py-2 text-xs font-semibold transition-all duration-200 ${
         active ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
       }`}
     >
@@ -408,7 +469,7 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         required
-        className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors duration-150 focus:border-neon-cyan/50 focus:outline-none focus:ring-2 focus:ring-neon-cyan/30 disabled:opacity-50"
+        className="w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors duration-150 focus:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-foreground/10 disabled:opacity-50"
       />
       {hint && <p className="text-[11px] text-muted-foreground/70">{hint}</p>}
     </div>
@@ -443,7 +504,7 @@ function PasswordField({
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
           required
-          className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors duration-150 focus:border-neon-cyan/50 focus:outline-none focus:ring-2 focus:ring-neon-cyan/30 disabled:opacity-50"
+          className="w-full rounded-lg border border-border bg-background px-3.5 py-2.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground/60 transition-colors duration-150 focus:border-foreground/30 focus:outline-none focus:ring-2 focus:ring-foreground/10 disabled:opacity-50"
         />
         <button
           type="button"
@@ -452,7 +513,7 @@ function PasswordField({
           tabIndex={-1}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
         >
-          {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          {show ? <IconEyeOff className="size-4" /> : <IconEye className="size-4" />}
         </button>
       </div>
     </div>
