@@ -9,6 +9,9 @@ import {
   QueensIcon,
   PipesIcon,
   BinairoIcon,
+  BridgesIcon,
+  FutoshikiIcon,
+  LITSIcon,
 } from '@/components/game-icons'
 
 export type AccentKey = 'cyan' | 'emerald' | 'violet' | 'amber' | 'rose'
@@ -78,6 +81,27 @@ export const GAMES: Game[] = [
     title: 'Binairo',
     tagline: 'Slide blocks to their target destinations.',
     icon: BinairoIcon,
+    accent: 'violet',
+  },
+  {
+    id: 'bridges',
+    title: 'Bridges',
+    tagline: 'Link the islands into one network.',
+    icon: BridgesIcon,
+    accent: 'cyan',
+  },
+  {
+    id: 'futoshiki',
+    title: 'Futoshiki',
+    tagline: 'Fill the grid under inequality constraints.',
+    icon: FutoshikiIcon,
+    accent: 'rose',
+  },
+  {
+    id: 'lits',
+    title: 'LITS',
+    tagline: 'Shade tetrominos to form a connected path.',
+    icon: LITSIcon,
     accent: 'violet',
   },
 ]

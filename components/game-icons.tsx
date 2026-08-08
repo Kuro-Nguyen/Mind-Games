@@ -112,3 +112,66 @@ export function BinairoIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function BridgesIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      {/* Islands (circles) */}
+      <circle cx="8" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="24" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="8" cy="24" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="24" cy="24" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="16" cy="16" r="3.5" fill="currentColor" opacity="0.18" stroke="currentColor" strokeWidth="1.6" />
+      {/* Bridge lines */}
+      <line x1="11.5" y1="8" x2="20.5" y2="8" stroke="currentColor" strokeWidth="1.4" />
+      <line x1="8" y1="11.5" x2="8" y2="20.5" stroke="currentColor" strokeWidth="1.4" />
+      <line x1="11.5" y1="16" x2="20.5" y2="16" stroke="currentColor" strokeWidth="1.4" opacity="0.5" />
+      <line x1="16" y1="19.5" x2="16" y2="20.5" stroke="currentColor" strokeWidth="1.4" opacity="0.5" />
+      <line x1="24" y1="11.5" x2="24" y2="20.5" stroke="currentColor" strokeWidth="1.4" />
+      {/* Double bridge */}
+      <line x1="11.5" y1="23" x2="20.5" y2="23" stroke="currentColor" strokeWidth="1.2" />
+      <line x1="11.5" y1="25" x2="20.5" y2="25" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+export function FutoshikiIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect x="5" y="5" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      {/* Grid lines */}
+      <path d="M5 16h22M16 5v22" stroke="currentColor" strokeWidth="1.2" opacity="0.5" />
+      {/* Cells with numbers */}
+      <text x="10.5" y="12.5" textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize="7" fontWeight="bold">3</text>
+      <text x="21.5" y="23" textAnchor="middle" dominantBaseline="central" fill="currentColor" fontSize="7" fontWeight="bold">1</text>
+      {/* Inequality signs */}
+      <path d="M14 10l2 1.5-2 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
+      <path d="M12.5 18l-1.5 2 1.5 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
+      {/* Hint cell fill */}
+      <rect x="5" y="5" width="11" height="11" fill="currentColor" opacity="0.08" />
+    </svg>
+  )
+}
+
+export function LITSIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect x="5" y="5" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      {/* Region dividers */}
+      <path d="M5 16h11V5M16 16h11M16 16v11" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M11 5v11" stroke="currentColor" strokeWidth="1.2" opacity="0.4" />
+      <path d="M22 16v11" stroke="currentColor" strokeWidth="1.2" opacity="0.4" />
+      {/* Shaded tetromino cells (L-shape) */}
+      <rect x="6" y="6" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.28" />
+      <rect x="6" y="11" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.28" />
+      <rect x="11" y="11" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.28" />
+      {/* Shaded tetromino (I-shape) */}
+      <rect x="17" y="17" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.28" />
+      <rect x="22" y="17" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.28" />
+      {/* T-shape hint */}
+      <rect x="17" y="6" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.15" />
+      <rect x="22" y="6" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.15" />
+      <rect x="22" y="11" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.15" />
+    </svg>
+  )
+}

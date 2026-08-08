@@ -552,7 +552,7 @@ export function useGameEngine<TState>({
 
     // 1. Correctly count the wins required for BO3
     const hasWinner = myScore >= requiredToWin || oppScore >= requiredToWin
-    const matchWinner = myScore > oppScore ? user.id : (myScore < oppScore && oppId ? oppId : null)
+    const matchWinner = myScore > oppScore ? user?.id : (myScore < oppScore && oppId ? oppId : null)
 
     // Check if match is already over before starting next round
     if (hasWinner || nextRoundIndex >= formatN) {

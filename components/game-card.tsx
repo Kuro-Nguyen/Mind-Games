@@ -30,7 +30,7 @@ export function GameCard({ game }: { game: Game }) {
         <span
           className="flex size-10 items-center justify-center rounded-md bg-muted text-foreground transition-colors group-hover:bg-accent"
         >
-          <Icon className="size-5" strokeWidth={2.5} />
+          <Icon className="size-5" />
         </span>
       </div>
 

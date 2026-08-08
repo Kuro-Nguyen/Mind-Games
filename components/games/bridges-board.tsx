@@ -1,0 +1,228 @@
+'use client'
+
+import { useCallback, useMemo, useState } from 'react'
+import { cn } from '@/lib/utils'
+import type { BridgesState } from '@/lib/bridges'
+import { areDirectNeighbors, findConnection, getBridgesConflicts } from '@/lib/bridges'
+
+type BridgesBoardProps = {
+  state: BridgesState
+  onStateChange: (state: BridgesState) => void
+  disabled?: boolean
+}
+
+export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardProps) {
+  const { islands, connections, gridWidth, gridHeight } = state
+  const [selectedIsland, setSelectedIsland] = useState<number | null>(null)
+  const conflicts = useMemo(() => getBridgesConflicts(state), [state])
+
+  // Cell size calculation
+  const baseCellSize = gridWidth > 13 ? 32 : gridWidth > 9 ? 40 : 48
+  const svgWidth = gridWidth * baseCellSize
+  const svgHeight = gridHeight * baseCellSize
+
+  const toX = (col: number) => col * baseCellSize + baseCellSize / 2
+  const toY = (row: number) => row * baseCellSize + baseCellSize / 2
+  const islandRadius = baseCellSize * 0.35
+
+  const handleIslandClick = useCallback(
+    (idx: number) => {
+      if (disabled) return
+
+      if (selectedIsland === null) {
+        setSelectedIsland(idx)
+        return
+      }
+
+      if (selectedIsland === idx) {
+        setSelectedIsland(null)
+        return
+      }
+
+      // Try to toggle bridge between selectedIsland and idx
+      if (!areDirectNeighbors(state, selectedIsland, idx)) {
+        setSelectedIsland(idx)
+        return
+      }
+
+      const connIdx = findConnection(state, selectedIsland, idx)
+
+      if (connIdx !== -1) {
+        // Cycle: 0 → 1 → 2 → 0
+        const newConnections = [...connections]
+        const current = newConnections[connIdx].count
+        newConnections[connIdx] = {
+          ...newConnections[connIdx],
+          count: ((current + 1) % 3) as 0 | 1 | 2,
+        }
+        onStateChange({ ...state, connections: newConnections })
+      } else {
+        // Add new connection
+        const a = Math.min(selectedIsland, idx)
+        const b = Math.max(selectedIsland, idx)
+        onStateChange({
+          ...state,
+          connections: [...connections, { fromIdx: a, toIdx: b, count: 1 }],
+        })
+      }
+
+      setSelectedIsland(null)
+    },
+    [disabled, selectedIsland, state, connections, onStateChange],
+  )
+
+  // Compute degree per island for display
+  const degrees = useMemo(() => {
+    const d = Array(islands.length).fill(0)
+    for (const conn of connections) {
+      if (conn.count > 0) {
+        d[conn.fromIdx] += conn.count
+        d[conn.toIdx] += conn.count
+      }
+    }
+    return d
+  }, [islands, connections])
+
+  return (
+    <div className="inline-block rounded-lg border border-border bg-card overflow-hidden select-none">
+      <svg
+        width={svgWidth}
+        height={svgHeight}
+        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+        className="block"
+      >
+        {/* Grid dots for reference */}
+        {Array.from({ length: gridHeight }, (_, r) =>
+          Array.from({ length: gridWidth }, (_, c) => (
+            <circle
+              key={`dot-${r}-${c}`}
+              cx={toX(c)}
+              cy={toY(r)}
+              r={1.5}
+              className="fill-border"
+            />
+          )),
+        )}
+
+        {/* Bridges (connections) */}
+        {connections.map((conn, i) => {
+          if (conn.count === 0) return null
+          const from = islands[conn.fromIdx]
+          const to = islands[conn.toIdx]
+          const x1 = toX(from.col)
+          const y1 = toY(from.row)
+          const x2 = toX(to.col)
+          const y2 = toY(to.row)
+
+          const isHorizontal = from.row === to.row
+          const offset = 3
+
+          if (conn.count === 1) {
+            return (
+              <line
+                key={`bridge-${i}`}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                className="stroke-foreground"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+              />
+            )
+          }
+
+          // Double bridge
+          return (
+            <g key={`bridge-${i}`}>
+              <line
+                x1={x1 + (isHorizontal ? 0 : -offset)}
+                y1={y1 + (isHorizontal ? -offset : 0)}
+                x2={x2 + (isHorizontal ? 0 : -offset)}
+                y2={y2 + (isHorizontal ? -offset : 0)}
+                className="stroke-foreground"
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+              <line
+                x1={x1 + (isHorizontal ? 0 : offset)}
+                y1={y1 + (isHorizontal ? offset : 0)}
+                x2={x2 + (isHorizontal ? 0 : offset)}
+                y2={y2 + (isHorizontal ? offset : 0)}
+                className="stroke-foreground"
+                strokeWidth={2}
+                strokeLinecap="round"
+              />
+            </g>
+          )
+        })}
+
+        {/* Islands */}
+        {islands.map((island, idx) => {
+          const cx = toX(island.col)
+          const cy = toY(island.row)
+          const isSelected = selectedIsland === idx
+          const isConflict = conflicts.has(idx)
+          const isSatisfied = degrees[idx] === island.value
+
+          return (
+            <g
+              key={`island-${idx}`}
+              onClick={() => handleIslandClick(idx)}
+              className="cursor-pointer"
+            >
+              {/* Selection ring */}
+              {isSelected && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={islandRadius + 4}
+                  fill="none"
+                  className="stroke-foreground"
+                  strokeWidth={2}
+                  strokeDasharray="4 2"
+                  opacity={0.5}
+                />
+              )}
+
+              {/* Island circle */}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={islandRadius}
+                className={cn(
+                  'transition-colors duration-150',
+                  isConflict
+                    ? 'fill-[var(--pastel-red)] stroke-[var(--pastel-red-fg)]'
+                    : isSatisfied
+                      ? 'fill-[var(--pastel-green)] stroke-[var(--pastel-green-fg)]'
+                      : 'fill-card stroke-foreground',
+                )}
+                strokeWidth={2}
+              />
+
+              {/* Island number */}
+              <text
+                x={cx}
+                y={cy}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className={cn(
+                  'font-bold pointer-events-none select-none',
+                  isConflict
+                    ? 'fill-[var(--pastel-red-fg)]'
+                    : isSatisfied
+                      ? 'fill-[var(--pastel-green-fg)]'
+                      : 'fill-foreground',
+                )}
+                fontSize={baseCellSize * 0.36}
+              >
+                {island.value}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}

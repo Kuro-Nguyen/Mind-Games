@@ -36,6 +36,12 @@ import { PipesBoard } from '@/components/games/pipes-board'
 import { generatePipes, checkPipesWin, getPipesConflicts } from '@/lib/pipes'
 import { BinairoBoard } from '@/components/games/binairo-board'
 import { generateBinairo, checkBinairoWin } from '@/lib/binairo'
+import { BridgesBoard } from '@/components/games/bridges-board'
+import { generateBridges, checkBridgesWin, getBridgesConflicts } from '@/lib/bridges'
+import { FutoshikiBoard } from '@/components/games/futoshiki-board'
+import { generateFutoshiki, checkFutoshikiWin, getFutoshikiConflicts } from '@/lib/futoshiki'
+import { LITSBoard } from '@/components/games/lits-board'
+import { generateLITS, checkLITSWin, getLITSConflicts } from '@/lib/lits'
 
 // ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
 function IconArrowLeft({ className }: { className?: string }) {
@@ -204,6 +210,15 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     } else if (gameId === 'binairo') {
       const state = generateBinairo(difficulty)
       initial = { ...state, gameType: 'binairo' }
+    } else if (gameId === 'bridges') {
+      const state = generateBridges(difficulty)
+      initial = { ...state, gameType: 'bridges' }
+    } else if (gameId === 'futoshiki') {
+      const state = generateFutoshiki(difficulty)
+      initial = { ...state, gameType: 'futoshiki' }
+    } else if (gameId === 'lits') {
+      const state = generateLITS(difficulty)
+      initial = { ...state, gameType: 'lits' }
     }
 
     if (user) void createSession(initial)
@@ -703,6 +718,107 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Tip: Connect matching colored dots with paths. Drag or click sequentially from a dot to draw a path. All empty space must be covered.
+        </p>
+      </aside>
+    )
+  } else if (gameId === 'bridges' && (!gameState.gameType || gameState.gameType === 'bridges')) {
+    boardComponent = (
+      <BridgesBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkBridgesWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    asideComponent = (
+      <aside className="flex w-full flex-col gap-6 lg:w-56">
+         <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            Tools
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          Tip: Click an island to select it, then click a neighboring island to add a bridge. Click the same pair again to cycle: 1 bridge → 2 bridges → remove.
+        </p>
+      </aside>
+    )
+  } else if (gameId === 'futoshiki' && (!gameState.gameType || gameState.gameType === 'futoshiki')) {
+    boardComponent = (
+      <FutoshikiBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkFutoshikiWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    const futoshikiConflicts = getFutoshikiConflicts(gameState)
+    asideComponent = (
+      <aside className="flex w-full flex-col gap-6 lg:w-56">
+        {futoshikiConflicts.size > 0 && !completed && (
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
+            <span className="font-semibold">{futoshikiConflicts.size}</span>
+            <span>conflicting cell{futoshikiConflicts.size > 1 ? 's' : ''}</span>
+          </div>
+        )}
+         <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            Tools
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          Tip: Fill each row and column with unique digits. Respect the inequality signs (▲ ▼ &lt; &gt;) between adjacent cells.
+        </p>
+      </aside>
+    )
+  } else if (gameId === 'lits' && (!gameState.gameType || gameState.gameType === 'lits')) {
+    boardComponent = (
+      <LITSBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkLITSWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    const litsConflicts = getLITSConflicts(gameState)
+    asideComponent = (
+      <aside className="flex w-full flex-col gap-6 lg:w-56">
+        {litsConflicts.size > 0 && !completed && (
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
+            <span className="font-semibold">{litsConflicts.size}</span>
+            <span>conflict{litsConflicts.size > 1 ? 's' : ''}</span>
+          </div>
+        )}
+         <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            Tools
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? 'Resume' : 'Pause'} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label="Reset" onClick={() => { if (paused || completed) return; handleNewGame() }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label="New Game" onClick={handleNewGame} disabled={paused || completed} />
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          Tip: Shade exactly 4 cells per region forming an L, I, T, or S tetromino. All shaded cells must connect. No 2×2 block can be fully shaded. Same-shape tetrominos cannot touch.
         </p>
       </aside>
     )
