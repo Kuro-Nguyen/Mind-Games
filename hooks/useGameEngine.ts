@@ -1,10 +1,24 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createClient } from '@/supabase/client'
 import { useAuth } from '@/components/auth-provider'
 import { useRouter } from 'next/navigation'
-import type { Database, Json } from '@/types/supabase'
+
+// Firebase RTDB imports for PvP
+import { db } from '@/lib/firebase'
+import {
+  ref,
+  get,
+  set,
+  update,
+  push,
+  onValue,
+  onChildAdded,
+  onDisconnect,
+  off,
+  serverTimestamp,
+  type Unsubscribe,
+} from 'firebase/database'
 
 // We need these imports for generating the next board if we are the host
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
@@ -15,6 +29,9 @@ import { generateWaterSort } from '@/lib/watersort'
 import { generateQueens } from '@/lib/queens'
 import { generatePipes } from '@/lib/pipes'
 import { generateBinairo } from '@/lib/binairo'
+import { generateBridges } from '@/lib/bridges'
+import { generateFutoshiki } from '@/lib/futoshiki'
+import { generateLITS } from '@/lib/lits'
 
 export type OpponentInfo = {
   userId: string
@@ -30,7 +47,6 @@ export interface PresenceMeta {
   wantsRematch?: boolean
 }
 
-
 export interface RoundScores {
   format: number
   gamesSequence: string[]
@@ -44,7 +60,7 @@ export interface RoundScores {
 export interface UseGameEngineOptions<TState> {
   mode: 'solo' | 'pvp'
   gameType: string
-  /** Required for PvP */
+  /** Required for PvP — now the roomCode */
   matchId?: string
   /** Required for Solo */
   difficulty?: 'Easy' | 'Medium' | 'Hard' | 'Extreme'
@@ -86,6 +102,14 @@ export interface UseGameEngineReturn<TState> {
 const DEBOUNCE_MS = 3_000
 const PVP_TIME_LIMIT_DEFAULT = 600
 
+/** RTDB event shape pushed to rooms/{roomId}/state/events/{pushId} */
+interface GameEvent {
+  type: 'round_win' | 'round_draw' | 'forfeit' | 'next_round_start' | 'do_rematch'
+  payload: Record<string, any>
+  senderId: string
+  timestamp: object | number
+}
+
 export function useGameEngine<TState>({
   mode,
   gameType,
@@ -93,7 +117,6 @@ export function useGameEngine<TState>({
   difficulty = 'Easy',
   debounceMs = DEBOUNCE_MS,
 }: UseGameEngineOptions<TState>): UseGameEngineReturn<TState> {
-  const supabase = createClient()
   const { user } = useAuth()
   const router = useRouter()
 
@@ -127,9 +150,6 @@ export function useGameEngine<TState>({
   const roundResultRef = useRef<GameResult>(null)
   const roundScoresRef = useRef<RoundScores | null>(null)
   const countdownRef = useRef<number | null>(3)
-
-  const matchChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
-  const presenceChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const roomCodeRef = useRef<string | null>(null)
 
@@ -163,7 +183,7 @@ export function useGameEngine<TState>({
     }
   }, [countdown, mode])
 
-  // ── Helpers ──
+  // ── PvP Helpers ──
   const awardSelfWin = useCallback(async () => {
     if (!user || mode !== 'pvp' || !matchId) return
     if (hasWonRef.current || matchResultRef.current !== null || roundResultRef.current !== null) return
@@ -172,7 +192,7 @@ export function useGameEngine<TState>({
     if (timerRef.current) clearInterval(timerRef.current)
 
     const scoresObj = roundScoresRef.current?.scores || {}
-    const currentScore = (scoresObj[user.id] || 0) + 1
+    const currentScore = (scoresObj[user.uid] || 0) + 1
     const formatN = roundScoresRef.current?.format || 1
     const requiredToWin = Math.floor(formatN / 2) + 1
     const isMatchWin = currentScore >= requiredToWin
@@ -182,33 +202,31 @@ export function useGameEngine<TState>({
       setMatchResultState('victory')
     }
 
-    matchChannelRef.current?.send({
-      type: 'broadcast',
-      event: 'round_win',
-      payload: { winnerId: user.id, isMatchWin },
-    })
+    // Push event to RTDB
+    const eventsRef = ref(db, `rooms/${matchId}/state/events`)
+    await push(eventsRef, {
+      type: 'round_win',
+      payload: { winnerId: user.uid, isMatchWin },
+      senderId: user.uid,
+      timestamp: serverTimestamp(),
+    } satisfies GameEvent)
 
-    const newScores = { ...scoresObj, [user.id]: currentScore }
+    const newScores = { ...scoresObj, [user.uid]: currentScore }
     const newRoundScores = { ...roundScoresRef.current, scores: newScores } as RoundScores
     setRoundScoresState(newRoundScores)
 
-    const updateData: Database['public']['Tables']['pvp_matches']['Update'] = {
-      round_scores: newRoundScores as unknown as Json
+    // Update RTDB state
+    const updates: Record<string, any> = {
+      [`rooms/${matchId}/state/roundScores/scores/${user.uid}`]: currentScore,
     }
-
     if (isMatchWin) {
-      updateData.winner_id = user.id
-      updateData.status = 'finished'
-      updateData.finished_at = new Date().toISOString()
+      updates[`rooms/${matchId}/metadata/status`] = 'finished'
+      updates[`rooms/${matchId}/state/winnerId`] = user.uid
+      updates[`rooms/${matchId}/state/finishedAt`] = serverTimestamp()
     }
-
-    await supabase
-      .from('pvp_matches')
-      .update(updateData)
-      .eq('id', matchId)
-
+    await update(ref(db), updates)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [matchId, user?.id, mode])
+  }, [matchId, user?.uid, mode])
 
   async function handleDraw() {
     if (matchResultRef.current !== null || roundResultRef.current !== null || mode !== 'pvp' || !matchId) return
@@ -223,24 +241,23 @@ export function useGameEngine<TState>({
       setMatchResultState('draw')
     }
 
-    matchChannelRef.current?.send({
-      type: 'broadcast',
-      event: 'round_draw',
+    // Push event to RTDB
+    const eventsRef = ref(db, `rooms/${matchId}/state/events`)
+    await push(eventsRef, {
+      type: 'round_draw',
       payload: { isMatchDraw },
-    })
+      senderId: user?.uid || '',
+      timestamp: serverTimestamp(),
+    } satisfies GameEvent)
 
-    // Only host updates DB for draw state to prevent double update
+    // Only host updates RTDB status for draw
     if (isPlayer1) {
-      const updateData: Database['public']['Tables']['pvp_matches']['Update'] = {}
       if (isMatchDraw) {
-        updateData.status = 'draw'
-        updateData.finished_at = new Date().toISOString()
+        await update(ref(db), {
+          [`rooms/${matchId}/metadata/status`]: 'draw',
+          [`rooms/${matchId}/state/finishedAt`]: serverTimestamp(),
+        })
       }
-
-      await supabase
-        .from('pvp_matches')
-        .update(updateData)
-        .eq('id', matchId)
     }
   }
 
@@ -254,24 +271,35 @@ export function useGameEngine<TState>({
 
     let cancelled = false
       ; (async () => {
-        const { data, error: fetchError } = await supabase
-          .from('game_sessions')
-          .select('id, current_state, time_elapsed')
-          .eq('user_id', user.id)
-          .eq('game_type', gameType)
-          .eq('difficulty', difficulty)
-          .eq('is_completed', false)
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle()
+        const sessionsRef = ref(db, `users/${user.uid}/solo_sessions`)
+        const snap = await get(sessionsRef)
 
         if (cancelled) return
 
-        if (!fetchError && data) {
-          setSessionId(data.id)
-          sessionIdRef.current = data.id
-          setGameState(data.current_state as TState | null)
-          setRestoredTime(data.time_elapsed ?? 0)
+        if (snap.exists()) {
+          const sessions = snap.val() as Record<string, any>
+          let latestSessionId: string | null = null
+          let latestSession: any = null
+
+          for (const [sid, session] of Object.entries(sessions)) {
+            if (
+              session.gameType === gameType &&
+              session.difficulty === difficulty &&
+              !session.isCompleted
+            ) {
+              if (!latestSession || session.updatedAt > latestSession.updatedAt) {
+                latestSessionId = sid
+                latestSession = session
+              }
+            }
+          }
+
+          if (latestSession) {
+            setSessionId(latestSessionId)
+            sessionIdRef.current = latestSessionId
+            setGameState(latestSession.currentState as TState | null)
+            setRestoredTime(latestSession.timeElapsed ?? 0)
+          }
         }
         setIsLoading(false)
       })()
@@ -279,26 +307,43 @@ export function useGameEngine<TState>({
     return () => {
       cancelled = true
     }
-  }, [mode, user, gameType, supabase])
+  }, [mode, user, gameType, difficulty])
 
-  // ── PvP Initialization ──
+  // ── PvP Initialization (Firebase RTDB) ──
   useEffect(() => {
     if (mode !== 'pvp' || !matchId) return
     if (!user) return
 
     let cancelled = false
+    const unsubs: (() => void)[] = []
+
+    // Track which event push keys we've already processed
+    const processedEventKeys = new Set<string>()
 
     async function loadAndSubscribe() {
       if (!user || !matchId) return
-      const { data: match, error: fetchError } = await supabase
-        .from('pvp_matches')
-        .select('*')
-        .eq('id', matchId)
-        .maybeSingle()
 
-      if (fetchError || !match) {
+      roomCodeRef.current = matchId
+
+      // a) Read room metadata
+      const metaSnap = await get(ref(db, `rooms/${matchId}/metadata`))
+      if (!metaSnap.exists()) {
         if (!cancelled) {
-          setError(`Match not found: ${fetchError?.message || 'Unknown error'}`)
+          setError('Room not found. It may have expired or been deleted.')
+          setIsLoading(false)
+        }
+        return
+      }
+
+      const metadata = metaSnap.val()
+
+      // b) Read game seed
+      const seedSnap = await get(ref(db, `rooms/${matchId}/state/seed`))
+      const boardState = seedSnap.val() as (TState & { timeLimit?: number }) | null
+
+      if (!boardState) {
+        if (!cancelled) {
+          setError('Game data missing. The host may not have started the match yet.')
           setIsLoading(false)
         }
         return
@@ -306,61 +351,61 @@ export function useGameEngine<TState>({
 
       if (cancelled) return
 
-      const myIsPlayer1 = match.player_1 === user.id
+      // c) Determine host/guest
+      const myIsPlayer1 = metadata.hostId === user.uid
       setIsPlayer1(myIsPlayer1)
-      roomCodeRef.current = match.room_code
 
-      const boardState = match.board_state as TState & { timeLimit?: number } | null
-      if (boardState) {
-        setGameState(boardState)
-      } else {
-        setError('Game data missing.')
-        setIsLoading(false)
-        return
+      setGameState(boardState)
+
+      // d) Read round scores
+      const scoresSnap = await get(ref(db, `rooms/${matchId}/state/roundScores`))
+      if (scoresSnap.exists()) {
+        setRoundScoresState(scoresSnap.val() as RoundScores)
       }
 
-      if (match.round_scores) {
-        setRoundScoresState(match.round_scores as unknown as RoundScores)
-      }
-
-      if (match.status === 'finished') {
-        setMatchResultState(match.winner_id === user.id ? 'victory' : 'defeat')
-      } else if (match.status === 'draw') {
+      // e) Check if match is already over
+      if (metadata.status === 'finished') {
+        const winnerSnap = await get(ref(db, `rooms/${matchId}/state/winnerId`))
+        const winnerId = winnerSnap.val()
+        setMatchResultState(winnerId === user.uid ? 'victory' : 'defeat')
+      } else if (metadata.status === 'draw') {
         setMatchResultState('draw')
       }
 
-      const opponentId = myIsPlayer1 ? match.player_2 : match.player_1
-      if (opponentId) {
-        const { data: oppProfile } = await supabase
-          .from('users')
-          .select('display_name')
-          .eq('id', opponentId)
-          .single()
-        const name = oppProfile?.display_name || 'Opponent'
-        setOpponent({
-          userId: opponentId,
-          displayName: name,
-          avatarInitial: name[0].toUpperCase(),
-        })
+      // f) Read opponent info from players/ node
+      const playersSnap = await get(ref(db, `rooms/${matchId}/players`))
+      if (playersSnap.exists()) {
+        const players = playersSnap.val() as Record<string, any>
+        for (const [uid, node] of Object.entries(players)) {
+          if (uid === user.uid) {
+            // My info
+            setMyDisplayName(node.displayName || user.email?.split('@')[0] || 'You')
+          } else {
+            // Opponent info
+            const name = node.displayName || 'Opponent'
+            setOpponent({
+              userId: uid,
+              displayName: name,
+              avatarInitial: name[0].toUpperCase(),
+            })
+          }
+        }
       }
 
-      const { data: myProfile } = await supabase
-        .from('users')
-        .select('display_name')
-        .eq('id', user.id)
-        .single()
-      setMyDisplayName(myProfile?.display_name || user.email?.split('@')[0] || 'You')
-
-      if (match.started_at) {
-        const matchTimeLimit = boardState.timeLimit || PVP_TIME_LIMIT_DEFAULT
+      // g) Compute time remaining from startedAt
+      const startedAtSnap = await get(ref(db, `rooms/${matchId}/state/startedAt`))
+      const startedAt = startedAtSnap.val() as number | null
+      if (startedAt) {
+        const matchTimeLimit = boardState.timeLimit ?? PVP_TIME_LIMIT_DEFAULT
         // 3 seconds countdown offset
-        const elapsedSecs = Math.max(0, Math.floor((Date.now() - new Date(match.started_at).getTime()) / 1000) - 3)
-        const remaining = Math.max(0, matchTimeLimit - elapsedSecs)
+        const elapsedSecs = Math.max(0, Math.floor((Date.now() - startedAt) / 1000) - 3)
+        const remaining = matchTimeLimit === 0 ? Infinity : Math.max(0, matchTimeLimit - elapsedSecs)
         setSecondsLeft(remaining)
-        if (matchTimeLimit > 0 && !match.status.includes('finished') && match.status !== 'draw') {
+
+        if (matchTimeLimit > 0 && metadata.status !== 'finished' && metadata.status !== 'draw') {
           timerRef.current = setInterval(() => {
-            if (countdownRef.current !== null) return // don't tick during countdown
-            if (matchResultRef.current !== null || roundResultRef.current !== null) return // don't tick when round is over
+            if (countdownRef.current !== null) return
+            if (matchResultRef.current !== null || roundResultRef.current !== null) return
 
             setSecondsLeft((s) => {
               if (s <= 1) {
@@ -377,136 +422,156 @@ export function useGameEngine<TState>({
       if (cancelled) return
       setIsLoading(false)
 
-      const matchChannel = supabase.channel(`match:${matchId}`)
-      matchChannel
-        .on('broadcast', { event: 'round_win' }, ({ payload }) => {
-          if (payload.winnerId !== user.id && matchResultRef.current === null) {
-            setOpponentStatus('finished')
-            setRoundResultState('defeat')
-            if (payload.isMatchWin) {
-              if (timerRef.current) clearInterval(timerRef.current)
-              setMatchResultState('defeat')
-            }
+      // ── h) Set up onDisconnect for in-game presence ──
+      const myPlayerRef = ref(db, `rooms/${matchId}/players/${user.uid}`)
+      update(myPlayerRef, { online: true })
+      onDisconnect(myPlayerRef).update({ online: false })
 
-            // Sync local score state
-            if (roundScoresRef.current) {
-              const newScores = {
-                ...roundScoresRef.current.scores,
-                [payload.winnerId]: (roundScoresRef.current.scores[payload.winnerId] || 0) + 1
-              }
-              setRoundScoresState({ ...roundScoresRef.current, scores: newScores })
-            }
-          }
-        })
-        .on('broadcast', { event: 'round_draw' }, ({ payload }) => {
-          if (matchResultRef.current === null) {
-            setRoundResultState('draw')
-            if (payload.isMatchDraw) {
-              if (timerRef.current) clearInterval(timerRef.current)
-              setMatchResultState('draw')
-            }
-          }
-        })
-        .on('broadcast', { event: 'next_round_start' }, ({ payload }) => {
-          // A new round begins
-          setRoundResultState(null)
-          setOpponentStatus('solving')
-          setGameState(payload.boardState)
-          hasWonRef.current = false
-
-          if (roundScoresRef.current) {
-            setRoundScoresState({
-              ...roundScoresRef.current,
-              currentRound: payload.newCurrentRound,
-              readyForNext: {}
-            })
-          }
-
-          // Reset timer to original limit
-          const limit = payload.boardState.timeLimit || PVP_TIME_LIMIT_DEFAULT
-          setSecondsLeft(limit)
-
-          // Trigger countdown
-          setCountdown(3)
-          countdownRef.current = 3
-        })
-        .on('broadcast', { event: 'do_rematch' }, () => {
-          // Host triggered rematch
-          if (roomCodeRef.current) {
-            router.push(`/lobby/${roomCodeRef.current}`)
-          }
-        })
-        .on('broadcast', { event: 'forfeit' }, ({ payload }) => {
-          if (payload.forfeiterId !== user.id && matchResultRef.current === null) {
-            setOpponentStatus('disconnected')
-            // For now, if someone disconnects we just award match win
-            setMatchResultState('victory')
-          }
-        })
-        .subscribe()
-      matchChannelRef.current = matchChannel
-
-      const presenceChannel = supabase.channel(`match_presence:${matchId}`, {
-        config: { presence: { key: user.id } },
+      // Re-assert on reconnect
+      const connectedRef = ref(db, '.info/connected')
+      onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          update(myPlayerRef, { online: true })
+          onDisconnect(myPlayerRef).update({ online: false })
+        }
       })
+      unsubs.push(() => off(connectedRef))
 
-      presenceChannel
-        .on('presence', { event: 'sync' }, () => {
-          const state = presenceChannel.presenceState<PresenceMeta>()
-          let oppReady = false
-          for (const [uid, presences] of Object.entries(state)) {
-            if (uid !== user.id) {
-              const meta = presences[0]
-              if (meta?.isReadyForNext) oppReady = true
+      // ── i) Listen for opponent disconnect ──
+      const playersRefPath = ref(db, `rooms/${matchId}/players`)
+      onValue(playersRefPath, (snap) => {
+        if (!snap.exists()) return
+        const players = snap.val() as Record<string, any>
+
+        for (const [uid, node] of Object.entries(players)) {
+          if (uid !== user.uid) {
+            if (node.online === false && matchResultRef.current === null) {
+              setOpponentStatus('disconnected')
+              // Push forfeit event
+              const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
+              push(eventsRefPath, {
+                type: 'forfeit',
+                payload: { forfeiterId: uid },
+                senderId: user.uid,
+                timestamp: serverTimestamp(),
+              } satisfies GameEvent)
+              setMatchResultState('victory')
+            }
+
+            // Check readyForNext and wantsRematch
+            if (node.readyForNext && myIsPlayer1) {
+              // Check if we're also ready
+              const myNode = players[user.uid]
+              if (myNode?.readyForNext && roundResultRef.current !== null && matchResultRef.current === null) {
+                startNextRound()
+              }
+            }
+
+            if (node.wantsRematch && myIsPlayer1) {
+              const myNode = players[user.uid]
+              if (myNode?.wantsRematch && matchResultRef.current !== null) {
+                // Both want rematch — push event and redirect
+                const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
+                push(eventsRefPath, {
+                  type: 'do_rematch',
+                  payload: {},
+                  senderId: user.uid,
+                  timestamp: serverTimestamp(),
+                } satisfies GameEvent)
+                router.push(`/lobby/${matchId}`)
+              }
             }
           }
+        }
+      })
+      unsubs.push(() => off(playersRefPath))
 
-          // Determine if host needs to start next round
-          const myMeta = state[user.id]?.[0]
-          const iAmReady = myMeta?.isReadyForNext
+      // ── j) Listen for game events via onChildAdded ──
+      const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
+      // Mark any existing events as processed so we only react to new ones
+      const existingEventsSnap = await get(eventsRefPath)
+      if (existingEventsSnap.exists()) {
+        const existingEvents = existingEventsSnap.val() as Record<string, GameEvent>
+        for (const key of Object.keys(existingEvents)) {
+          processedEventKeys.add(key)
+        }
+      }
 
-          if (myIsPlayer1 && oppReady && iAmReady && roundResultRef.current !== null && matchResultRef.current === null) {
-            // Both are ready! Host generates the next board.
-            startNextRound()
-          }
+      onChildAdded(eventsRefPath, (snap) => {
+        const key = snap.key
+        if (!key || processedEventKeys.has(key)) return
+        processedEventKeys.add(key)
 
-          // Same for rematch
-          let oppRematch = false
-          for (const [uid, presences] of Object.entries(state)) {
-            if (uid !== user.id) {
-              const meta = presences[0]
-              if (meta?.wantsRematch) oppRematch = true
+        const event = snap.val() as GameEvent
+        // Ignore events we sent ourselves
+        if (event.senderId === user.uid) return
+
+        switch (event.type) {
+          case 'round_win': {
+            if (event.payload.winnerId !== user.uid && matchResultRef.current === null) {
+              setOpponentStatus('finished')
+              setRoundResultState('defeat')
+              if (event.payload.isMatchWin) {
+                if (timerRef.current) clearInterval(timerRef.current)
+                setMatchResultState('defeat')
+              }
+              // Sync local score state
+              if (roundScoresRef.current) {
+                const newScores = {
+                  ...roundScoresRef.current.scores,
+                  [event.payload.winnerId]: (roundScoresRef.current.scores[event.payload.winnerId] || 0) + 1,
+                }
+                setRoundScoresState({ ...roundScoresRef.current, scores: newScores })
+              }
             }
+            break
           }
+          case 'round_draw': {
+            if (matchResultRef.current === null) {
+              setRoundResultState('draw')
+              if (event.payload.isMatchDraw) {
+                if (timerRef.current) clearInterval(timerRef.current)
+                setMatchResultState('draw')
+              }
+            }
+            break
+          }
+          case 'next_round_start': {
+            setRoundResultState(null)
+            setOpponentStatus('solving')
+            setGameState(event.payload.boardState as TState)
+            hasWonRef.current = false
 
-          if (myIsPlayer1 && oppRematch && myMeta?.wantsRematch && matchResultRef.current !== null) {
-            matchChannel.send({ type: 'broadcast', event: 'do_rematch' })
+            if (roundScoresRef.current) {
+              setRoundScoresState({
+                ...roundScoresRef.current,
+                currentRound: event.payload.newCurrentRound,
+                readyForNext: {},
+              })
+            }
+
+            const limit = event.payload.boardState?.timeLimit ?? PVP_TIME_LIMIT_DEFAULT
+            setSecondsLeft(limit === 0 ? Infinity : limit)
+            setCountdown(3)
+            countdownRef.current = 3
+            break
+          }
+          case 'forfeit': {
+            if (event.payload.forfeiterId !== user.uid && matchResultRef.current === null) {
+              setOpponentStatus('disconnected')
+              setMatchResultState('victory')
+            }
+            break
+          }
+          case 'do_rematch': {
             if (roomCodeRef.current) {
               router.push(`/lobby/${roomCodeRef.current}`)
             }
+            break
           }
-        })
-        .on('presence', { event: 'leave' }, ({ leftPresences }) => {
-          const currentState = presenceChannel.presenceState<PresenceMeta>()
-          for (const p of leftPresences as unknown as Array<{ userId: string }>) {
-            const isFullyDisconnected = !currentState[p.userId] || currentState[p.userId].length === 0
-            if (isFullyDisconnected && p.userId !== user.id && matchResultRef.current === null) {
-              setOpponentStatus('disconnected')
-              matchChannel.send({
-                type: 'broadcast',
-                event: 'forfeit',
-                payload: { forfeiterId: p.userId },
-              })
-              setMatchResultState('victory')
-            }
-          }
-        })
-        .subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            await presenceChannel.track({ userId: user.id, isReadyForNext: false, wantsRematch: false })
-          }
-        })
-      presenceChannelRef.current = presenceChannel
+        }
+      })
+      unsubs.push(() => off(eventsRefPath))
     }
 
     loadAndSubscribe()
@@ -514,11 +579,10 @@ export function useGameEngine<TState>({
     return () => {
       cancelled = true
       if (timerRef.current) clearInterval(timerRef.current)
-      if (matchChannelRef.current) supabase.removeChannel(matchChannelRef.current)
-      if (presenceChannelRef.current) supabase.removeChannel(presenceChannelRef.current)
+      unsubs.forEach((fn) => fn())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, matchId, mode])
+  }, [user?.uid, matchId, mode])
 
   // ── Flush Solo on unmount ──
   useEffect(() => {
@@ -526,39 +590,35 @@ export function useGameEngine<TState>({
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
       if (user && sessionIdRef.current && pendingState.current) {
-        void supabase
-          .from('game_sessions')
-          .update({
-            current_state: pendingState.current as unknown as Json,
-            time_elapsed: pendingTime.current,
-          })
-          .eq('id', sessionIdRef.current)
+        const sessionRef = ref(db, `users/${user.uid}/solo_sessions/${sessionIdRef.current}`)
+        void update(sessionRef, {
+          currentState: pendingState.current,
+          timeElapsed: pendingTime.current,
+          updatedAt: serverTimestamp(),
+        })
       }
     }
-  }, [mode, user, supabase])
+  }, [mode, user])
 
   // ── Host logic for next round ──
   async function startNextRound() {
-    if (!roundScoresRef.current || !matchId) return
+    if (!roundScoresRef.current || !matchId || !user) return
     const nextRoundIndex = roundScoresRef.current.currentRound
 
     const formatN = roundScoresRef.current.format || 1
     const requiredToWin = Math.floor(formatN / 2) + 1
 
     const scores = roundScoresRef.current.scores
-    const myScore = scores[user?.id || ''] || 0
-    const oppId = Object.keys(scores).find(id => id !== user?.id)
+    const myScore = scores[user.uid] || 0
+    const oppId = Object.keys(scores).find(id => id !== user.uid)
     const oppScore = oppId ? (scores[oppId] || 0) : 0
 
-    // 1. Correctly count the wins required for BO3
     const hasWinner = myScore >= requiredToWin || oppScore >= requiredToWin
-    const matchWinner = myScore > oppScore ? user?.id : (myScore < oppScore && oppId ? oppId : null)
+    const matchWinner = myScore > oppScore ? user.uid : (myScore < oppScore && oppId ? oppId : null)
 
     // Check if match is already over before starting next round
     if (hasWinner || nextRoundIndex >= formatN) {
-      if (!user) return
-
-      if (matchWinner === user.id) {
+      if (matchWinner === user.uid) {
         setMatchResultState('victory')
       } else if (matchWinner === oppId) {
         setMatchResultState('defeat')
@@ -566,11 +626,11 @@ export function useGameEngine<TState>({
         setMatchResultState('draw')
       }
 
-      await supabase.from('pvp_matches').update({
-        status: 'finished',
-        winner_id: matchWinner,
-        finished_at: new Date().toISOString()
-      }).eq('id', matchId)
+      await update(ref(db), {
+        [`rooms/${matchId}/metadata/status`]: 'finished',
+        [`rooms/${matchId}/state/winnerId`]: matchWinner,
+        [`rooms/${matchId}/state/finishedAt`]: serverTimestamp(),
+      })
 
       return
     }
@@ -584,13 +644,9 @@ export function useGameEngine<TState>({
       roundScoresRef.current.gamesSequence = gamesSeq
     }
 
-    // Default config assuming Medium diff
-    // In a real app we'd save difficulty in pvp_matches, but for now we default to Medium
-    // or we can extract difficulty from the current boardState if it was saved.
-    // Let's assume timeLimit is constant from the first board.
     let nextBoardState: any
     // @ts-ignore
-    const timeLimit = gameState?.timeLimit || PVP_TIME_LIMIT_DEFAULT
+    const timeLimit = gameState?.timeLimit ?? PVP_TIME_LIMIT_DEFAULT
 
     if (nextGame === 'sudoku') {
       const { puzzle, solution } = generateSudoku('medium')
@@ -617,6 +673,15 @@ export function useGameEngine<TState>({
     } else if (nextGame === 'binairo') {
       const state = generateBinairo('medium')
       nextBoardState = { ...state, timeLimit, gameType: nextGame }
+    } else if (nextGame === 'bridges') {
+      const state = generateBridges('medium')
+      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+    } else if (nextGame === 'futoshiki') {
+      const state = generateFutoshiki('medium')
+      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+    } else if (nextGame === 'lits') {
+      const state = generateLITS('medium')
+      nextBoardState = { ...state, timeLimit, gameType: nextGame }
     } else {
       const { puzzle, solution } = generateSudoku('medium')
       nextBoardState = { puzzle, solution, timeLimit, gameType: 'sudoku' }
@@ -627,39 +692,49 @@ export function useGameEngine<TState>({
     const newRoundScores = {
       ...roundScoresRef.current,
       currentRound: newCurrentRound,
-      readyForNext: {}
+      readyForNext: {},
     }
 
-    // Broadcast immediately so guest loads it
-    matchChannelRef.current?.send({
-      type: 'broadcast',
-      event: 'next_round_start',
-      payload: { boardState: nextBoardState, newCurrentRound }
-    })
+    // Push next_round_start event so guest loads it
+    const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
+    await push(eventsRefPath, {
+      type: 'next_round_start',
+      payload: { boardState: nextBoardState, newCurrentRound },
+      senderId: user.uid,
+      timestamp: serverTimestamp(),
+    } satisfies GameEvent)
 
     // Host also sets local
     setRoundResultState(null)
     hasWonRef.current = false
-    setGameState(nextBoardState)
+    setGameState(nextBoardState as TState)
     setRoundScoresState(newRoundScores)
-    setSecondsLeft(timeLimit)
+    setSecondsLeft(timeLimit === 0 ? Infinity : timeLimit)
     setCountdown(3)
     countdownRef.current = 3
 
-    // Save to DB
-    await supabase.from('pvp_matches').update({
-      board_state: nextBoardState,
-      round_scores: newRoundScores,
-      game_type: nextBoardState.gameType,
-      status: 'playing',
-      started_at: new Date().toISOString()
-    }).eq('id', matchId)
+    // Save to RTDB
+    await update(ref(db), {
+      [`rooms/${matchId}/state/seed`]: nextBoardState,
+      [`rooms/${matchId}/state/startedAt`]: serverTimestamp(),
+      [`rooms/${matchId}/state/roundScores`]: newRoundScores,
+      [`rooms/${matchId}/metadata/gameType`]: nextBoardState.gameType,
+      [`rooms/${matchId}/metadata/status`]: 'playing',
+      // Reset readyForNext on both players
+      [`rooms/${matchId}/players/${user.uid}/readyForNext`]: false,
+    })
+
+    // Reset opponent's readyForNext
+    const oppId2 = Object.keys(roundScoresRef.current.scores).find(id => id !== user.uid)
+    if (oppId2) {
+      await update(ref(db, `rooms/${matchId}/players/${oppId2}`), { readyForNext: false })
+    }
   }
 
   // ── Public Methods ──
   const updateState = useCallback(
     (newState: TState, timeElapsed: number = 0) => {
-      // Chỉ khóa màn hình (Countdown / Hết trận) khi đang ở chế độ PvP
+      // Lock screen during Countdown / Match over in PvP mode
       if (mode === 'pvp') {
         if (countdownRef.current !== null) return
         if (matchResultRef.current !== null || roundResultRef.current !== null) return
@@ -675,65 +750,62 @@ export function useGameEngine<TState>({
         if (debounceTimer.current) clearTimeout(debounceTimer.current)
         debounceTimer.current = setTimeout(async () => {
           if (!sessionIdRef.current || !pendingState.current) return
-          await supabase
-            .from('game_sessions')
-            .update({
-              current_state: pendingState.current as unknown as Json,
-              time_elapsed: pendingTime.current,
-            })
-            .eq('id', sessionIdRef.current)
+          const sessionRef = ref(db, `users/${user.uid}/solo_sessions/${sessionIdRef.current}`)
+          await update(sessionRef, {
+            currentState: pendingState.current,
+            timeElapsed: pendingTime.current,
+            updatedAt: serverTimestamp(),
+          })
         }, debounceMs)
       }
     },
-    [mode, user, debounceMs, supabase]
+    [mode, user, debounceMs]
   )
 
   const createSession = useCallback(
     async (state: TState) => {
       if (mode !== 'solo' || !user) return
-      const { data, error } = await supabase
-        .from('game_sessions')
-        .insert({
-          user_id: user.id,
-          game_type: gameType,
-          difficulty,
-          current_state: state as unknown as Json,
-          time_elapsed: 0,
-          is_completed: false,
-        })
-        .select('id')
-        .single()
+      
+      const sessionsRef = ref(db, `users/${user.uid}/solo_sessions`)
+      const newSessionRef = push(sessionsRef)
+      
+      await set(newSessionRef, {
+        gameType,
+        difficulty,
+        currentState: state,
+        timeElapsed: 0,
+        isCompleted: false,
+        updatedAt: serverTimestamp(),
+        createdAt: serverTimestamp(),
+      })
 
-      if (!error && data) {
-        setSessionId(data.id)
-        sessionIdRef.current = data.id
+      if (newSessionRef.key) {
+        setSessionId(newSessionRef.key)
+        sessionIdRef.current = newSessionRef.key
       }
     },
-    [mode, user, gameType, difficulty, supabase]
+    [mode, user, gameType, difficulty]
   )
 
   const markComplete = useCallback(
     async (timeElapsed: number) => {
       if (mode !== 'solo' || !user || !sessionIdRef.current) return
-      const { data: existing } = await supabase
-        .from('game_sessions')
-        .select('personal_best')
-        .eq('id', sessionIdRef.current)
-        .single()
+      
+      const sessionRef = ref(db, `users/${user.uid}/solo_sessions/${sessionIdRef.current}`)
+      const snap = await get(sessionRef)
+      const existing = snap.val()
 
-      const currentBest = existing?.personal_best ?? null
+      const currentBest = existing?.personalBest ?? null
       const newBest = currentBest === null ? timeElapsed : Math.min(currentBest, timeElapsed)
 
-      await supabase
-        .from('game_sessions')
-        .update({
-          is_completed: true,
-          time_elapsed: timeElapsed,
-          personal_best: newBest,
-        })
-        .eq('id', sessionIdRef.current)
+      await update(sessionRef, {
+        isCompleted: true,
+        timeElapsed: timeElapsed,
+        personalBest: newBest,
+        updatedAt: serverTimestamp(),
+      })
     },
-    [mode, user, supabase]
+    [mode, user]
   )
 
   const submitWin = useCallback(async () => {
@@ -743,49 +815,48 @@ export function useGameEngine<TState>({
   }, [mode, awardSelfWin])
 
   const toggleNextRoundReady = useCallback(async () => {
-    if (mode !== 'pvp' || !presenceChannelRef.current) return
-    const state = presenceChannelRef.current.presenceState<PresenceMeta>()
-    const currentState = user?.id ? state[user.id]?.[0] : undefined
-    const newReady = !(currentState?.isReadyForNext)
+    if (mode !== 'pvp' || !user || !matchId) return
+
+    // Read current state from RTDB
+    const myPlayerRef = ref(db, `rooms/${matchId}/players/${user.uid}`)
+    const snap = await get(myPlayerRef)
+    const currentReady = snap.exists() ? snap.val().readyForNext ?? false : false
+    const newReady = !currentReady
 
     // Optimistically set local roundScores ready state
-    if (roundScoresRef.current && user) {
+    if (roundScoresRef.current) {
       setRoundScoresState({
         ...roundScoresRef.current,
         readyForNext: {
           ...roundScoresRef.current.readyForNext,
-          [user.id]: newReady
-        }
+          [user.uid]: newReady,
+        },
       })
     }
 
-    await presenceChannelRef.current.track({
-      ...currentState,
-      isReadyForNext: newReady
-    })
-  }, [mode, user])
+    await update(myPlayerRef, { readyForNext: newReady })
+  }, [mode, user, matchId])
 
   const toggleRematch = useCallback(async () => {
-    if (mode !== 'pvp' || !presenceChannelRef.current) return
-    const state = presenceChannelRef.current.presenceState<PresenceMeta>()
-    const currentState = user?.id ? state[user.id]?.[0] : undefined
-    const newRematch = !(currentState?.wantsRematch)
+    if (mode !== 'pvp' || !user || !matchId) return
 
-    if (roundScoresRef.current && user) {
+    const myPlayerRef = ref(db, `rooms/${matchId}/players/${user.uid}`)
+    const snap = await get(myPlayerRef)
+    const currentRematch = snap.exists() ? snap.val().wantsRematch ?? false : false
+    const newRematch = !currentRematch
+
+    if (roundScoresRef.current) {
       setRoundScoresState({
         ...roundScoresRef.current,
         rematch: {
           ...roundScoresRef.current.rematch,
-          [user.id]: newRematch
-        }
+          [user.uid]: newRematch,
+        },
       })
     }
 
-    await presenceChannelRef.current.track({
-      ...currentState,
-      wantsRematch: newRematch
-    })
-  }, [mode, user])
+    await update(myPlayerRef, { wantsRematch: newRematch })
+  }, [mode, user, matchId])
 
   // Keep sessionIdRef updated
   useEffect(() => {

@@ -5,13 +5,15 @@ import { cn } from '@/lib/utils'
 interface GameTimerProps {
   /** Controlled: seconds remaining, driven by parent (e.g. usePvpGame). */
   seconds: number
+  /** If true, the timer is unlimited (∞) */
+  isUnlimited?: boolean
 }
 
-export function GameTimer({ seconds }: GameTimerProps) {
+export function GameTimer({ seconds, isUnlimited }: GameTimerProps) {
   const minutes = Math.floor(seconds / 60)
   const secs = seconds % 60
-  const formatted = `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-  const isUrgent = seconds <= 60
+  const formatted = isUnlimited ? '∞' : `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+  const isUrgent = !isUnlimited && seconds <= 60
 
   return (
     <div className="flex flex-col items-center gap-1">

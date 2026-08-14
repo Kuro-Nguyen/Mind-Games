@@ -2,7 +2,13 @@
 
 import type React from 'react'
 import { useState } from 'react'
-import { createClient } from '@/supabase/client'
+import { auth, db, googleProvider } from '@/lib/firebase'
+import { 
+  signInWithPopup, 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword 
+} from 'firebase/auth'
+import { ref, get, set, serverTimestamp } from 'firebase/database'
 
 // ── Google SVG ────────────────────────────────────────────────────────────────
 function GoogleIcon() {
@@ -88,8 +94,6 @@ interface AuthModalProps {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 export function AuthModal({ open = true, onClose }: AuthModalProps) {
-  const supabase = createClient()
-
   const [view, setView] = useState<AuthView>('sign-in')
 
   // Sign-in fields
@@ -126,16 +130,29 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
 
   const isAnyLoading = isGoogleLoading || isSubmitting
 
+  async function checkAndCreateProfile(uid: string, name: string) {
+    const userRef = ref(db, `users/${uid}`)
+    const snap = await get(userRef)
+    if (!snap.exists()) {
+      await set(userRef, {
+        displayName: name,
+        createdAt: serverTimestamp(),
+      })
+    }
+  }
+
   // ── Google OAuth ──────────────────────────────────────────────────────────
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true)
     setError(null)
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    })
-    if (error) {
-      setError(error.message)
+    try {
+      const result = await signInWithPopup(auth, googleProvider)
+      const name = result.user.displayName || result.user.email?.split('@')[0] || 'Player'
+      await checkAndCreateProfile(result.user.uid, name)
+      onClose?.()
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
       setIsGoogleLoading(false)
     }
   }
@@ -149,39 +166,20 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
     setIsSubmitting(true)
     setError(null)
 
-    // 1. Look up the email for this display_name in public.users (publicly readable)
-    const { data: rows, error: lookupErr } = await supabase
-      .from('users')
-      .select('email')
-      .ilike('display_name', name)   // case-insensitive match
-      .limit(1)
+    const dummyEmail = `${name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'user'}@dummy.mindgames.local`
 
-    if (lookupErr || !rows || rows.length === 0) {
-      setIsSubmitting(false)
-      setError('No account found with that username.')
-      return
-    }
-
-    const email = rows[0].email
-
-    // 2. Sign in with the resolved email + password
-    const { error: authErr } = await supabase.auth.signInWithPassword({
-      email,
-      password: siPassword,
-    })
-
-    setIsSubmitting(false)
-    if (authErr) {
-      if (
-        authErr.message.toLowerCase().includes('invalid login') ||
-        authErr.message.toLowerCase().includes('invalid credentials')
-      ) {
-        setError('Incorrect password. Please try again.')
-      } else {
-        setError(authErr.message)
-      }
-    } else {
+    try {
+      const result = await signInWithEmailAndPassword(auth, dummyEmail, siPassword)
+      await checkAndCreateProfile(result.user.uid, name)
       onClose?.()
+    } catch (err: any) {
+      if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+        setError('Incorrect username or password. Please try again.')
+      } else {
+        setError(err.message)
+      }
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -203,46 +201,22 @@ export function AuthModal({ open = true, onClose }: AuthModalProps) {
     setIsSubmitting(true)
     setError(null)
 
-    // Check if username is already taken (public.users is readable by all)
-    const { data: existing } = await supabase
-      .from('users')
-      .select('id')
-      .ilike('display_name', name)
-      .limit(1)
-
-    if (existing && existing.length > 0) {
-      setIsSubmitting(false)
-      setError('That username is already taken. Please choose another.')
-      return
-    }
-
-    // Create the account using a dummy email
     const dummyEmail = `${name.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'user'}@dummy.mindgames.local`
     
-    const { error: signUpErr } = await supabase.auth.signUp({
-      email: dummyEmail,
-      password: suPassword,
-      options: {
-        data: {
-          full_name: name,
-          display_name: name,
-        },
-      },
-    })
-
-    setIsSubmitting(false)
-    if (signUpErr) {
-      if (signUpErr.message.toLowerCase().includes('already registered')) {
+    try {
+      const result = await createUserWithEmailAndPassword(auth, dummyEmail, suPassword)
+      await checkAndCreateProfile(result.user.uid, name)
+      onClose?.()
+    } catch (err: any) {
+      if (err.code === 'auth/email-already-in-use') {
         setError('This username is already registered. Try signing in instead.')
       } else {
-        setError(signUpErr.message)
+        setError(err.message)
       }
-    } else {
-      // If "Confirm email" is disabled in Supabase, they are now logged in.
-      onClose?.()
+    } finally {
+      setIsSubmitting(false)
     }
   }
-
 
   // ── Main Auth Screen ──────────────────────────────────────────────────────
   return (

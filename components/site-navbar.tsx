@@ -112,7 +112,7 @@ export function SiteNavbar() {
   const [authOpen, setAuthOpen] = useState(false)
 
   const displayName =
-    user?.user_metadata?.full_name?.split(' ')[0] ??
+    user?.displayName?.split(' ')[0] ??
     user?.email?.split('@')[0] ??
     'Guest'
 

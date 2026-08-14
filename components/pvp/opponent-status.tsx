@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import type { OpponentStatus } from '@/lib/use-pvp-game'
+import type { OpponentStatus } from '@/hooks/useGameEngine'
 
 interface OpponentStatusProps {
   status: OpponentStatus

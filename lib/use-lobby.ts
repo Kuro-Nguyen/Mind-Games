@@ -3,19 +3,32 @@
 /**
  * lib/use-lobby.ts
  * ─────────────────────────────────────────────────────────
- * Manages the entire Custom Room lobby lifecycle:
- *   • Creates / finds the pvp_matches row by room_code
- *   • Subscribes to Supabase Realtime Presence on lobby:{roomCode}
- *   • Tracks both players' ready state via Presence metadata
+ * Manages the entire Custom Room lobby lifecycle via Firebase RTDB:
+ *   • Creates / finds the room node at rooms/{roomCode}
+ *   • Tracks both players via rooms/{roomCode}/players/{uid}
+ *   • Uses .info/connected + onDisconnect for automatic presence
+ *   • Host syncs settings to rooms/{roomCode}/metadata
+ *   • Guest listens to metadata for live setting updates
  *   • When both are ready, host generates + saves the shared puzzle
- *     then sets status = 'playing'; DB change triggers navigation for both
+ *     seed to rooms/{roomCode}/state/seed, sets status = 'playing';
+ *     both players listen to status and navigate to the PvP page
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/supabase/client'
 import { useAuth } from '@/components/auth-provider'
-import type { Json } from '@/types/supabase'
+import { db } from '@/lib/firebase'
+import {
+  ref,
+  set,
+  get,
+  update,
+  onValue,
+  onDisconnect,
+  off,
+  serverTimestamp,
+} from 'firebase/database'
+
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
 import { generatePuzzle as generateShikaku, DIFFICULTIES as SHIKAKU_DIFFS } from '@/lib/shikaku'
@@ -24,6 +37,9 @@ import { generateWaterSort } from '@/lib/watersort'
 import { generateQueens } from '@/lib/queens'
 import { generatePipes } from '@/lib/pipes'
 import { generateBinairo } from '@/lib/binairo'
+import { generateBridges } from '@/lib/bridges'
+import { generateFutoshiki } from '@/lib/futoshiki'
+import { generateLITS } from '@/lib/lits'
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -36,16 +52,24 @@ export interface PlayerInfo {
   isReady: boolean
 }
 
-/** Presence metadata tracked by each player */
-interface PresenceMeta {
-  userId: string
+/** Shape of a player node in RTDB */
+interface PlayerNode {
   displayName: string
-  isReady: boolean
   isHost: boolean
-  timeLimit?: number
-  difficulty?: 'Easy' | 'Medium' | 'Hard' | 'Extreme'
-  selectedGames?: string[]
-  format?: string
+  isReady: boolean
+  online: boolean
+}
+
+/** Shape of the metadata node in RTDB */
+interface MetadataNode {
+  hostId: string
+  status: 'waiting' | 'playing' | 'finished' | 'draw'
+  gameType: string
+  difficulty: 'Easy' | 'Medium' | 'Hard' | 'Extreme'
+  timeLimit: number
+  selectedGames: string[]
+  format: string
+  createdAt: object | number
 }
 
 export interface LobbyState {
@@ -74,7 +98,6 @@ export interface LobbyState {
 // ─────────────────────────────────────────────────────────
 
 export function useLobby(roomCode: string): LobbyState {
-  const supabase = createClient()
   const { user, isLoading: isAuthLoading } = useAuth()
   const router = useRouter()
 
@@ -91,74 +114,227 @@ export function useLobby(roomCode: string): LobbyState {
   const [format, setFormatState] = useState('Best of 1')
 
   // Stable refs so closures don't go stale
-  const matchIdRef = useRef<string | null>(null)
   const isHostRef = useRef(false)
-  const instanceIdRef = useRef(Math.random().toString(36).substring(7))
   const myReadyRef = useRef(false)
   const hasStartedRef = useRef(false)
-  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const myDisplayNameRef = useRef('')
-  const hasJoinedRef = useRef(false)
-
-  const latestSettingsRef = useRef({
-    timeLimit: 600,
-    difficulty: 'Medium' as 'Easy' | 'Medium' | 'Hard' | 'Extreme',
-    selectedGames: ['sudoku'],
-    format: 'Best of 1',
-    myReadyState: false
-  })
-  const lastTrackedPayloadRef = useRef<string>('')
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null)
-
-  const syncWorker = useCallback(() => {
-    if (!channelRef.current || !hasJoinedRef.current || !user) return
-
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
-
-    debounceTimerRef.current = setTimeout(async () => {
-      if (!channelRef.current) return
-
-      try {
-        const payload = {
-          userId: user.id,
-          displayName: myDisplayNameRef.current,
-          isReady: latestSettingsRef.current.myReadyState,
-          isHost: isHostRef.current,
-          ...(isHostRef.current && {
-            timeLimit: latestSettingsRef.current.timeLimit,
-            difficulty: latestSettingsRef.current.difficulty,
-            selectedGames: latestSettingsRef.current.selectedGames,
-            format: latestSettingsRef.current.format,
-          })
-        }
-
-        const payloadStr = JSON.stringify(payload)
-        if (lastTrackedPayloadRef.current !== payloadStr) {
-          lastTrackedPayloadRef.current = payloadStr
-          await channelRef.current.track(payload)
-        }
-      } catch (err) {
-        console.error('Presence track error:', err)
-      }
-    }, 800)
-  }, [user])
+  const guestUserIdRef = useRef<string | null>(null)
 
   const CODE = roomCode.toUpperCase()
 
+  // RTDB path helpers
+  const roomRef = () => ref(db, `rooms/${CODE}`)
+  const metadataRef = () => ref(db, `rooms/${CODE}/metadata`)
+  const playersRef = () => ref(db, `rooms/${CODE}/players`)
+  const playerRef = (uid: string) => ref(db, `rooms/${CODE}/players/${uid}`)
+  const statusRef = () => ref(db, `rooms/${CODE}/metadata/status`)
+
   // ── helpers ──────────────────────────────────────────────
 
-  function presenceToPlayer(meta: PresenceMeta): PlayerInfo {
+  function playerNodeToInfo(uid: string, node: PlayerNode): PlayerInfo {
     return {
-      userId: meta.userId,
-      displayName: meta.displayName || 'Player',
-      avatarInitial: (meta.displayName || 'P')[0].toUpperCase(),
-      isReady: meta.isReady,
+      userId: uid,
+      displayName: node.displayName || 'Player',
+      avatarInitial: (node.displayName || 'P')[0].toUpperCase(),
+      isReady: node.isReady ?? false,
     }
   }
 
-  /** Called by the host once both players are ready */
+  // ── 1. Mount: find or create room, set up listeners ─────
+
+  useEffect(() => {
+    if (isAuthLoading) return
+    if (!user) {
+      setIsLoading(false)
+      setError('You must be signed in to join a room.')
+      return
+    }
+
+    let cancelled = false
+    // Collect unsubscribe functions for cleanup
+    const unsubs: (() => void)[] = []
+
+    async function setup() {
+      if (!user) return
+
+      // Fetch display name from Supabase user metadata (denormalize into RTDB)
+      const displayName =
+        (user as any)?.user_metadata?.display_name ||
+        user.email?.split('@')[0] ||
+        'Player'
+      myDisplayNameRef.current = displayName
+
+      // a) Check if room already exists
+      const metaSnap = await get(metadataRef())
+      if (cancelled) return
+
+      let currentIsHost: boolean
+
+      if (!metaSnap.exists()) {
+        // b) Host: create the room
+        currentIsHost = true
+
+        await set(roomRef(), {
+          metadata: {
+            hostId: user.uid,
+            status: 'waiting',
+            gameType: 'sudoku',
+            difficulty: 'Medium',
+            timeLimit: 600,
+            selectedGames: ['sudoku'],
+            format: 'Best of 1',
+            createdAt: serverTimestamp(),
+          } satisfies MetadataNode,
+          players: {
+            [user.uid]: {
+              displayName,
+              isHost: true,
+              isReady: false,
+              online: true,
+            } satisfies PlayerNode,
+          },
+        })
+      } else {
+        // c) Room exists — check if we're the host or a guest
+        const metadata = metaSnap.val() as MetadataNode
+        currentIsHost = metadata.hostId === user.uid
+
+        // If match already started, redirect directly
+        if (metadata.status === 'playing' || metadata.status === 'finished') {
+          router.push(`/pvp/${CODE}`)
+          return
+        }
+
+        // Write our player node (idempotent for returning host)
+        await set(playerRef(user.uid), {
+          displayName,
+          isHost: currentIsHost,
+          isReady: false,
+          online: true,
+        } satisfies PlayerNode)
+      }
+
+      if (cancelled) return
+
+      isHostRef.current = currentIsHost
+      setIsHost(currentIsHost)
+      setMatchId(CODE)
+
+      // d) Set up onDisconnect for presence
+      const myRef = playerRef(user.uid)
+      onDisconnect(myRef).update({ online: false, isReady: false })
+
+      // e) Listen to .info/connected to re-assert presence on reconnect
+      const connectedRef = ref(db, '.info/connected')
+      const connUnsub = onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          // Re-assert online status + set up onDisconnect again
+          update(myRef, { online: true })
+          onDisconnect(myRef).update({ online: false, isReady: false })
+        }
+      })
+      unsubs.push(() => off(connectedRef))
+
+      // f) Listen to players/ for roster changes
+      const playersUnsub = onValue(playersRef(), (snap) => {
+        if (!snap.exists()) return
+        const players = snap.val() as Record<string, PlayerNode>
+
+        let foundHost: PlayerInfo | null = null
+        let foundGuest: PlayerInfo | null = null
+
+        for (const [uid, node] of Object.entries(players)) {
+          if (node.isHost) {
+            foundHost = playerNodeToInfo(uid, node)
+          } else {
+            foundGuest = playerNodeToInfo(uid, node)
+            guestUserIdRef.current = uid
+          }
+        }
+
+        setHost(foundHost)
+        setGuest(foundGuest)
+      })
+      unsubs.push(() => off(playersRef()))
+
+      // g) Listen to metadata/ for settings sync (Guest reads host's changes)
+      const metaUnsub = onValue(metadataRef(), (snap) => {
+        if (!snap.exists()) return
+        const meta = snap.val() as MetadataNode
+
+        // If status changed to 'playing', navigate to PvP
+        if (meta.status === 'playing') {
+          router.push(`/pvp/${CODE}`)
+          return
+        }
+
+        // Guest reads host settings; host already has local state
+        if (!isHostRef.current) {
+          setTimeLimitState(meta.timeLimit ?? 600)
+          setDifficultyState(meta.difficulty ?? 'Medium')
+          setSelectedGamesState(meta.selectedGames ?? ['sudoku'])
+          setFormatState(meta.format ?? 'Best of 1')
+        }
+      })
+      unsubs.push(() => off(metadataRef()))
+
+      setIsLoading(false)
+    }
+
+    setup()
+
+    return () => {
+      cancelled = true
+      unsubs.forEach((fn) => fn())
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid, CODE, isAuthLoading])
+
+  // ── 2. toggleReady ───────────────────────────────────────
+
+  const toggleReady = useCallback(async () => {
+    if (!user) return
+    const newReady = !myReadyRef.current
+    myReadyRef.current = newReady
+    setMyReadyState(newReady)
+    await update(playerRef(user.uid), { isReady: newReady })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.uid, CODE])
+
+  // ── 3. Host setting setters ──────────────────────────────
+
+  const setTimeLimit = useCallback(async (limit: number) => {
+    if (!isHostRef.current) return
+    setTimeLimitState(limit)
+    await update(metadataRef(), { timeLimit: limit })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [CODE])
+
+  const setDifficulty = useCallback(async (diff: 'Easy' | 'Medium' | 'Hard' | 'Extreme') => {
+    if (!isHostRef.current) return
+    setDifficultyState(diff)
+    await update(metadataRef(), { difficulty: diff })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [CODE])
+
+  const setSelectedGames = useCallback(async (games: string[]) => {
+    if (!isHostRef.current) return
+    setSelectedGamesState(games)
+    await update(metadataRef(), { selectedGames: games })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [CODE])
+
+  const setFormat = useCallback(async (newFormat: string) => {
+    if (!isHostRef.current) return
+    setFormatState(newFormat)
+    await update(metadataRef(), { format: newFormat })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [CODE])
+
+  // ── 4. startMatch — called by the host ───────────────────
+
   async function startMatch() {
-    if (!isHostRef.current || !matchIdRef.current || hasStartedRef.current) return
+    if (!isHostRef.current || hasStartedRef.current || !user) return
     hasStartedRef.current = true
 
     // Generate Best of N sequence
@@ -204,291 +380,57 @@ export function useLobby(roomCode: string): LobbyState {
     } else if (firstGame === 'binairo') {
       const state = generateBinairo(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'bridges') {
+      const state = generateBridges(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'futoshiki') {
+      const state = generateFutoshiki(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'lits') {
+      const state = generateLITS(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
     } else {
       const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
       board_state = { puzzle, solution, timeLimit, gameType: 'sudoku' }
     }
 
     // Initialize round_scores for series tracking
-    const round_scores = {
+    const round_scores: Record<string, any> = {
       format: n,
       currentRound: 1,
       gamesSequence,
       selectedGames,
       scores: {
-        [user!.id]: 0,
-        ...(guest?.userId ? { [guest.userId]: 0 } : {})
+        [user.uid]: 0,
+        ...(guestUserIdRef.current ? { [guestUserIdRef.current]: 0 } : {}),
       },
       readyForNext: {
-        [user!.id]: false,
-        ...(guest?.userId ? { [guest.userId]: false } : {})
+        [user.uid]: false,
+        ...(guestUserIdRef.current ? { [guestUserIdRef.current]: false } : {}),
       },
-      rematch: {}
+      rematch: {},
     }
 
-    const { error: updateError } = await supabase
-      .from('pvp_matches')
-      .update({
-        board_state: board_state as unknown as Json,
-        round_scores: round_scores as unknown as Json,
-        started_at: new Date().toISOString(),
-        status: 'playing',
-        game_type: board_state.gameType as string,
+    try {
+      // Write the game seed + round scores + update status atomically
+      await update(ref(db, `rooms/${CODE}`), {
+        'state/seed': board_state,
+        'state/startedAt': serverTimestamp(),
+        'state/roundScores': round_scores,
+        'metadata/status': 'playing',
+        'metadata/gameType': board_state.gameType,
       })
-      .eq('id', matchIdRef.current)
-
-    if (updateError) {
-      console.error('Failed to start match:', updateError)
-      hasStartedRef.current = false // Allow retrying
-      window.alert('Failed to start match: ' + updateError.message)
+    } catch (err) {
+      console.error('Failed to start match:', err)
+      hasStartedRef.current = false
+      window.alert('Failed to start match: ' + (err as Error).message)
       return
     }
 
-    // Notify the guest via broadcast
-    if (channelRef.current) {
-      try {
-        await channelRef.current.send({
-          type: 'broadcast',
-          event: 'match_start',
-          payload: { matchId: matchIdRef.current },
-        })
-
-        // Wait a tiny bit to ensure the WebSocket buffer flushes
-        // before we navigate away (which unmounts and removes the channel)
-        await new Promise(resolve => setTimeout(resolve, 300))
-      } catch (err) {
-        console.error('Broadcast failed:', err)
-      }
-    }
-
-    // Host redirects after broadcast is confirmed
-    router.push(`/pvp/${matchIdRef.current}`)
+    // Navigation happens via the metadata listener (status → 'playing')
+    // but we also push explicitly for the host as a safety net
+    router.push(`/pvp/${CODE}`)
   }
-
-  // ── Presence sync handler ─────────────────────────────────
-
-  const syncPresence = useCallback((channel: ReturnType<typeof supabase.channel>) => {
-    const state = channel.presenceState<PresenceMeta>()
-    let foundHost: PlayerInfo | null = null
-    let foundGuest: PlayerInfo | null = null
-
-    for (const [, presences] of Object.entries(state)) {
-      for (const meta of (presences as PresenceMeta[])) {
-        if (!meta) continue
-        if (meta.isHost) {
-          foundHost = presenceToPlayer(meta)
-          // The host should never overwrite its own local settings with stale network state.
-          // This prevents a "state ping-pong" rate-limit loop where the Host updates state,
-          // then reads its old state back from the network and reverts itself.
-          if (!isHostRef.current) {
-            if (meta.timeLimit) setTimeLimitState(prev => prev !== meta.timeLimit ? meta.timeLimit! : prev)
-            if (meta.difficulty) setDifficultyState(prev => prev !== meta.difficulty ? meta.difficulty! : prev)
-            if (meta.selectedGames) setSelectedGamesState(prev => JSON.stringify(prev) !== JSON.stringify(meta.selectedGames) ? meta.selectedGames! : prev)
-            if (meta.format) setFormatState(prev => prev !== meta.format ? meta.format! : prev)
-          }
-        } else {
-          foundGuest = presenceToPlayer(meta)
-        }
-      }
-    }
-    setHost(foundHost)
-    setGuest(foundGuest)
-  }, [])
-
-  // ── 1. Mount: find or create match, subscribe Presence ───
-
-  useEffect(() => {
-    if (isAuthLoading) return
-
-    if (!user) {
-      setIsLoading(false)
-      setError('You must be signed in to join a room.')
-      return
-    }
-
-    let cancelled = false
-
-    async function setup() {
-      if (!user) return
-
-      // a) Find existing match by room_code
-      const { data: existing } = await supabase
-        .from('pvp_matches')
-        .select('id, player_1, player_2, status')
-        .eq('room_code', CODE)
-        .maybeSingle()
-
-      if (cancelled) return
-
-      let currentMatchId: string
-      let currentIsHost: boolean
-
-      const existingRow = existing
-
-      if (!existingRow) {
-        // b) Host: create a new match
-        const { data: created, error: insertErr } = await supabase
-          .from('pvp_matches')
-          .insert({
-            player_1: user.id,
-            match_type: 'custom',
-            game_type: 'sudoku',
-            difficulty: 'Medium',
-            room_code: CODE,
-            status: 'waiting',
-          })
-          .select('id')
-          .single()
-
-        if (insertErr || !created) {
-          console.error('Insert error:', insertErr)
-          setError(`Could not create room: ${insertErr?.message || 'Unknown error'}`)
-          setIsLoading(false)
-          return
-        }
-
-        currentMatchId = created.id
-        currentIsHost = true
-      } else {
-        // c) Guest or returning host
-        currentMatchId = existingRow.id
-        currentIsHost = existingRow.player_1 === user.id
-
-        // Redirect if match already started
-        if (existingRow.status === 'playing' || existingRow.status === 'finished') {
-          router.push(`/pvp/${currentMatchId}`)
-          return
-        }
-
-        // Guest: claim the player_2 slot if empty
-        if (!currentIsHost && !existingRow.player_2) {
-          const { error: joinError, data: joinData } = await supabase
-            .from('pvp_matches')
-            .update({ player_2: user.id })
-            .eq('id', currentMatchId)
-            .select('id')
-
-          if (joinError || !joinData || joinData.length === 0) {
-            console.error('Join error:', joinError)
-            setError(`Could not join room. Your Supabase RLS policy is blocking the guest from updating the match to join it!`)
-            setIsLoading(false)
-            return
-          }
-        }
-      }
-
-      if (cancelled) return
-
-      matchIdRef.current = currentMatchId
-      isHostRef.current = currentIsHost
-      setMatchId(currentMatchId)
-      setIsHost(currentIsHost)
-
-      // d) Fetch my display name
-      const { data: profile } = await supabase
-        .from('users')
-        .select('display_name')
-        .eq('id', user.id)
-        .single()
-
-      const displayName =
-        profile?.display_name ||
-        user.email?.split('@')[0] ||
-        'Player'
-      myDisplayNameRef.current = displayName
-
-      if (cancelled) return
-
-      const channel = supabase.channel(`lobby:${CODE}`, {
-        config: { presence: { key: instanceIdRef.current } },
-      })
-
-      channel
-        .on('presence', { event: 'sync' }, () => syncPresence(channel))
-        .on('presence', { event: 'join' }, () => syncPresence(channel))
-        .on('presence', { event: 'leave' }, () => syncPresence(channel))
-        .on('broadcast', { event: 'match_start' }, ({ payload }) => {
-          if (payload.matchId) {
-            router.push(`/pvp/${payload.matchId}`)
-          }
-        })
-        .subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            hasJoinedRef.current = true
-            await channel.track({
-              userId: user.id,
-              displayName: myDisplayNameRef.current,
-              isReady: myReadyRef.current,
-              isHost: currentIsHost,
-              timeLimit: currentIsHost ? 600 : undefined,
-              difficulty: currentIsHost ? 'Medium' : undefined,
-              selectedGames: currentIsHost ? ['sudoku'] : undefined,
-              format: currentIsHost ? 'Best of 1' : undefined,
-            } satisfies PresenceMeta)
-          }
-        })
-
-      channelRef.current = channel
-
-      setIsLoading(false)
-    }
-
-    setup()
-
-    return () => {
-      cancelled = true
-      if (channelRef.current) {
-        supabase.removeChannel(channelRef.current)
-        channelRef.current = null
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, CODE, isAuthLoading])
-
-  // ── 2. toggleReady ───────────────────────────────────────
-
-  const toggleReady = useCallback(async () => {
-    if (!channelRef.current) return
-
-    const newReady = !myReadyRef.current
-    myReadyRef.current = newReady
-    setMyReadyState(newReady)
-
-    latestSettingsRef.current.myReadyState = newReady
-    syncWorker()
-  }, [syncWorker])
-
-  // ── 3. setTimeLimit & Stable Setters ─────────────────────
-
-  const setTimeLimit = useCallback(async (limit: number) => {
-    if (!channelRef.current || !isHostRef.current) return
-    setTimeLimitState(limit)
-    latestSettingsRef.current.timeLimit = limit
-    syncWorker()
-  }, [syncWorker])
-
-  const setDifficulty = useCallback(async (diff: 'Easy' | 'Medium' | 'Hard' | 'Extreme') => {
-    if (!channelRef.current || !isHostRef.current) return
-    setDifficultyState(diff)
-    latestSettingsRef.current.difficulty = diff
-    syncWorker()
-  }, [syncWorker])
-
-  const setSelectedGames = useCallback(async (games: string[]) => {
-    if (!channelRef.current || !isHostRef.current) return
-    setSelectedGamesState(games)
-    latestSettingsRef.current.selectedGames = games
-    syncWorker()
-  }, [syncWorker])
-
-  const setFormat = useCallback(async (newFormat: string) => {
-    if (!channelRef.current || !isHostRef.current) return
-    setFormatState(newFormat)
-    latestSettingsRef.current.format = newFormat
-    syncWorker()
-  }, [syncWorker])
-
-
 
   return {
     isLoading,

@@ -20,6 +20,12 @@ import { PipesBoard } from '@/components/games/pipes-board'
 import { checkPipesWin } from '@/lib/pipes'
 import { BinairoBoard } from '@/components/games/binairo-board'
 import { checkBinairoWin } from '@/lib/binairo'
+import { BridgesBoard } from '@/components/games/bridges-board'
+import { checkBridgesWin } from '@/lib/bridges'
+import { FutoshikiBoard } from '@/components/games/futoshiki-board'
+import { checkFutoshikiWin } from '@/lib/futoshiki'
+import { LITSBoard } from '@/components/games/lits-board'
+import { checkLITSWin } from '@/lib/lits'
 
 interface PvPPageProps {
   params: Promise<{ matchId: string }>
@@ -69,13 +75,13 @@ export default function PvPPage({ params }: PvPPageProps) {
   const timeElapsed = (gameState.timeLimit || 600) - secondsLeft
   const disabled = matchResult !== null || roundResult !== null || secondsLeft <= 0 || countdown !== null
 
-  const myScore = roundScores?.scores?.[user?.id || ''] || 0
+  const myScore = roundScores?.scores?.[user?.uid || ''] || 0
   const opponentScore = roundScores?.scores?.[opponent?.userId || ''] || 0
   const format = roundScores?.format || 1
   const currentRound = roundScores?.currentRound || 0
   
-  const myReadyForNext = roundScores?.readyForNext?.[user?.id || ''] || false
-  const myRematch = roundScores?.rematch?.[user?.id || ''] || false
+  const myReadyForNext = roundScores?.readyForNext?.[user?.uid || ''] || false
+  const myRematch = roundScores?.rematch?.[user?.uid || ''] || false
 
   let boardComponent = null
   const isSudoku = gameState.gameType === 'sudoku' || !gameState.gameType
@@ -258,6 +264,66 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
       </div>
     )
+  } else if (gameState.gameType === 'bridges') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          Bridges · Blind Race
+        </div>
+        <BridgesBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkBridgesWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
+  } else if (gameState.gameType === 'futoshiki') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          Futoshiki · Blind Race
+        </div>
+        <FutoshikiBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkFutoshikiWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
+  } else if (gameState.gameType === 'lits') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          LITS · Blind Race
+        </div>
+        <LITSBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkLITSWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
   }
 
   let countdownOverlay = null
@@ -284,6 +350,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         opponentStatus={opponentStatus}
         currentRound={currentRound}
         format={format}
+        isUnlimited={gameState?.timeLimit === 0}
       />
 
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14 relative">

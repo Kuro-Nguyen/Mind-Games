@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import {
-  Bomb,
-  Box,
   Grid3x3,
   FlaskConical,
   Shapes,
@@ -11,6 +9,9 @@ import {
   Crown,
   Network,
   ArrowRightLeft,
+  Waypoints,
+  ListOrdered,
+  LayoutGrid,
   Check,
   Copy,
   Link2,
@@ -28,7 +29,6 @@ type GameOption = {
 }
 
 const GAMES: GameOption[] = [
-  { id: 'minesweeper', name: 'Minesweeper', icon: Bomb, colorClass: '' },
   { id: 'sudoku', name: 'Classic Sudoku', icon: Grid3x3, colorClass: '' },
   { id: 'water-sort', name: 'Water Sort', icon: FlaskConical, colorClass: '' },
   { id: 'shikaku', name: 'Shikaku', icon: Shapes, colorClass: '' },
@@ -36,6 +36,9 @@ const GAMES: GameOption[] = [
   { id: 'queens', name: 'Queens', icon: Crown, colorClass: '' },
   { id: 'pipes', name: 'Pipes', icon: Network, colorClass: '' },
   { id: 'binairo', name: 'Binairo', icon: ArrowRightLeft, colorClass: '' },
+  { id: 'bridges', name: 'Bridges', icon: Waypoints, colorClass: '' },
+  { id: 'futoshiki', name: 'Futoshiki', icon: ListOrdered, colorClass: '' },
+  { id: 'lits', name: 'LITS', icon: LayoutGrid, colorClass: '' },
 ]
 
 interface RoomSettingsProps {
@@ -58,6 +61,7 @@ const TIME_LIMITS = [
   { label: '5 min', value: 300 },
   { label: '10 min', value: 600 },
   { label: '15 min', value: 900 },
+  { label: 'Unlimited', value: 0 },
 ]
 
 export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficulty, setDifficulty, selectedGames, setSelectedGames, format, setFormat }: RoomSettingsProps) {

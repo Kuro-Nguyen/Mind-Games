@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { Trophy, Skull, Handshake, Home, RotateCcw, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { GameResult } from '@/lib/use-pvp-game'
+import type { GameResult } from '@/hooks/useGameEngine'
 
 interface GameOverOverlayProps {
   matchResult: GameResult
