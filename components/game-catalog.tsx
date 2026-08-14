@@ -21,7 +21,7 @@ export function GameCatalog() {
         {GAMES.map((game, i) => (
           <div
             key={game.id}
-            className="animate-fade-in-up"
+            className="animate-fade-in-up h-full flex flex-col"
             style={{ animationDelay: `${i * 80}ms`, animationFillMode: 'both', opacity: 0 }}
           >
             <GameCard game={game} />

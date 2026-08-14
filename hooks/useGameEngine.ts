@@ -136,6 +136,7 @@ export function useGameEngine<TState>({
   const [opponent, setOpponent] = useState<OpponentInfo | null>(null)
   const [myDisplayName, setMyDisplayName] = useState('You')
   const [isPlayer1, setIsPlayer1] = useState(false)
+  const isPlayer1Ref = useRef(false)
   const [secondsLeft, setSecondsLeft] = useState(PVP_TIME_LIMIT_DEFAULT)
 
   const [matchResult, setMatchResult] = useState<GameResult>(null)
@@ -150,7 +151,6 @@ export function useGameEngine<TState>({
   const roundResultRef = useRef<GameResult>(null)
   const roundScoresRef = useRef<RoundScores | null>(null)
   const countdownRef = useRef<number | null>(3)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const roomCodeRef = useRef<string | null>(null)
 
   // Handlers for state/refs
@@ -183,13 +183,32 @@ export function useGameEngine<TState>({
     }
   }, [countdown, mode])
 
+  // ── Match Timer Effect ──
+  useEffect(() => {
+    if (mode !== 'pvp') return
+    if (secondsLeft === Infinity || secondsLeft <= 0) return
+    if (countdown !== null) return
+    if (matchResult !== null || roundResult !== null) return
+
+    const timerId = setInterval(() => {
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          handleDraw()
+          return 0
+        }
+        return s - 1
+      })
+    }, 1000)
+
+    return () => clearInterval(timerId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, countdown, matchResult, roundResult, secondsLeft === Infinity, secondsLeft <= 0])
+
   // ── PvP Helpers ──
   const awardSelfWin = useCallback(async () => {
     if (!user || mode !== 'pvp' || !matchId) return
     if (hasWonRef.current || matchResultRef.current !== null || roundResultRef.current !== null) return
     hasWonRef.current = true
-
-    if (timerRef.current) clearInterval(timerRef.current)
 
     const scoresObj = roundScoresRef.current?.scores || {}
     const currentScore = (scoresObj[user.uid] || 0) + 1
@@ -251,7 +270,7 @@ export function useGameEngine<TState>({
     } satisfies GameEvent)
 
     // Only host updates RTDB status for draw
-    if (isPlayer1) {
+    if (isPlayer1Ref.current) {
       if (isMatchDraw) {
         await update(ref(db), {
           [`rooms/${matchId}/metadata/status`]: 'draw',
@@ -354,6 +373,7 @@ export function useGameEngine<TState>({
       // c) Determine host/guest
       const myIsPlayer1 = metadata.hostId === user.uid
       setIsPlayer1(myIsPlayer1)
+      isPlayer1Ref.current = myIsPlayer1
 
       setGameState(boardState)
 
@@ -401,22 +421,6 @@ export function useGameEngine<TState>({
         const elapsedSecs = Math.max(0, Math.floor((Date.now() - startedAt) / 1000) - 3)
         const remaining = matchTimeLimit === 0 ? Infinity : Math.max(0, matchTimeLimit - elapsedSecs)
         setSecondsLeft(remaining)
-
-        if (matchTimeLimit > 0 && metadata.status !== 'finished' && metadata.status !== 'draw') {
-          timerRef.current = setInterval(() => {
-            if (countdownRef.current !== null) return
-            if (matchResultRef.current !== null || roundResultRef.current !== null) return
-
-            setSecondsLeft((s) => {
-              if (s <= 1) {
-                if (timerRef.current) clearInterval(timerRef.current)
-                handleDraw()
-                return 0
-              }
-              return s - 1
-            })
-          }, 1000)
-        }
       }
 
       if (cancelled) return
@@ -512,7 +516,6 @@ export function useGameEngine<TState>({
               setOpponentStatus('finished')
               setRoundResultState('defeat')
               if (event.payload.isMatchWin) {
-                if (timerRef.current) clearInterval(timerRef.current)
                 setMatchResultState('defeat')
               }
               // Sync local score state
@@ -530,7 +533,6 @@ export function useGameEngine<TState>({
             if (matchResultRef.current === null) {
               setRoundResultState('draw')
               if (event.payload.isMatchDraw) {
-                if (timerRef.current) clearInterval(timerRef.current)
                 setMatchResultState('draw')
               }
             }
@@ -578,7 +580,6 @@ export function useGameEngine<TState>({
 
     return () => {
       cancelled = true
-      if (timerRef.current) clearInterval(timerRef.current)
       unsubs.forEach((fn) => fn())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

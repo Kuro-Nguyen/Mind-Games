@@ -24,7 +24,7 @@ export function GameCard({ game }: { game: Game }) {
 
   return (
     <article
-      className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card p-6 md:p-8 subtle-hover-card"
+      className="group relative flex flex-col h-full flex-grow overflow-hidden rounded-lg border border-border bg-card p-6 md:p-8 subtle-hover-card"
     >
       <div className="flex items-start justify-between">
         <span
@@ -35,7 +35,7 @@ export function GameCard({ game }: { game: Game }) {
       </div>
 
       <h3 className="mt-5 text-xl md:text-2xl font-bold text-foreground">{game.title}</h3>
-      <p className="mt-2 text-sm md:text-base leading-relaxed text-muted-foreground">{game.tagline}</p>
+      <p className="mt-2 text-sm md:text-base leading-relaxed text-muted-foreground flex-grow">{game.tagline}</p>
 
       {/* Difficulty pills */}
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Select difficulty">
