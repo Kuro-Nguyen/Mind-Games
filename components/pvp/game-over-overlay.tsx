@@ -1,9 +1,10 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { Trophy, Skull, Handshake, Home, RotateCcw, ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { GameResult } from '@/hooks/useGameEngine'
+import { useLanguage } from '@/components/language-provider'
+import { Trophy, Skull, Handshake, Home, RotateCcw, ArrowRight } from 'lucide-react'
 
 interface GameOverOverlayProps {
   matchResult: GameResult
@@ -61,14 +62,25 @@ export function GameOverOverlay({
   onRematch 
 }: GameOverOverlayProps) {
   const router = useRouter()
+  const { t } = useLanguage()
 
   const isMatchOver = matchResult !== null
   const activeResult = matchResult || roundResult
   
   if (!activeResult) return null
-
   const cfg = RESULT_CONFIG[activeResult]
   const Icon = cfg.icon
+
+  let label = cfg.label
+  let sublabel = cfg.sublabel
+
+  if (activeResult === 'victory') {
+    label = t('pvp.victory')
+    sublabel = t('pvp.solvedFirst')
+  } else if (activeResult === 'defeat') {
+    label = t('pvp.defeat')
+    sublabel = t('pvp.opponentFaster')
+  }
 
   return (
     <div
@@ -86,7 +98,7 @@ export function GameOverOverlay({
         style={cfg.glowStyle}
       >
         <div className="absolute top-4 font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          {isMatchOver ? 'Match Over' : 'Round Over'}
+          {isMatchOver ? t('pvp.matchOver') : t('pvp.roundOver')}
         </div>
 
         {/* Icon badge */}
@@ -101,15 +113,15 @@ export function GameOverOverlay({
 
         {/* Result label */}
         <h2 className={cn('text-4xl font-bold tracking-tight', cfg.labelClass)}>
-          {cfg.label}
+          {label}
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">{cfg.sublabel}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{sublabel}</p>
 
         {/* Time stat */}
         {timeElapsed > 0 && (
           <div className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-background px-5 py-3">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              Time
+              {t('pvp.time')}
             </span>
             <span className="font-mono text-xl font-semibold tabular-nums text-foreground">
               {formatTime(timeElapsed)}
@@ -124,7 +136,7 @@ export function GameOverOverlay({
             className="flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
           >
             <Home className="h-4 w-4" />
-            Return to Home
+            {t('pvp.returnHome')}
           </button>
           
           {isMatchOver ? (
@@ -136,7 +148,7 @@ export function GameOverOverlay({
               )}
             >
               <RotateCcw className="h-4 w-4" />
-              {myRematch ? 'Waiting for opponent...' : 'Rematch'}
+              {myRematch ? t('pvp.waitingOpponent') : t('pvp.rematch')}
             </button>
           ) : (
             <button
@@ -147,7 +159,7 @@ export function GameOverOverlay({
               )}
             >
               <ArrowRight className="h-4 w-4" />
-              {myReadyForNext ? 'Waiting for opponent...' : 'Ready for Next Round'}
+              {myReadyForNext ? t('pvp.waitingOpponent') : t('pvp.readyNextRound')}
             </button>
           )}
         </div>

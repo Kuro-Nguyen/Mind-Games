@@ -1,0 +1,96 @@
+D:\Mind game project
+├── app
+|  ├── auth
+|  ├── globals.css
+|  ├── icon.tsx
+|  ├── layout.tsx
+|  ├── lobby
+|  |  ├── new
+|  |  |  └── route.ts
+|  |  └── [roomId]
+|  |     └── page.tsx
+|  ├── page.tsx
+|  ├── pvp
+|  |  └── [matchId]
+|  |     └── page.tsx
+|  └── solo
+|     └── [gameId]
+|        └── page.tsx
+├── components
+|  ├── auth-modal.tsx
+|  ├── auth-provider.tsx
+|  ├── confirm-modal.tsx
+|  ├── game-card.tsx
+|  ├── game-catalog.tsx
+|  ├── game-icons.tsx
+|  ├── game-modes.tsx
+|  ├── games
+|  |  ├── binairo-board.tsx
+|  |  ├── bridges-board.tsx
+|  |  ├── futoshiki-board.tsx
+|  |  ├── kakuro-board.tsx
+|  |  ├── lits-board.tsx
+|  |  ├── minesweeper-board.tsx
+|  |  ├── pipes-board.tsx
+|  |  ├── queens-board.tsx
+|  |  ├── shikaku-board.tsx
+|  |  └── watersort-board.tsx
+|  ├── lobby
+|  |  ├── lobby-header.tsx
+|  |  ├── player-roster.tsx
+|  |  └── room-settings.tsx
+|  ├── pvp
+|  |  ├── game-over-overlay.tsx
+|  |  ├── game-timer.tsx
+|  |  ├── opponent-status.tsx
+|  |  ├── player-card.tsx
+|  |  ├── puzzle-board.tsx
+|  |  └── scoreboard.tsx
+|  ├── site-navbar.tsx
+|  ├── solo
+|  |  ├── num-pad.tsx
+|  |  ├── solo-game.tsx
+|  |  ├── sudoku-board.tsx
+|  |  └── tool-button.tsx
+|  ├── theme-provider.tsx
+|  ├── tutorial-modal.tsx
+|  └── ui
+|     └── button.tsx
+├── components.json
+├── Dockerfile
+├── hooks
+|  └── useGameEngine.ts
+├── implementation_plan.md
+├── lib
+|  ├── binairo.ts
+|  ├── bridges.ts
+|  ├── firebase.ts
+|  ├── futoshiki.ts
+|  ├── games.ts
+|  ├── kakuro.ts
+|  ├── lits.ts
+|  ├── minesweeper.ts
+|  ├── pipes.ts
+|  ├── queens.ts
+|  ├── shikaku.ts
+|  ├── sudoku.ts
+|  ├── use-lobby.ts
+|  ├── utils.ts
+|  └── watersort.ts
+├── next-env.d.ts
+├── next.config.mjs
+├── package-lock.json
+├── package.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── postcss.config.mjs
+├── Project_ Mind Games PRD (EN).docx
+├── repomix-output.xml
+├── tsconfig.json
+├── tsconfig.tsbuildinfo
+└── types
+   └── supabase.ts
+
+directory: 1139 file: 3606
+
+ignored: directory (21)

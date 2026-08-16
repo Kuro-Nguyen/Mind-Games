@@ -2,17 +2,20 @@
 
 import { GameCard } from '@/components/game-card'
 import { GAMES } from '@/lib/games'
+import { useLanguage } from '@/components/language-provider'
 
 export function GameCatalog() {
+  const { t } = useLanguage()
+
   return (
     <section className="mx-auto max-w-5xl px-6 py-16">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            Puzzle Catalog
+            {t('lobby.catalogTitle')}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {GAMES.length} logic games · pick a difficulty and dive in
+            {t('lobby.catalogSubtitle')}
           </p>
         </div>
       </div>

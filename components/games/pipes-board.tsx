@@ -12,6 +12,7 @@ interface PipesBoardProps {
 }
 
 export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoardProps) {
+  if (!state?.grid) return null
   const conflicts = getPipesConflicts(state)
 
   const handleCellClick = useCallback((r: number, c: number) => {

@@ -22,7 +22,9 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
   const [history, setHistory] = useState<Move[]>([])
   const [notes, setNotes] = useState<Record<string, number[]>>({})
   
-  const conflicts = getKakuroConflicts(state.grid)
+  const conflicts = getKakuroConflicts(state?.grid || [])
+
+  if (!state?.grid) return null
 
   const handleInput = useCallback((value: number | null) => {
     if (!selected || disabled) return

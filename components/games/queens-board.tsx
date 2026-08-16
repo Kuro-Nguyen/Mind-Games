@@ -44,6 +44,7 @@ interface QueensBoardProps {
 }
 
 export function QueensBoard({ state, onStateChange, disabled = false }: QueensBoardProps) {
+  if (!state?.grid) return null
   const conflicts = getQueensConflicts(state)
 
   const handleCellClick = useCallback((r: number, c: number) => {

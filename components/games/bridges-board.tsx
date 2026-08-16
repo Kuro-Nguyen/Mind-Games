@@ -12,6 +12,7 @@ type BridgesBoardProps = {
 }
 
 export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardProps) {
+  if (!state?.islands || !state?.connections) return null
   const { islands, connections, gridWidth, gridHeight } = state
   const [selectedIsland, setSelectedIsland] = useState<number | null>(null)
   const conflicts = useMemo(() => getBridgesConflicts(state), [state])

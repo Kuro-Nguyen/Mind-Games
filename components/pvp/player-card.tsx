@@ -5,6 +5,7 @@ interface PlayerCardProps {
   subtitle: string
   avatarInitial: string
   wins: number
+  winsLabel?: string
   align?: 'left' | 'right'
   isYou?: boolean
   children?: React.ReactNode
@@ -15,6 +16,7 @@ export function PlayerCard({
   subtitle,
   avatarInitial,
   wins,
+  winsLabel,
   align = 'left',
   isYou = false,
   children,
@@ -51,7 +53,7 @@ export function PlayerCard({
           {wins}
         </span>
         <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-          {wins === 1 ? 'Win' : 'Wins'}
+          {winsLabel || (wins === 1 ? 'Win' : 'Wins')}
         </span>
       </div>
       {children}

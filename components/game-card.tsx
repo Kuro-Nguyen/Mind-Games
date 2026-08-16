@@ -7,6 +7,7 @@ import {
   type Difficulty,
   type Game,
 } from '@/lib/games'
+import { useLanguage } from '@/components/language-provider'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
 function IconPlay({ className }: { className?: string }) {
@@ -19,6 +20,7 @@ function IconPlay({ className }: { className?: string }) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export function GameCard({ game }: { game: Game }) {
+  const { t } = useLanguage()
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium')
   const Icon = game.icon
 
@@ -35,7 +37,7 @@ export function GameCard({ game }: { game: Game }) {
       </div>
 
       <h3 className="mt-5 text-xl md:text-2xl font-bold text-foreground">{game.title}</h3>
-      <p className="mt-2 text-sm md:text-base leading-relaxed text-muted-foreground flex-grow">{game.tagline}</p>
+      <p className="mt-2 text-sm md:text-base leading-relaxed text-muted-foreground flex-grow">{t(`lobby.games.${game.id}` as any)}</p>
 
       {/* Difficulty pills */}
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Select difficulty">
@@ -53,7 +55,7 @@ export function GameCard({ game }: { game: Game }) {
                   : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
               }`}
             >
-              {level}
+              {t(`lobby.difficulty.${level.toLowerCase()}` as any)}
             </button>
           )
         })}
@@ -66,7 +68,7 @@ export function GameCard({ game }: { game: Game }) {
           className="inline-flex w-full items-center justify-center gap-2 rounded bg-primary py-2 text-xs font-semibold text-primary-foreground subtle-active-button hover:opacity-90 transition-opacity"
         >
           <IconPlay className="size-3" />
-          Play {difficulty}
+          Play {t(`lobby.difficulty.${difficulty.toLowerCase()}` as any)}
         </Link>
       </div>
     </article>

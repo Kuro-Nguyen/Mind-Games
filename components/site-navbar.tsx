@@ -6,6 +6,7 @@ import { Brain } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useAuth } from '@/components/auth-provider'
 import { AuthModal } from '@/components/auth-modal'
+import { LanguageToggle } from '@/components/language-toggle'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
 function IconChevronDown({ className }: { className?: string }) {
@@ -137,8 +138,9 @@ export function SiteNavbar() {
             </div>
           </Link>
 
-          {/* Right: theme toggle + auth */}
+          {/* Right: language toggle + theme toggle + auth */}
           <div className="flex items-center gap-2">
+            <LanguageToggle />
             <ThemeToggle />
 
             {isLoading ? (

@@ -16,6 +16,7 @@ type SudokuBoardProps = {
 }
 
 export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoardProps) {
+  if (!board) return null
   return (
     <div className="grid grid-cols-9 overflow-hidden rounded-lg border-2 border-border bg-card">
       {board.map((rowCells, row) =>

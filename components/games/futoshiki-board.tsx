@@ -12,6 +12,7 @@ type FutoshikiBoardProps = {
 }
 
 export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoardProps) {
+  if (!state?.grid || !state?.inequalities) return null
   const { grid, inequalities, size } = state
   const [selected, setSelected] = useState<{ r: number; c: number } | null>(null)
   const conflicts = useMemo(() => getFutoshikiConflicts(state), [state])

@@ -25,6 +25,8 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
   const [selectedTube, setSelectedTube] = useState<number | null>(null)
   const [history, setHistory] = useState<WaterSortState[]>([])
 
+  if (!state?.tubes) return null
+
   const handleTubeClick = (index: number) => {
     if (disabled) return
 

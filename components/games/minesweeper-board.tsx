@@ -47,9 +47,10 @@ type MinesweeperBoardProps = {
 }
 
 export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines }: MinesweeperBoardProps) {
+  if (!board) return null
   const rows = board.length
   const cols = board[0]?.length || 0
-  const flagsCount = board.flat().filter(c => c.isFlagged).length
+  const flagsCount = board.flat().filter(c => c?.isFlagged).length
 
   return (
     <div className="flex flex-col gap-4 items-center">

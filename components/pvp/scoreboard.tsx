@@ -6,6 +6,7 @@ import { OpponentStatus } from './opponent-status'
 import { PlayerCard } from './player-card'
 import type { OpponentInfo } from '@/hooks/useGameEngine'
 import type { OpponentStatus as OpponentStatusType } from '@/hooks/useGameEngine'
+import { useLanguage } from '@/components/language-provider'
 
 interface ScoreboardProps {
   matchId?: string
@@ -34,6 +35,7 @@ export function Scoreboard({
   format,
   isUnlimited,
 }: ScoreboardProps) {
+  const { t } = useLanguage()
   return (
     <header className="border-b border-border bg-card/40 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-start justify-between gap-4 px-4 py-3 sm:px-6">
@@ -41,9 +43,10 @@ export function Scoreboard({
         <div className="flex-1">
           <PlayerCard
             name={myDisplayName}
-            subtitle="You"
+            subtitle={t('pvp.you')}
             avatarInitial={myAvatarInitial}
             wins={myScore}
+            winsLabel={t('pvp.wins')}
             align="left"
             isYou
           />
@@ -53,7 +56,7 @@ export function Scoreboard({
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
             <Swords className="size-3.5 text-foreground" />
-            PvP · BO{format} · Round {currentRound + 1}
+            PvP · {t('room.bestOf').replace('{n}', format.toString())} · {t('pvp.round').replace('{n}', (currentRound + 1).toString())}
           </div>
           <GameTimer seconds={secondsLeft} isUnlimited={isUnlimited} />
           {matchId && (
@@ -67,9 +70,10 @@ export function Scoreboard({
         <div className="flex flex-1 flex-col items-end">
           <PlayerCard
             name={opponent?.displayName ?? '—'}
-            subtitle="Opponent"
+            subtitle={t('pvp.opponent')}
             avatarInitial={opponent?.avatarInitial ?? '?'}
             wins={opponentScore}
+            winsLabel={t('pvp.wins')}
             align="right"
           />
           <OpponentStatus status={opponentStatus} />

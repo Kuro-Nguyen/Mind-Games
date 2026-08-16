@@ -31,7 +31,7 @@ export function ShikakuBoard({
   onRectanglesChange,
   disabled,
 }: ShikakuBoardProps) {
-  const size = grid.length
+  const size = grid?.length || 0
 
   const [dragStart, setDragStart] = useState<CellCoord | null>(null)
   const [dragCurrent, setDragCurrent] = useState<CellCoord | null>(null)
@@ -39,7 +39,7 @@ export function ShikakuBoard({
   // Handle global mouse up to stop dragging
   useEffect(() => {
     const handleMouseUp = () => {
-      if (dragStart && dragCurrent) {
+      if (dragStart && dragCurrent && grid) {
         const startRow = Math.min(dragStart.r, dragCurrent.r)
         const endRow = Math.max(dragStart.r, dragCurrent.r)
         const startCol = Math.min(dragStart.c, dragCurrent.c)
@@ -61,7 +61,7 @@ export function ShikakuBoard({
         let clueCount = 0
         for (let r = startRow; r <= endRow; r++) {
           for (let c = startCol; c <= endCol; c++) {
-            if (grid[r][c] > 0) {
+            if (grid[r]?.[c] > 0) {
               clueCount++
               newRect.clueRow = r
               newRect.clueCol = c
@@ -75,7 +75,7 @@ export function ShikakuBoard({
         }
 
         // Remove overlapping rectangles
-        const filteredRectangles = rectangles.filter((rect) => {
+        const filteredRectangles = (rectangles || []).filter((rect) => {
           return !(
             rect.startRow <= endRow &&
             rect.endRow >= startRow &&
@@ -96,12 +96,13 @@ export function ShikakuBoard({
 
   const handlePointerDown = (r: number, c: number) => {
     if (disabled) return
-    const clickedRectIndex = rectangles.findIndex(
+    const rects = rectangles || []
+    const clickedRectIndex = rects.findIndex(
       (rect) => r >= rect.startRow && r <= rect.endRow && c >= rect.startCol && c <= rect.endCol
     )
 
     if (clickedRectIndex !== -1) {
-      const next = [...rectangles]
+      const next = [...rects]
       next.splice(clickedRectIndex, 1)
       onRectanglesChange(next)
       return
@@ -117,6 +118,7 @@ export function ShikakuBoard({
   }
 
   const cellOwnership = useMemo(() => {
+    if (!grid || !rectangles) return []
     // Store both the rect and its stable index for color assignment
     const ownership: Array<Array<{ rect: Rectangle; idx: number } | null>> = Array.from(
       { length: size },
@@ -125,12 +127,14 @@ export function ShikakuBoard({
     rectangles.forEach((rect, idx) => {
       for (let r = rect.startRow; r <= rect.endRow; r++) {
         for (let c = rect.startCol; c <= rect.endCol; c++) {
-          ownership[r][c] = { rect, idx }
+          if (r < size && c < size) ownership[r][c] = { rect, idx }
         }
       }
     })
     return ownership
-  }, [rectangles, size])
+  }, [rectangles, size, grid])
+
+  if (!grid) return null
 
   return (
     <div
@@ -140,7 +144,7 @@ export function ShikakuBoard({
       {grid.map((rowCells, row) =>
         rowCells.map((clue, col) => {
           const key = `${row}-${col}`
-          const ownerInfo = cellOwnership[row][col]
+          const ownerInfo = cellOwnership[row]?.[col]
           const ownerRect = ownerInfo?.rect ?? null
 
           let isDragHover = false

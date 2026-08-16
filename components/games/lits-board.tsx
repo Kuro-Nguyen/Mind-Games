@@ -35,6 +35,7 @@ const SHADED_COLORS: [string, string][] = [
 ]
 
 export function LITSBoard({ state, onStateChange, disabled }: LITSBoardProps) {
+  if (!state?.grid) return null
   const { grid, width, height } = state
   const conflicts = useMemo(() => getLITSConflicts(state), [state])
 

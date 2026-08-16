@@ -2,6 +2,7 @@
 
 import { Crown, Check, UserPlus, Swords } from 'lucide-react'
 import type { PlayerInfo } from '@/lib/use-lobby'
+import { useLanguage } from '@/components/language-provider'
 
 interface PlayerRosterProps {
   host: PlayerInfo | null
@@ -9,6 +10,7 @@ interface PlayerRosterProps {
 }
 
 export function PlayerRoster({ host, guest }: PlayerRosterProps) {
+  const { t } = useLanguage()
   return (
     <section className="flex flex-col rounded-2xl border border-border bg-card/40 p-6">
       <div className="flex items-center gap-3">
@@ -16,8 +18,8 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
           <Swords className="h-4 w-4 text-foreground" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-foreground">Player Roster</h2>
-          <p className="text-sm text-muted-foreground">Two minds enter, one prevails</p>
+          <h2 className="text-lg font-bold text-foreground">{t('room.playerRoster')}</h2>
+          <p className="text-sm text-muted-foreground">{t('room.rosterDesc')}</p>
         </div>
       </div>
 
@@ -26,7 +28,7 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
         <div className="relative flex flex-1 flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 text-center transition-all">
           <span className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground">
             <Crown className="h-3.5 w-3.5" />
-            Host
+            {t('room.host')}
           </span>
           {host ? (
             <>
@@ -43,16 +45,16 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
                 )}
               </div>
               <p className="mt-4 text-base font-bold text-foreground">{host.displayName}</p>
-              <p className="text-sm text-muted-foreground">Rank: Contender</p>
+              <p className="text-sm text-muted-foreground">{t('room.rank').replace('{rank}', 'Contender')}</p>
               {host.isReady ? (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  Ready
+                  {t('room.ready')}
                 </span>
               ) : (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-muted-foreground/30 bg-muted-foreground/10 px-3 py-1 text-xs font-semibold text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-                  Not Ready
+                  {t('room.notReady')}
                 </span>
               )}
             </>
@@ -90,16 +92,16 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
                 )}
               </div>
               <p className="mt-4 text-base font-bold text-foreground">{guest.displayName}</p>
-              <p className="text-sm text-muted-foreground">Rank: Contender</p>
+              <p className="text-sm text-muted-foreground">{t('room.rank').replace('{rank}', 'Contender')}</p>
               {guest.isReady ? (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                  Ready
+                  {t('room.ready')}
                 </span>
               ) : (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-muted-foreground/30 bg-muted-foreground/10 px-3 py-1 text-xs font-semibold text-muted-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-                  Not Ready
+                  {t('room.notReady')}
                 </span>
               )}
             </>
@@ -108,9 +110,9 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
               <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-dashed border-border bg-card/60">
                 <UserPlus className="h-8 w-8 text-muted-foreground" />
               </div>
-              <p className="mt-4 text-base font-semibold text-muted-foreground">Empty Slot</p>
+              <p className="mt-4 text-base font-semibold text-muted-foreground">{t('room.emptySlot')}</p>
               <p className="mt-1 max-w-[16rem] text-sm text-muted-foreground/60 text-pretty">
-                Waiting for opponent to join...
+                {t('room.waitingOpponent')}
               </p>
             </div>
           )}

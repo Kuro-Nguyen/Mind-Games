@@ -17,7 +17,9 @@ import {
   Link2,
   Settings2,
 } from 'lucide-react'
+
 import type { LucideIcon } from 'lucide-react'
+import { useLanguage } from '@/components/language-provider'
 
 const FORMATS = ['Best of 1', 'Best of 3', 'Best of 5'] as const
 
@@ -65,6 +67,7 @@ const TIME_LIMITS = [
 ]
 
 export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficulty, setDifficulty, selectedGames, setSelectedGames, format, setFormat }: RoomSettingsProps) {
+  const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
   const [roomUrl, setRoomUrl] = useState('')
 
@@ -98,13 +101,13 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
             <Settings2 className="h-4 w-4 text-foreground" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">Room Setup</h2>
-            <p className="text-sm text-muted-foreground">Configure the rules of your match</p>
+            <h2 className="text-lg font-bold text-foreground">{t('room.roomSetup')}</h2>
+            <p className="text-sm text-muted-foreground">{t('room.configureRules')}</p>
           </div>
         </div>
         {!isHost && (
           <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-muted-foreground">
-            Host Controls
+            {t('room.host')}
           </span>
         )}
       </div>
@@ -112,7 +115,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
       {/* Format */}
       <div className="mt-8">
         <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-          Match Format
+          {t('room.matchFormat')}
         </h3>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {FORMATS.map((f) => {
@@ -132,7 +135,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 ].join(' ')}
                 aria-pressed={active}
               >
-                {f}
+                {t('room.bestOf').replace('{n}', f.split(' ')[2] || '')}
               </button>
             )
           })}
@@ -142,15 +145,15 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
       {/* Time Limit */}
       <div className="mt-8">
         <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-          Time Limit
+          {t('room.timeLimit')}
         </h3>
         <div className="mt-3 grid grid-cols-4 gap-2">
-          {TIME_LIMITS.map((t) => {
-            const active = timeLimit === t.value
+          {TIME_LIMITS.map((limit) => {
+            const active = timeLimit === limit.value
             return (
               <button
-                key={t.value}
-                onClick={() => isHost && setTimeLimit(t.value)}
+                key={limit.value}
+                onClick={() => isHost && setTimeLimit(limit.value)}
                 disabled={!isHost}
                 className={[
                   'rounded-xl border px-3 py-3 text-sm font-semibold transition-colors',
@@ -162,7 +165,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 ].join(' ')}
                 aria-pressed={active}
               >
-                {t.label}
+                {limit.value === 0 ? t('room.unlimited') : limit.label}
               </button>
             )
           })}
@@ -192,7 +195,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 ].join(' ')}
                 aria-pressed={active}
               >
-                {d}
+                {t(`lobby.difficulty.${d.toLowerCase()}` as any)}
               </button>
             )
           })}
@@ -203,10 +206,10 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
       <div className="mt-8">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-            Games in Rotation
+            {t('room.gamesInRotation')}
           </h3>
           <span className="text-xs font-medium text-muted-foreground">
-            {selectedGames.length} selected
+            {t('room.selected').replace('{n}', selectedGames.length.toString())}
           </span>
         </div>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -271,7 +274,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
           ) : (
             <>
               <Copy className="h-4 w-4" />
-              Copy Invite Link
+              {t('room.copyInvite')}
             </>
           )}
         </button>

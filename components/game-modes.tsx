@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { useLanguage } from '@/components/language-provider'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
 function IconUser({ className }: { className?: string }) {
@@ -55,32 +56,33 @@ type Mode = {
   href: string
 }
 
-const MODES: Mode[] = [
-  {
-    title: 'Solo Practice',
-    description: 'Sharpen skills at your own pace, no pressure.',
-    icon: IconUser,
-    iconClass: 'text-pastel-blue-fg bg-pastel-blue',
-    borderClass: 'hover:border-pastel-blue-fg/30',
-    badge: 'Warm-up',
-    badgeClass: 'text-pastel-blue-fg bg-pastel-blue',
-    href: '/solo/sudoku',
-  },
-  {
-    title: 'Custom Room',
-    description: 'Invite friends and set your own rules.',
-    icon: IconUsers,
-    iconClass: 'text-pastel-green-fg bg-pastel-green',
-    borderClass: 'hover:border-pastel-green-fg/30',
-    badge: 'Private',
-    badgeClass: 'text-pastel-green-fg bg-pastel-green',
-    href: '/lobby/new',
-  },
-]
-
 export function GameModes() {
+  const { t } = useLanguage()
   const [roomCode, setRoomCode] = useState('')
   const router = useRouter()
+
+  const MODES: Mode[] = [
+    {
+      title: t('lobby.soloPractice'),
+      description: t('lobby.soloDesc'),
+      icon: IconUser,
+      iconClass: 'text-pastel-blue-fg bg-pastel-blue',
+      borderClass: 'hover:border-pastel-blue-fg/30',
+      badge: t('lobby.warmUp'),
+      badgeClass: 'text-pastel-blue-fg bg-pastel-blue',
+      href: '/solo/practice',
+    },
+    {
+      title: t('lobby.playFriends'),
+      description: t('lobby.playFriendsDesc'),
+      icon: IconUsers,
+      iconClass: 'text-pastel-green-fg bg-pastel-green',
+      borderClass: 'hover:border-pastel-green-fg/30',
+      badge: t('lobby.private'),
+      badgeClass: 'text-pastel-green-fg bg-pastel-green',
+      href: '/lobby/new',
+    },
+  ]
 
   function handleJoinRoom(e: React.FormEvent) {
     e.preventDefault()
@@ -93,15 +95,14 @@ export function GameModes() {
     <section className="mx-auto max-w-5xl px-6 pt-24 pb-8">
       <div className="max-w-2xl">
         <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">
-          Choose your arena
+          {t('lobby.chooseArena')}
         </p>
         {/* Editorial serif h1 per spec */}
         <h1 className="font-serif text-4xl font-bold tracking-tight text-balance text-foreground md:text-5xl lg:text-6xl" style={{ letterSpacing: '-0.025em', lineHeight: '1.1' }}>
-          Train your mind. Outthink the rest.
+          {t('lobby.trainMind')}
         </h1>
         <p className="mt-4 text-base leading-relaxed text-pretty text-muted-foreground max-w-xl">
-          A focused, distraction-free space for logic puzzles. Pick a mode, choose your
-          challenge, and let the deduction begin.
+          {t('lobby.heroDesc')}
         </p>
       </div>
 
@@ -138,15 +139,15 @@ export function GameModes() {
       {/* Join Room Section */}
       <div className="mt-8 flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-6 md:p-8 sm:max-w-md">
         <div>
-          <h3 className="text-xl md:text-2xl font-bold text-foreground">Have an invite code?</h3>
+          <h3 className="text-xl md:text-2xl font-bold text-foreground">{t('lobby.haveInvite')}</h3>
           <p className="text-sm md:text-base text-muted-foreground mt-2">
-            Enter a 6-character room code to join a friend's lobby.
+            {t('lobby.enterCode')}
           </p>
         </div>
         <form onSubmit={handleJoinRoom} className="flex w-full items-center gap-2 mt-1">
           <input
             type="text"
-            placeholder="Room code"
+            placeholder={t('lobby.roomCode')}
             value={roomCode}
             onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
             maxLength={6}
@@ -157,7 +158,7 @@ export function GameModes() {
             disabled={roomCode.trim().length === 0}
             className="flex shrink-0 items-center justify-center rounded bg-foreground px-3 py-1.5 text-xs font-semibold text-background subtle-active-button hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Join <IconArrowRight className="ml-1 size-3" />
+            {t('lobby.joinRoom')} <IconArrowRight className="ml-1 size-3" />
           </button>
         </form>
       </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { useLanguage } from '@/components/language-provider'
 
 interface GameTimerProps {
   /** Controlled: seconds remaining, driven by parent (e.g. usePvpGame). */
@@ -10,6 +11,7 @@ interface GameTimerProps {
 }
 
 export function GameTimer({ seconds, isUnlimited }: GameTimerProps) {
+  const { t } = useLanguage()
   const minutes = Math.floor(seconds / 60)
   const secs = seconds % 60
   const formatted = isUnlimited ? '∞' : `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
@@ -18,7 +20,7 @@ export function GameTimer({ seconds, isUnlimited }: GameTimerProps) {
   return (
     <div className="flex flex-col items-center gap-1">
       <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
-        Time Left
+        {t('pvp.timeLeft')}
       </span>
       <div
         className={cn(

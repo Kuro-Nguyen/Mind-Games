@@ -314,10 +314,15 @@ export function useGameEngine<TState>({
           }
 
           if (latestSession) {
-            setSessionId(latestSessionId)
-            sessionIdRef.current = latestSessionId
-            setGameState(latestSession.currentState as TState | null)
-            setRestoredTime(latestSession.timeElapsed ?? 0)
+            // Prevent loading corrupted saves caused by previous State Bleeds
+            if (latestSession.currentState?.gameType && latestSession.currentState.gameType !== gameType) {
+              console.warn("Ignored corrupted save state");
+            } else {
+              setSessionId(latestSessionId)
+              sessionIdRef.current = latestSessionId
+              setGameState(latestSession.currentState as TState | null)
+              setRestoredTime(latestSession.timeElapsed ?? 0)
+            }
           }
         }
         setIsLoading(false)
@@ -593,7 +598,7 @@ export function useGameEngine<TState>({
       if (user && sessionIdRef.current && pendingState.current) {
         const sessionRef = ref(db, `users/${user.uid}/solo_sessions/${sessionIdRef.current}`)
         void update(sessionRef, {
-          currentState: pendingState.current,
+          currentState: JSON.parse(JSON.stringify(pendingState.current)),
           timeElapsed: pendingTime.current,
           updatedAt: serverTimestamp(),
         })
@@ -664,7 +669,9 @@ export function useGameEngine<TState>({
       nextBoardState = { ...state, timeLimit, gameType: nextGame }
     } else if (nextGame === 'water-sort') {
       const state = generateWaterSort('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      nextBoardState = Array.isArray(state)
+        ? { tubes: state, capacity: 4, timeLimit, gameType: nextGame }
+        : { ...state, timeLimit, gameType: nextGame }
     } else if (nextGame === 'queens') {
       const state = generateQueens('medium')
       nextBoardState = { ...state, timeLimit, gameType: nextGame }
@@ -753,7 +760,7 @@ export function useGameEngine<TState>({
           if (!sessionIdRef.current || !pendingState.current) return
           const sessionRef = ref(db, `users/${user.uid}/solo_sessions/${sessionIdRef.current}`)
           await update(sessionRef, {
-            currentState: pendingState.current,
+            currentState: JSON.parse(JSON.stringify(pendingState.current)),
             timeElapsed: pendingTime.current,
             updatedAt: serverTimestamp(),
           })
@@ -770,10 +777,13 @@ export function useGameEngine<TState>({
       const sessionsRef = ref(db, `users/${user.uid}/solo_sessions`)
       const newSessionRef = push(sessionsRef)
       
+      // Extract the true gameType from the state payload to prevent closure stale bugs
+      const actualGameType = (state as any).gameType || gameType;
+      
       await set(newSessionRef, {
-        gameType,
+        gameType: actualGameType, // Use the extracted one!
         difficulty,
-        currentState: state,
+        currentState: JSON.parse(JSON.stringify(state)),
         timeElapsed: 0,
         isCompleted: false,
         updatedAt: serverTimestamp(),

@@ -337,7 +337,7 @@ function tryGenerate(
     })
   }
 
-  // 10. Sanity Check Pass
+  // 10. Sanity Check Pass & Enforcement
   for (const island of islands) {
     let maxPossibleBridges = 0
     const immediateNeighbors = getImmediateNeighbors(island, islands)
@@ -375,11 +375,12 @@ function tryGenerate(
       }
       
       if (valid) {
-        maxPossibleBridges += Math.min(2, neighbor.value)
+        maxPossibleBridges += 2 // A valid neighbor can accept at most 2 bridges
       }
     }
     
-    if (island.value > maxPossibleBridges) {
+    // Validate physical constraints explicitly
+    if (island.value > maxPossibleBridges || island.value > 8) {
       return null // Validation failed, retry generation
     }
   }
@@ -394,25 +395,53 @@ function tryGenerate(
 }
 
 function generateFallback(width: number, height: number): BridgesState {
-  // Generate a simple linear chain of islands
+  // Generate a simple linear valid orthogonal chain of islands
   const islands: BridgesIsland[] = []
   const connections: BridgeConnection[] = []
 
-  const count = Math.min(6, Math.floor(Math.min(width, height) / 2))
-
-  // Place islands in a zigzag pattern
-  for (let i = 0; i < count; i++) {
-    const row = i % 2 === 0 ? 1 : height - 2
-    const col = Math.floor((i / (count - 1)) * (width - 2)) + 1
-    islands.push({ row, col, value: 0 })
-  }
-
-  // Connect sequentially
-  for (let i = 0; i < islands.length - 1; i++) {
-    connections.push({ fromIdx: i, toIdx: i + 1, count: 0 })
-    const bridgeCount = Math.random() < 0.4 ? 2 : 1
-    islands[i].value += bridgeCount
-    islands[i + 1].value += bridgeCount
+  let r = 1;
+  let c = 1;
+  islands.push({ row: r, col: c, value: 0 });
+  
+  let i = 1;
+  while (r < height - 2) {
+    // move right
+    c = width - 2;
+    islands.push({ row: r, col: c, value: 0 });
+    connections.push({ fromIdx: i - 1, toIdx: i, count: 0 });
+    let count = Math.random() < 0.5 ? 1 : 2;
+    islands[i - 1].value += count;
+    islands[i].value += count;
+    i++;
+    
+    // move down
+    r += 2;
+    if (r >= height - 1) break;
+    islands.push({ row: r, col: c, value: 0 });
+    connections.push({ fromIdx: i - 1, toIdx: i, count: 0 });
+    count = Math.random() < 0.5 ? 1 : 2;
+    islands[i - 1].value += count;
+    islands[i].value += count;
+    i++;
+    
+    // move left
+    c = 1;
+    islands.push({ row: r, col: c, value: 0 });
+    connections.push({ fromIdx: i - 1, toIdx: i, count: 0 });
+    count = Math.random() < 0.5 ? 1 : 2;
+    islands[i - 1].value += count;
+    islands[i].value += count;
+    i++;
+    
+    // move down
+    r += 2;
+    if (r >= height - 1) break;
+    islands.push({ row: r, col: c, value: 0 });
+    connections.push({ fromIdx: i - 1, toIdx: i, count: 0 });
+    count = Math.random() < 0.5 ? 1 : 2;
+    islands[i - 1].value += count;
+    islands[i].value += count;
+    i++;
   }
 
   return { islands, connections, gridWidth: width, gridHeight: height, gameType: 'bridges' }

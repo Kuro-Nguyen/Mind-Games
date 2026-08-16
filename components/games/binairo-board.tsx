@@ -43,6 +43,8 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
     onStateChange({ ...state, grid: nextGrid })
   }, [disabled, state, onStateChange])
 
+  if (!state?.grid) return null
+
   return (
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Binairo puzzle">
       <div

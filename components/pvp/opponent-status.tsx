@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { OpponentStatus } from '@/hooks/useGameEngine'
+import { useLanguage } from '@/components/language-provider'
 
 interface OpponentStatusProps {
   status: OpponentStatus
@@ -24,7 +25,11 @@ const STATUS_MAP: Record<OpponentStatus, { dot: string; text: string; pulse: boo
 }
 
 export function OpponentStatus({ status }: OpponentStatusProps) {
+  const { t } = useLanguage()
   const cfg = STATUS_MAP[status]
+
+  let text = cfg.text
+  if (status === 'solving') text = t('pvp.opponentSolving')
 
   return (
     <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
@@ -39,7 +44,7 @@ export function OpponentStatus({ status }: OpponentStatusProps) {
         )}
         <span className={cn('relative inline-flex size-1.5 rounded-full', cfg.dot)} />
       </span>
-      <span className="italic">{cfg.text}</span>
+      <span className="italic">{text}</span>
     </div>
   )
 }

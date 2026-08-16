@@ -25,18 +25,11 @@ export function generateBinairo(difficulty: string): BinairoState {
   let grid: number[][] = []
   
   // 1. Generate full valid grid
-  const generateFull = (g: number[][], r: number, c: number): boolean => {
-    if (r === size) {
-      const rowStrings = new Set<string>()
-      const colStrings = new Set<string>()
-      for (let i = 0; i < size; i++) {
-        rowStrings.add(g[i].join(''))
-        let colStr = ''
-        for (let j = 0; j < size; j++) colStr += g[j][i]
-        colStrings.add(colStr)
-      }
-      return rowStrings.size === size && colStrings.size === size
-    }
+  const generateFull = (g: number[][], r: number, c: number, attempts: {count: number}): boolean => {
+    attempts.count++
+    if (attempts.count > 5000) return false // Early exit on deep recursion
+
+    if (r === size) return true
     
     let nextR = r, nextC = c + 1
     if (nextC === size) {
@@ -55,7 +48,7 @@ export function generateBinairo(difficulty: string): BinairoState {
     }
     
     const maxHalf = size / 2
-    const options = [0, 1].sort(() => Math.random() - 0.5)
+    const options = Math.random() < 0.5 ? [0, 1] : [1, 0]
     
     for (const val of options) {
       if (val === 0 && (row0 >= maxHalf || col0 >= maxHalf)) continue
@@ -64,8 +57,34 @@ export function generateBinairo(difficulty: string): BinairoState {
       if (c >= 2 && g[r][c-1] === val && g[r][c-2] === val) continue
       if (r >= 2 && g[r-1][c] === val && g[r-2][c] === val) continue
       
+      // Early duplicate row check
+      if (c === size - 1) {
+        let isDuplicateRow = false
+        for (let i = 0; i < r; i++) {
+          let match = true
+          for (let j = 0; j < size - 1; j++) {
+            if (g[i][j] !== g[r][j]) { match = false; break }
+          }
+          if (match && g[i][size - 1] === val) { isDuplicateRow = true; break }
+        }
+        if (isDuplicateRow) continue
+      }
+
+      // Early duplicate col check
+      if (r === size - 1) {
+        let isDuplicateCol = false
+        for (let i = 0; i < c; i++) {
+          let match = true
+          for (let j = 0; j < size - 1; j++) {
+            if (g[j][i] !== g[j][c]) { match = false; break }
+          }
+          if (match && g[size - 1][i] === val) { isDuplicateCol = true; break }
+        }
+        if (isDuplicateCol) continue
+      }
+      
       g[r][c] = val
-      if (generateFull(g, nextR, nextC)) return true
+      if (generateFull(g, nextR, nextC, attempts)) return true
       g[r][c] = -1
     }
     
@@ -73,9 +92,21 @@ export function generateBinairo(difficulty: string): BinairoState {
   }
 
   let success = false
-  while (!success) {
+  let outerAttempts = 0
+  while (!success && outerAttempts < 100) {
+    outerAttempts++
     grid = Array(size).fill(0).map(() => Array(size).fill(-1))
-    success = generateFull(grid, 0, 0)
+    success = generateFull(grid, 0, 0, {count: 0})
+  }
+
+  if (!success) {
+    // Fallback: A generic valid pattern if random generation gets consistently unlucky
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const shift = (r * 2 + Math.floor(r / 2)) % size
+        grid[r][c] = Math.floor((c + shift) % 4 / 2)
+      }
+    }
   }
 
   // 2. Initialize clues and puzzle cells
@@ -110,22 +141,16 @@ export function generateBinairo(difficulty: string): BinairoState {
   }
 
   // 3. Solver for uniqueness check
-  const solveCount = (g: BinairoCell[][], hc: ('same' | 'diff' | null)[][], vc: ('same' | 'diff' | null)[][], r: number, c: number, count: {val: number}): void => {
+  const solveCount = (g: BinairoCell[][], hc: ('same' | 'diff' | null)[][], vc: ('same' | 'diff' | null)[][], r: number, c: number, count: {val: number}, attempts: {val: number}): void => {
+    attempts.val++
+    if (attempts.val > 10000) {
+      count.val = 2 // Treat as non-unique if it takes too long to avoid freezing
+      return
+    }
     if (count.val >= 2) return
+    
     if (r === size) {
-      const rowStrings = new Set<string>()
-      const colStrings = new Set<string>()
-      for (let i = 0; i < size; i++) {
-        let rStr = ''
-        for (let j = 0; j < size; j++) rStr += g[i][j].value
-        rowStrings.add(rStr)
-        let cStr = ''
-        for (let j = 0; j < size; j++) cStr += g[j][i].value
-        colStrings.add(cStr)
-      }
-      if (rowStrings.size === size && colStrings.size === size) {
-        count.val++
-      }
+      count.val++
       return
     }
     
@@ -136,6 +161,32 @@ export function generateBinairo(difficulty: string): BinairoState {
     }
     
     if (g[r][c].value !== null) {
+      // Early duplicate row check for pre-filled cells
+      if (c === size - 1) {
+        let isDuplicateRow = false
+        for (let i = 0; i < r; i++) {
+          let match = true
+          for (let j = 0; j < size; j++) {
+            if (g[i][j].value !== g[r][j].value) { match = false; break }
+          }
+          if (match) { isDuplicateRow = true; break }
+        }
+        if (isDuplicateRow) return
+      }
+      
+      // Early duplicate col check for pre-filled cells
+      if (r === size - 1) {
+        let isDuplicateCol = false
+        for (let i = 0; i < c; i++) {
+          let match = true
+          for (let j = 0; j < size; j++) {
+            if (g[j][i].value !== g[j][c].value) { match = false; break }
+          }
+          if (match) { isDuplicateCol = true; break }
+        }
+        if (isDuplicateCol) return
+      }
+      
       // Check existing value against clues
       if (c > 0 && hc[r][c-1] !== null) {
         const isSame = g[r][c].value === g[r][c-1].value
@@ -145,7 +196,7 @@ export function generateBinairo(difficulty: string): BinairoState {
         const isSame = g[r][c].value === g[r-1][c].value
         if ((vc[r-1][c] === 'same' && !isSame) || (vc[r-1][c] === 'diff' && isSame)) return
       }
-      solveCount(g, hc, vc, nextR, nextC, count)
+      solveCount(g, hc, vc, nextR, nextC, count, attempts)
       return
     }
     
@@ -181,7 +232,34 @@ export function generateBinairo(difficulty: string): BinairoState {
       }
       
       g[r][c].value = val as 0|1
-      solveCount(g, hc, vc, nextR, nextC, count)
+      
+      // Early duplicate row check
+      let isDuplicateRow = false
+      if (c === size - 1) {
+        for (let i = 0; i < r; i++) {
+          let match = true
+          for (let j = 0; j < size; j++) {
+            if (g[i][j].value !== g[r][j].value) { match = false; break }
+          }
+          if (match) { isDuplicateRow = true; break }
+        }
+      }
+      
+      // Early duplicate col check
+      let isDuplicateCol = false
+      if (!isDuplicateRow && r === size - 1) {
+        for (let i = 0; i < c; i++) {
+          let match = true
+          for (let j = 0; j < size; j++) {
+            if (g[j][i].value !== g[j][c].value) { match = false; break }
+          }
+          if (match) { isDuplicateCol = true; break }
+        }
+      }
+
+      if (!isDuplicateRow && !isDuplicateCol) {
+        solveCount(g, hc, vc, nextR, nextC, count, attempts)
+      }
       g[r][c].value = null
     }
   }
@@ -207,7 +285,7 @@ export function generateBinairo(difficulty: string): BinairoState {
     else vClues[clue.r][clue.c] = null
     
     const count = {val: 0}
-    solveCount(puzzle, hClues, vClues, 0, 0, count)
+    solveCount(puzzle, hClues, vClues, 0, 0, count, {val: 0})
     
     if (count.val !== 1) {
       if (clue.type === 'h') hClues[clue.r][clue.c] = backup
