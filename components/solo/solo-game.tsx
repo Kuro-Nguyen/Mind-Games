@@ -161,7 +161,7 @@ function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string,
 // Used by the client-side randomizer to pick a surprise game on first load.
 const ALL_SOLO_GAME_IDS = [
   'sudoku', 'minesweeper', 'shikaku', 'water-sort', 'kakuro',
-  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'lits',
+  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki',
 ] as const
 
 // ── Main Component ─────────────────────────────────────────────────────────────
@@ -215,6 +215,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   const [sudokuSelected, setSudokuSelected] = useState<{ row: number; col: number } | null>(null)
   const [notesMode, setNotesMode] = useState(false)
   const [notes, setNotes] = useState<Record<string, number[]>>({})
+
+  // Stores the original starting state of the current puzzle so Reset can restore it
+  const initialStateRef = useRef<any>(null)
 
   const secondsRef = useRef(0)
   useEffect(() => { secondsRef.current = seconds }, [seconds])
@@ -272,6 +275,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
 
     if (user) void createSession(initial)
     updateState(initial)
+    initialStateRef.current = initial  // Capture initial state for Reset
     setGameReady(true)
     setSeconds(0)
     setCompleted(false)
@@ -301,6 +305,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   useEffect(() => {
     if (isLoading) return
     if (gameState) {
+      initialStateRef.current = gameState  // Capture restored state for Reset
       setGameReady(true)
       setSeconds(restoredTime)
     } else {
@@ -429,7 +434,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     )
 
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         {conflicts.size > 0 && !completed && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
@@ -536,7 +541,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     )
 
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {t('solo.tools')}
@@ -596,7 +601,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     )
 
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {t('solo.tools')}
@@ -659,7 +664,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     }
 
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {t('solo.tools')}
@@ -676,7 +681,11 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             label={t('game.reset')}
             onClick={() => {
               if (paused || completed) return
-              resetActionRef.current = handleNewGame
+              resetActionRef.current = () => {
+                const init = initialStateRef.current
+                if (init) { updateState(init, 0) }
+                setSeconds(0)
+              }
               setShowResetConfirm(true)
             }}
             disabled={paused || completed}
@@ -721,7 +730,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     )
 
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         {conflicts.size > 0 && !completed && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
@@ -733,7 +742,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
         </div>
@@ -758,7 +767,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       />
     )
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         {conflicts.size > 0 && !completed && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size / 2}</span>
@@ -770,7 +779,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
         </div>
@@ -811,7 +820,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       />
     )
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         {conflicts.size > 0 && !completed && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
@@ -823,7 +832,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
         </div>
@@ -847,13 +856,13 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       />
     )
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
         </div>
@@ -877,13 +886,13 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       />
     )
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
         </div>
@@ -908,7 +917,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     )
     const futoshikiConflicts = getFutoshikiConflicts(gameState)
     asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
         {futoshikiConflicts.size > 0 && !completed && (
           <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{futoshikiConflicts.size}</span>
@@ -920,49 +929,12 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.futoshiki')}
-        </p>
-      </aside>
-    )
-  } else if (effectiveGameId === 'lits' && (!gameState.gameType || gameState.gameType === 'lits')) {
-    boardComponent = (
-      <LITSBoard
-        state={gameState}
-        onStateChange={(newState) => {
-          updateState(newState, secondsRef.current)
-          if (checkLITSWin(newState)) {
-            setCompleted(true)
-            if (user) void markComplete(secondsRef.current)
-          }
-        }}
-        disabled={paused || completed}
-      />
-    )
-    const litsConflicts = getLITSConflicts(gameState)
-    asideComponent = (
-      <aside className="flex w-full flex-col gap-6 lg:w-56">
-        {litsConflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{litsConflicts.size}</span>
-            <span>conflict{litsConflicts.size > 1 ? 's' : ''}</span>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = handleNewGame; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.lits')}
         </p>
       </aside>
     )
@@ -1017,10 +989,12 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 py-10">
-        <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-14">
-          <div className="relative">
-            {boardComponent}
+      <main className="flex flex-1 items-center justify-center px-6 py-10 select-none">
+        <div className="flex flex-col xl:flex-row gap-6 xl:gap-12 items-center xl:items-start max-w-full">
+          <div className="relative max-w-full">
+            <div className="max-w-full overflow-x-auto pb-4">
+              {boardComponent}
+            </div>
 
             {paused && !completed && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border border-border bg-background/95 backdrop-blur-md z-10">

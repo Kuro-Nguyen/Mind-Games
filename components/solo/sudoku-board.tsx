@@ -48,7 +48,7 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                 cell.value ? `, value ${cell.value}` : ', empty'
               }`}
               className={cn(
-                'relative flex aspect-square h-14 w-14 items-center justify-center text-2xl font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-inset',
+                'relative flex aspect-square w-full h-full items-center justify-center p-0 m-0 text-center text-2xl font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-inset',
                 'border-r border-b border-border/40',
                 col === 8 && 'border-r-0',
                 row === 8 && 'border-b-0',

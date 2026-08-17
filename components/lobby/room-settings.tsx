@@ -11,7 +11,6 @@ import {
   ArrowRightLeft,
   Waypoints,
   ListOrdered,
-  LayoutGrid,
   Check,
   Copy,
   Link2,
@@ -40,7 +39,6 @@ const GAMES: GameOption[] = [
   { id: 'binairo', name: 'Binairo', icon: ArrowRightLeft, colorClass: '' },
   { id: 'bridges', name: 'Bridges', icon: Waypoints, colorClass: '' },
   { id: 'futoshiki', name: 'Futoshiki', icon: ListOrdered, colorClass: '' },
-  { id: 'lits', name: 'LITS', icon: LayoutGrid, colorClass: '' },
 ]
 
 interface RoomSettingsProps {

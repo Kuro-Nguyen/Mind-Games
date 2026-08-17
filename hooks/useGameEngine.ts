@@ -31,7 +31,6 @@ import { generatePipes } from '@/lib/pipes'
 import { generateBinairo } from '@/lib/binairo'
 import { generateBridges } from '@/lib/bridges'
 import { generateFutoshiki } from '@/lib/futoshiki'
-import { generateLITS } from '@/lib/lits'
 
 export type OpponentInfo = {
   userId: string
@@ -641,6 +640,12 @@ export function useGameEngine<TState>({
       return
     }
 
+    // ── Read room settings from RTDB to ensure correct difficulty & timeLimit ──
+    const metaSnap = await get(ref(db, `rooms/${matchId}/metadata`))
+    const meta = metaSnap.val() as { difficulty?: string; timeLimit?: number } | null
+    const roomDifficulty = (meta?.difficulty ?? 'Medium').toLowerCase() as any
+    const roomTimeLimit = meta?.timeLimit ?? PVP_TIME_LIMIT_DEFAULT
+
     const gamesSeq = roundScoresRef.current.gamesSequence || []
     let nextGame = gamesSeq[nextRoundIndex]
     if (!nextGame) {
@@ -651,48 +656,44 @@ export function useGameEngine<TState>({
     }
 
     let nextBoardState: any
-    // @ts-ignore
-    const timeLimit = gameState?.timeLimit ?? PVP_TIME_LIMIT_DEFAULT
 
     if (nextGame === 'sudoku') {
-      const { puzzle, solution } = generateSudoku('medium')
-      nextBoardState = { puzzle, solution, timeLimit, gameType: nextGame }
+      const { puzzle, solution } = generateSudoku(roomDifficulty)
+      nextBoardState = { puzzle, solution, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'minesweeper') {
-      const diff = MINESWEEPER_DIFFS['medium']
+      const diff = MINESWEEPER_DIFFS[roomDifficulty as keyof typeof MINESWEEPER_DIFFS] || MINESWEEPER_DIFFS['medium']
       const board = generateMinesweeper(diff.rows, diff.cols, diff.mines, 0, 0)
-      nextBoardState = { board, mines: diff.mines, timeLimit, gameType: nextGame }
+      nextBoardState = { board, mines: diff.mines, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'shikaku') {
-      const { grid, solutionRects } = generateShikaku(SHIKAKU_DIFFS['medium'].size)
-      nextBoardState = { grid, solutionRects, rectangles: [], timeLimit, gameType: nextGame }
+      const shikakuDiff = SHIKAKU_DIFFS[roomDifficulty as keyof typeof SHIKAKU_DIFFS] || SHIKAKU_DIFFS['medium']
+      const { grid, solutionRects } = generateShikaku(shikakuDiff.size)
+      nextBoardState = { grid, solutionRects, rectangles: [], timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'kakuro') {
-      const state = generateKakuro('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      const state = generateKakuro(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'water-sort') {
-      const state = generateWaterSort('medium')
+      const state = generateWaterSort(roomDifficulty)
       nextBoardState = Array.isArray(state)
-        ? { tubes: state, capacity: 4, timeLimit, gameType: nextGame }
-        : { ...state, timeLimit, gameType: nextGame }
+        ? { tubes: state, capacity: 4, timeLimit: roomTimeLimit, gameType: nextGame }
+        : { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'queens') {
-      const state = generateQueens('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      const state = generateQueens(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'pipes') {
-      const state = generatePipes('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      const state = generatePipes(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'binairo') {
-      const state = generateBinairo('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      const state = generateBinairo(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'bridges') {
-      const state = generateBridges('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      const state = generateBridges(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'futoshiki') {
-      const state = generateFutoshiki('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
-    } else if (nextGame === 'lits') {
-      const state = generateLITS('medium')
-      nextBoardState = { ...state, timeLimit, gameType: nextGame }
+      const state = generateFutoshiki(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else {
-      const { puzzle, solution } = generateSudoku('medium')
-      nextBoardState = { puzzle, solution, timeLimit, gameType: 'sudoku' }
+      const { puzzle, solution } = generateSudoku(roomDifficulty)
+      nextBoardState = { puzzle, solution, timeLimit: roomTimeLimit, gameType: 'sudoku' }
     }
 
     const newCurrentRound = nextRoundIndex + 1
@@ -717,7 +718,7 @@ export function useGameEngine<TState>({
     hasWonRef.current = false
     setGameState(nextBoardState as TState)
     setRoundScoresState(newRoundScores)
-    setSecondsLeft(timeLimit === 0 ? Infinity : timeLimit)
+    setSecondsLeft(roomTimeLimit === 0 ? Infinity : roomTimeLimit)
     setCountdown(3)
     countdownRef.current = 3
 

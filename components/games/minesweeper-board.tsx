@@ -1,7 +1,9 @@
 'use client'
 
+import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { MinesweeperBoard as BoardState } from '@/lib/minesweeper'
+import { Pickaxe, Flag } from 'lucide-react'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
 function IconFlag({ className }: { className?: string }) {
@@ -47,6 +49,8 @@ type MinesweeperBoardProps = {
 }
 
 export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines }: MinesweeperBoardProps) {
+  const [touchMode, setTouchMode] = useState<'dig' | 'flag'>('dig')
+
   if (!board) return null
   const rows = board.length
   const cols = board[0]?.length || 0
@@ -74,7 +78,9 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
               type="button"
               disabled={disabled}
               onClick={() => {
-                if (!cell.isFlagged) {
+                if (touchMode === 'flag') {
+                  onFlag(row, col)
+                } else if (!cell.isFlagged) {
                   onReveal(row, col)
                 }
               }}
@@ -109,6 +115,30 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
           )
         }),
       )}
+      </div>
+
+      {/* Touch Mode Toggle */}
+      <div className="flex justify-center gap-2 bg-card border border-border p-1 rounded-lg w-max mx-auto shadow-sm">
+        <button
+          onClick={() => setTouchMode('dig')}
+          disabled={disabled}
+          className={cn(
+            'flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-colors text-sm',
+            touchMode === 'dig' ? 'bg-secondary text-foreground shadow-sm' : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+          )}
+        >
+          <Pickaxe className="w-4 h-4"/> Dig
+        </button>
+        <button
+          onClick={() => setTouchMode('flag')}
+          disabled={disabled}
+          className={cn(
+            'flex items-center gap-2 px-4 py-2 rounded-md font-medium transition-colors text-sm',
+            touchMode === 'flag' ? 'bg-[var(--pastel-red)]/20 text-[var(--pastel-red-fg)] shadow-sm' : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+          )}
+        >
+          <Flag className="w-4 h-4"/> Flag
+        </button>
       </div>
     </div>
   )

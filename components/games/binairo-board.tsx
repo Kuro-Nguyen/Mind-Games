@@ -28,7 +28,7 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
     if (cell.isInitial) return
 
     let nextValue: 0 | 1 | null = null
-    if (cell.value === null) nextValue = 0
+    if (cell.value === null || cell.value === undefined) nextValue = 0
     else if (cell.value === 0) nextValue = 1
     else if (cell.value === 1) nextValue = null
 
@@ -59,7 +59,7 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
       >
         {state.grid.map((row, r) => (
           row.map((cell, c) => {
-            const isConflicted = conflicts.has(`${r},${c}`)
+            const isConflicted = conflicts.has(`${r},${c}`) && (cell.value === 0 || cell.value === 1) && !cell.isInitial
 
             const hClue = c < state.width - 1 && state.hClues?.[r]?.[c] ? state.hClues[r][c] : null
             const vClue = r < state.height - 1 && state.vClues?.[r]?.[c] ? state.vClues[r][c] : null
@@ -70,8 +70,7 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
                 onClick={() => handleCellClick(r, c)}
                 className={cn(
                   "relative flex aspect-square items-center justify-center border border-border/50 transition-colors",
-                  cell.isInitial ? "bg-foreground/[0.04]" : "cursor-pointer hover:bg-secondary",
-                  isConflicted && "bg-destructive/20 ring-inset ring-1 ring-destructive"
+                  isConflicted ? "bg-destructive/20 ring-inset ring-1 ring-destructive" : (cell.isInitial ? "bg-foreground/[0.04]" : "cursor-pointer hover:bg-secondary")
                 )}
               >
                 {cell.value === 0 && (

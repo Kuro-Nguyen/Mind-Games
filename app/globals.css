@@ -232,6 +232,10 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     line-height: 1.6;
     letter-spacing: -0.01em;
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   /* Keystroke Micro-UIs */
