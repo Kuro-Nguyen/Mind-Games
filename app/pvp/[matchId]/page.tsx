@@ -24,8 +24,12 @@ import { BridgesBoard } from '@/components/games/bridges-board'
 import { checkBridgesWin } from '@/lib/bridges'
 import { FutoshikiBoard } from '@/components/games/futoshiki-board'
 import { checkFutoshikiWin } from '@/lib/futoshiki'
-import { LITSBoard } from '@/components/games/lits-board'
-import { checkLITSWin } from '@/lib/lits'
+import { LightUpBoard } from '@/components/solo/light-up-board'
+import { checkLightUpWin } from '@/lib/light-up'
+import { ShiftMazeBoard } from '@/components/solo/shift-maze-board'
+import { checkShiftMazeWin } from '@/lib/shift-maze'
+import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
+import { checkTentsWin } from '@/lib/tents-and-trees'
 
 interface PvPPageProps {
   params: Promise<{ matchId: string }>
@@ -318,6 +322,66 @@ export default function PvPPage({ params }: PvPPageProps) {
             if (disabled) return
             updateState(newState)
             if (checkLITSWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
+  } else if (gameState.gameType === 'light-up') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          Light Up · Blind Race
+        </div>
+        <LightUpBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkLightUpWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
+  } else if (gameState.gameType === 'shift-maze') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          Shift Maze · Blind Race
+        </div>
+        <ShiftMazeBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkShiftMazeWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
+  } else if (gameState.gameType === 'tents-and-trees') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          Tents and Trees · Blind Race
+        </div>
+        <TentsAndTreesBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkTentsWin(newState)) {
               submitWin()
             }
           }}

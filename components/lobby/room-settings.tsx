@@ -15,6 +15,10 @@ import {
   Copy,
   Link2,
   Settings2,
+  Grid2x2,
+  Lightbulb,
+  Move,
+  Tent,
 } from 'lucide-react'
 
 import type { LucideIcon } from 'lucide-react'
@@ -39,6 +43,9 @@ const GAMES: GameOption[] = [
   { id: 'binairo', name: 'Binairo', icon: ArrowRightLeft, colorClass: '' },
   { id: 'bridges', name: 'Bridges', icon: Waypoints, colorClass: '' },
   { id: 'futoshiki', name: 'Futoshiki', icon: ListOrdered, colorClass: '' },
+  { id: 'light-up', name: 'Light Up', icon: Lightbulb, colorClass: '' },
+  { id: 'shift-maze', name: 'Shift Maze', icon: Move, colorClass: '' },
+  { id: 'tents-and-trees', name: 'Tents & Trees', icon: Tent, colorClass: '' },
 ]
 
 interface RoomSettingsProps {

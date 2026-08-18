@@ -145,7 +145,42 @@ const GAME_TUTORIALS: Record<string, TutorialContent> = {
     ],
     tip: 'Small regions often have very few valid tetromino placements — solve them first to constrain neighbors.',
   },
+  'light-up': {
+    title: 'Light Up (Akari)',
+    icon: '💡',
+    rules: [
+      'Place light bulbs on white cells to illuminate the entire grid.',
+      'A bulb illuminates its own cell plus every cell in its row and column until a black wall blocks it.',
+      'Every white cell must be illuminated — not a single one may remain dark.',
+      'Two bulbs must never be able to see each other (no two bulbs in the same row/column with no wall between them).',
+      'Numbered black walls show exactly how many bulbs must be placed in the 4 adjacent cells.',
+    ],
+    tip: 'A wall with clue "0" means none of its neighbors can hold a bulb — a powerful constraint to propagate immediately.',
+  },
+  'shift-maze': {
+    title: 'Shift Maze',
+    icon: '🔄',
+    rules: [
+      'Slide entire rows left/right or columns up/down to connect the pipes.',
+      'The grid wraps around (toroidal) — pipes pushed off one edge reappear on the opposite side.',
+      'Form a continuous, unbroken path from the Start point to the End point to win.',
+      'Use the arrow buttons along the edges of the grid to shift the rows and columns.',
+    ],
+    tip: 'Slide rows and columns to connect the path. The Start (Blue) and End (Red) points are locked in place. When a pipe gets pushed off the edge, it wraps around to the other side.',
+  },
+  'tents-and-trees': {
+    title: 'Tents & Trees',
+    icon: '⛺',
+    rules: [
+      'Place a tent next to each tree (horizontally or vertically, but not diagonally).',
+      'No two tents can touch each other, not even diagonally.',
+      'The numbers outside the grid show exactly how many tents are in each row and column.',
+      'Click an empty cell to cycle between Empty, Grass (X marker), and Tent.',
+    ],
+    tip: 'Find rows or columns with a clue of 0 and fill them with grass. Tents must be attached to a tree, so fill grass in areas far from any trees.',
+  },
 }
+
 
 // ── Component ─────────────────────────────────────────────────────────────────
 

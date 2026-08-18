@@ -1,0 +1,170 @@
+'use client'
+
+import React, { useMemo } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { TentsState, TentsCell, getTentsConflicts } from '@/lib/tents-and-trees'
+import { TreePine, Tent, X } from 'lucide-react'
+
+interface TentsAndTreesBoardProps {
+  state: TentsState
+  disabled?: boolean
+  onStateChange?: (newState: TentsState) => void
+  onCellClick?: (r: number, c: number) => void
+}
+
+export function TentsAndTreesBoard({ state, disabled, onStateChange, onCellClick }: TentsAndTreesBoardProps) {
+  if (!state || !state.grid || !Array.isArray(state.grid)) return null
+
+  const { grid, rows, cols, rowClues, colClues } = state
+
+  const conflicts = useMemo(() => {
+    if (!state || !state.grid || !Array.isArray(state.grid)) {
+      return { overRows: [], overCols: [], touchingTents: [] }
+    }
+    return getTentsConflicts(state)
+  }, [state])
+
+  const handleCellClick = (r: number, c: number) => {
+    if (disabled || grid[r]?.[c] === 'tree') return
+    onCellClick?.(r, c)
+    if (onStateChange) {
+      const newGrid = grid.map((row) => [...row])
+      const current = newGrid[r][c]
+      if (current === 'empty' || !current) newGrid[r][c] = 'grass'
+      else if (current === 'grass') newGrid[r][c] = 'tent'
+      else newGrid[r][c] = 'empty'
+      onStateChange({ ...state, grid: newGrid })
+    }
+  }
+
+  // Calculate current tent counts for UI feedback
+  const rowCounts = useMemo(() => {
+    return grid.map(row => {
+      if (!Array.isArray(row)) return 0
+      return row.filter(cell => cell === 'tent' || (cell && typeof cell === 'object' && (cell as any).value === 'tent')).length
+    })
+  }, [grid])
+
+  const colCounts = useMemo(() => {
+    const counts = new Array(cols || 0).fill(0)
+    if (Array.isArray(grid)) {
+      grid.forEach(row => {
+        if (Array.isArray(row)) {
+          row.forEach((cell, c) => {
+            if (cell === 'tent' || (cell && typeof cell === 'object' && (cell as any).value === 'tent')) {
+              if (c < counts.length) counts[c]++
+            }
+          })
+        }
+      })
+    }
+    return counts
+  }, [grid, cols])
+
+  // grid layout:
+  // (0,0) empty | col clues...
+  // -------------------------
+  // row clues | cells...
+  return (
+    <div
+      className="inline-grid gap-1 select-none"
+      style={{
+        gridTemplateColumns: `auto repeat(${cols}, minmax(1.5rem, 3rem))`,
+      }}
+    >
+      {/* Top-left empty corner */}
+      <div />
+
+      {/* Column Clues */}
+      {colClues.map((clue, c) => {
+        const isOver = conflicts.overCols.includes(c)
+        const isExact = colCounts[c] === clue
+        return (
+          <div
+            key={`col-clue-${c}`}
+            className={`flex items-end justify-center pb-2 text-sm font-bold transition-colors ${
+              isOver ? 'text-destructive animate-pulse' : isExact ? 'text-muted-foreground/50' : 'text-foreground'
+            }`}
+          >
+            {clue}
+          </div>
+        )
+      })}
+
+      {/* Rows */}
+      {grid.map((row, r) => {
+        if (!Array.isArray(row)) return null; // CRITICAL GUARD
+
+        const clue = rowClues[r]
+        const isOver = conflicts.overRows.includes(r)
+        const isExact = rowCounts[r] === clue
+
+        return (
+          <React.Fragment key={`row-${r}`}>
+            {/* Row Clue */}
+            <div
+              className={`flex items-center justify-end pr-2 text-sm font-bold transition-colors ${
+                isOver ? 'text-destructive animate-pulse' : isExact ? 'text-muted-foreground/50' : 'text-foreground'
+              }`}
+            >
+              {clue}
+            </div>
+
+            {/* Cells */}
+            {row.map((cell, c) => {
+              const isTouching = conflicts.touchingTents.some(t => t.r === r && t.c === c)
+
+              return (
+                <div
+                  key={`cell-${r}-${c}`}
+                  onClick={() => handleCellClick(r, c)}
+                  className={`
+                    relative flex items-center justify-center aspect-square rounded-md transition-colors cursor-pointer border
+                    ${cell === 'tree' ? 'bg-secondary/40 border-secondary cursor-default' : 'bg-background hover:bg-muted border-border'}
+                    ${isTouching ? 'ring-2 ring-destructive ring-inset animate-pulse bg-destructive/10' : ''}
+                  `}
+                >
+                  <AnimatePresence mode="popLayout">
+                    {cell === 'tree' && (
+                      <motion.div
+                        key="tree"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="text-green-600 dark:text-green-500"
+                      >
+                        <TreePine className="w-5 h-5 md:w-6 md:h-6" />
+                      </motion.div>
+                    )}
+                    {cell === 'tent' && (
+                      <motion.div
+                        key="tent"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        className="text-orange-500"
+                      >
+                        <Tent className="w-5 h-5 md:w-6 md:h-6 fill-current" />
+                      </motion.div>
+                    )}
+                    {cell === 'grass' && (
+                      <motion.div
+                        key="grass"
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        className="text-muted-foreground/30"
+                      >
+                        <X className="w-4 h-4" />
+                      </motion.div>
+                    )}
+                    {(cell === 'empty' || !cell) && <div key="empty" className="w-full h-full" />}
+                  </AnimatePresence>
+                </div>
+              )
+            })}
+          </React.Fragment>
+        )
+      })}
+    </div>
+  )
+}

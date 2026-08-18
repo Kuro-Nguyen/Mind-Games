@@ -153,6 +153,30 @@ export function FutoshikiIcon({ className }: IconProps) {
   )
 }
 
+export function LightUpIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      {/* Grid outline */}
+      <rect x="5" y="5" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      {/* Bulb glow circle */}
+      <circle cx="16" cy="14" r="4.5" fill="currentColor" opacity="0.22" stroke="currentColor" strokeWidth="1.4" />
+      {/* Bulb base */}
+      <path d="M13.5 18.5h5M14 20.5h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Light rays */}
+      <line x1="16" y1="6" x2="16" y2="8.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+      <line x1="22" y1="8" x2="20.2" y2="9.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+      <line x1="24" y1="14" x2="21.5" y2="14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+      <line x1="10" y1="8" x2="11.8" y2="9.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+      <line x1="8" y1="14" x2="10.5" y2="14" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.6" />
+      {/* Illuminated cells (horizontal/vertical) */}
+      <rect x="5" y="13" width="8.5" height="2" rx="0.5" fill="currentColor" opacity="0.10" />
+      <rect x="18.5" y="13" width="8.5" height="2" rx="0.5" fill="currentColor" opacity="0.10" />
+      <rect x="15" y="5" width="2" height="7" rx="0.5" fill="currentColor" opacity="0.10" />
+      <rect x="15" y="19.5" width="2" height="7.5" rx="0.5" fill="currentColor" opacity="0.10" />
+    </svg>
+  )
+}
+
 export function LITSIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
@@ -172,6 +196,48 @@ export function LITSIcon({ className }: IconProps) {
       <rect x="17" y="6" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.15" />
       <rect x="22" y="6" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.15" />
       <rect x="22" y="11" width="4.5" height="4.5" rx="0.8" fill="currentColor" opacity="0.15" />
+    </svg>
+  )
+}
+
+export function ShiftMazeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect x="5" y="5" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      {/* Pipe path */}
+      <path d="M5 16h6v-6h10v6h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+      <path d="M11 22v-6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+      {/* Shift arrows */}
+      <path d="M15 2l1 -1l1 1M16 1v3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15 30l1 1l1 -1M16 31v-3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M2 15l-1 1l1 1M1 16h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M30 15l1 1l-1 1M31 16h-3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Start/End nodes */}
+      <circle cx="5" cy="16" r="2.5" fill="currentColor" opacity="0.4" />
+      <rect x="25.5" y="14.5" width="3" height="3" fill="currentColor" opacity="0.4" />
+    </svg>
+  )
+}
+export function TentsAndTreesIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect x="5" y="5" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      {/* Trees */}
+      <path d="M12 10l-3 5h6z" fill="currentColor" opacity="0.6" />
+      <path d="M11 15h2v3h-2z" fill="currentColor" opacity="0.6" />
+      
+      <path d="M22 17l-3 5h6z" fill="currentColor" opacity="0.6" />
+      <path d="M21 22h2v3h-2z" fill="currentColor" opacity="0.6" />
+      
+      {/* Tents */}
+      <path d="M18 10l-3 5h6z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M15 15l1.5-2.5 1.5 2.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      
+      <path d="M14 17l-3 5h6z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M11 22l1.5-2.5 1.5 2.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      
+      {/* Grid subtle hints */}
+      <path d="M5 16h22M16 5v22" stroke="currentColor" strokeWidth="1" opacity="0.15" />
     </svg>
   )
 }

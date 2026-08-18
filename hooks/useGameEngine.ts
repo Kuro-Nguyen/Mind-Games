@@ -31,6 +31,9 @@ import { generatePipes } from '@/lib/pipes'
 import { generateBinairo } from '@/lib/binairo'
 import { generateBridges } from '@/lib/bridges'
 import { generateFutoshiki } from '@/lib/futoshiki'
+import { generateLightUp } from '@/lib/light-up'
+import { generateShiftMaze } from '@/lib/shift-maze'
+import { generateTentsAndTrees } from '@/lib/tents-and-trees'
 
 export type OpponentInfo = {
   userId: string
@@ -690,6 +693,18 @@ export function useGameEngine<TState>({
       nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'futoshiki') {
       const state = generateFutoshiki(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
+    } else if (nextGame === 'lits') {
+      const state = generateLITS(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
+    } else if (nextGame === 'light-up') {
+      const state = generateLightUp(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
+    } else if (nextGame === 'shift-maze') {
+      const state = generateShiftMaze(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
+    } else if (nextGame === 'tents-and-trees') {
+      const state = generateTentsAndTrees(roomDifficulty)
       nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else {
       const { puzzle, solution } = generateSudoku(roomDifficulty)

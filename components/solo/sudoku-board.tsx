@@ -18,7 +18,7 @@ type SudokuBoardProps = {
 export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoardProps) {
   if (!board) return null
   return (
-    <div className="grid grid-cols-9 overflow-hidden rounded-lg border-2 border-border bg-card">
+    <div className="w-full max-w-md mx-auto min-w-[320px] sm:min-w-[400px] lg:min-w-[448px] shrink-0 aspect-square grid grid-cols-9 grid-rows-9 overflow-hidden rounded-lg border-2 border-border bg-card">
       {board.map((rowCells, row) =>
         rowCells.map((cell, col) => {
           const key = `${row}-${col}`
@@ -48,7 +48,7 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                 cell.value ? `, value ${cell.value}` : ', empty'
               }`}
               className={cn(
-                'relative flex aspect-square w-full h-full items-center justify-center p-0 m-0 text-center text-2xl font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-inset',
+                'relative flex w-full h-full items-center justify-center p-0 m-0 text-center text-lg sm:text-xl font-medium tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 focus-visible:ring-inset',
                 'border-r border-b border-border/40',
                 col === 8 && 'border-r-0',
                 row === 8 && 'border-b-0',

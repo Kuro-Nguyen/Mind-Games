@@ -43,9 +43,12 @@ import { BridgesBoard } from '@/components/games/bridges-board'
 import { generateBridges, checkBridgesWin, getBridgesConflicts } from '@/lib/bridges'
 import { FutoshikiBoard } from '@/components/games/futoshiki-board'
 import { generateFutoshiki, checkFutoshikiWin, getFutoshikiConflicts } from '@/lib/futoshiki'
-import { LITSBoard } from '@/components/games/lits-board'
-import { generateLITS, checkLITSWin, getLITSConflicts } from '@/lib/lits'
-
+import { LightUpBoard } from '@/components/solo/light-up-board'
+import { generateLightUp, checkLightUpWin, getLightUpConflicts, applyIllumination } from '@/lib/light-up'
+import { ShiftMazeBoard } from '@/components/solo/shift-maze-board'
+import { generateShiftMaze, checkShiftMazeWin } from '@/lib/shift-maze'
+import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
+import { generateTentsAndTrees, checkTentsWin } from '@/lib/tents-and-trees'
 // ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
 function IconArrowLeft({ className }: { className?: string }) {
   return (
@@ -161,7 +164,7 @@ function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string,
 // Used by the client-side randomizer to pick a surprise game on first load.
 const ALL_SOLO_GAME_IDS = [
   'sudoku', 'minesweeper', 'shikaku', 'water-sort', 'kakuro',
-  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki',
+  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees'
 ] as const
 
 // ── Main Component ─────────────────────────────────────────────────────────────
@@ -268,9 +271,15 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     } else if (activeGameId === 'futoshiki') {
       const state = generateFutoshiki(difficulty)
       initial = { ...state, gameType: 'futoshiki' }
-    } else if (activeGameId === 'lits') {
-      const state = generateLITS(difficulty)
-      initial = { ...state, gameType: 'lits' }
+    } else if (activeGameId === 'light-up') {
+      const state = generateLightUp(difficulty)
+      initial = { ...state, gameType: 'light-up' }
+    } else if (activeGameId === 'shift-maze') {
+      const state = generateShiftMaze(difficulty)
+      initial = { ...state, gameType: 'shift-maze' }
+    } else if (activeGameId === 'tents-and-trees') {
+      const state = generateTentsAndTrees(difficulty)
+      initial = { ...state, gameType: 'tents-and-trees' }
     }
 
     if (user) void createSession(initial)
@@ -935,6 +944,105 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.futoshiki')}
+        </p>
+      </aside>
+    )
+  } else if (effectiveGameId === 'light-up' && (!gameState.gameType || gameState.gameType === 'light-up')) {
+    const litUpConflicts = getLightUpConflicts(gameState)
+    const litUpState = applyIllumination(gameState)
+
+    boardComponent = (
+      <LightUpBoard
+        state={litUpState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkLightUpWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    asideComponent = (
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
+        {litUpConflicts.size > 0 && !completed && (
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
+            <span className="font-semibold">{litUpConflicts.size}</span>
+            <span>conflict{litUpConflicts.size > 1 ? 's' : ''}</span>
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {t('solo.tools')}
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
+          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          {t('tips.lightUp')}
+        </p>
+      </aside>
+    )
+  } else if (effectiveGameId === 'shift-maze' && (!gameState.gameType || gameState.gameType === 'shift-maze')) {
+    boardComponent = (
+      <ShiftMazeBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkShiftMazeWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    asideComponent = (
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {t('solo.tools')}
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
+          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          {t('tips.shiftMaze')}
+        </p>
+      </aside>
+    )
+  } else if (effectiveGameId === 'tents-and-trees' && (!gameState.gameType || gameState.gameType === 'tents-and-trees')) {
+    boardComponent = (
+      <TentsAndTreesBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkTentsWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    asideComponent = (
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {t('solo.tools')}
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
+          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          {t('tips.tentsAndTrees')}
         </p>
       </aside>
     )

@@ -39,7 +39,9 @@ import { generatePipes } from '@/lib/pipes'
 import { generateBinairo } from '@/lib/binairo'
 import { generateBridges } from '@/lib/bridges'
 import { generateFutoshiki } from '@/lib/futoshiki'
-import { generateLITS } from '@/lib/lits'
+import { generateLightUp } from '@/lib/light-up'
+import { generateShiftMaze } from '@/lib/shift-maze'
+import { generateTentsAndTrees } from '@/lib/tents-and-trees'
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -388,6 +390,15 @@ export function useLobby(roomCode: string): LobbyState {
       board_state = { ...state, timeLimit, gameType: firstGame }
     } else if (firstGame === 'lits') {
       const state = generateLITS(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'light-up') {
+      const state = generateLightUp(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'shift-maze') {
+      const state = generateShiftMaze(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'tents-and-trees') {
+      const state = generateTentsAndTrees(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }
     } else {
       const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')

@@ -11,7 +11,9 @@ import {
   BinairoIcon,
   BridgesIcon,
   FutoshikiIcon,
-  LITSIcon,
+  LightUpIcon,
+  ShiftMazeIcon,
+  TentsAndTreesIcon,
 } from '@/components/game-icons'
 
 export type AccentKey = 'cyan' | 'emerald' | 'violet' | 'amber' | 'rose'
@@ -97,12 +99,27 @@ export const GAMES: Game[] = [
     icon: FutoshikiIcon,
     accent: 'rose',
   },
+
   {
-    id: 'lits',
-    title: 'LITS',
-    tagline: 'Shade tetrominos to form a connected path.',
-    icon: LITSIcon,
-    accent: 'violet',
+    id: 'light-up',
+    title: 'Light Up',
+    tagline: 'Illuminate every cell without crossing the beams.',
+    icon: LightUpIcon,
+    accent: 'amber',
+  },
+  {
+    id: 'shift-maze',
+    title: 'Shift Maze',
+    tagline: 'Slide rows and columns to connect the path.',
+    icon: ShiftMazeIcon,
+    accent: 'cyan',
+  },
+  {
+    id: 'tents-and-trees',
+    title: 'Tents & Trees',
+    tagline: 'Camp in the wild without touching other tents.',
+    icon: TentsAndTreesIcon,
+    accent: 'emerald',
   },
 ]
 

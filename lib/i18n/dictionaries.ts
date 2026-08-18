@@ -62,7 +62,7 @@ export const dictionaries = {
       games: {
         minesweeper: 'Deduce the safe path through the minefield.',
         sudoku: 'Fill the grid, one to nine, no repeats.',
-        watersort: 'Pour and separate until every tube is pure.',
+        'water-sort': 'Sort colored water into the tubes until each tube holds only one color.',
         shikaku: 'Carve the grid into perfect rectangles.',
         kakuro: 'Cross-sum logic for the number-minded.',
         queens: 'Place your queens so no one can attack.',
@@ -70,7 +70,9 @@ export const dictionaries = {
         binairo: 'Fill the grid following strict neighbor rules.',
         bridges: 'Link the islands into one network.',
         futoshiki: 'Fill the grid under inequality constraints.',
-        lits: 'Shade tetrominos to form a connected path.',
+        'light-up': 'Place bulbs to illuminate all white cells without shining on each other.',
+        'shift-maze': 'Slide rows and columns to form a continuous path from start to end.',
+        'tents-and-trees': 'Place tents next to trees without any tents touching each other.',
       },
     },
     room: {
@@ -130,7 +132,8 @@ export const dictionaries = {
       binairo: "Tip: Fill the grid with both shapes. No more than two identical shapes can be adjacent. '=' means same shape, 'x' means different.",
       bridges: "Tip: Click an island to select it, then click a neighboring island to add a bridge. Click the same pair again to cycle: 1 bridge → 2 bridges → remove.",
       futoshiki: "Tip: Fill each row and column with unique digits. Respect the inequality signs (▲ ▼ < >) between adjacent cells.",
-      lits: "Tip: Shade exactly 4 cells per region forming an L, I, T, or S tetromino. All shaded cells must connect. No 2×2 block can be fully shaded. Same-shape tetrominos cannot touch."
+      lightUp: "Tip: Click white cells to place or remove bulbs. Every white cell must be illuminated. Numbered black walls tell you how many bulbs touch them. No two bulbs can see each other.",
+      shiftMaze: "Tip: Slide rows and columns to connect the path. The Start (Blue) and End (Red) points are locked in place. When a pipe gets pushed off the edge, it wraps around to the other side.",
     },
     tutorial: {
       howToPlay: "How to play: {game}",
@@ -237,15 +240,33 @@ export const dictionaries = {
           ],
           tip: "If a cell's inequality forces it to be the largest or smallest in its row/column, its value is determined."
         },
-        lits: {
+        'light-up': {
           rules: [
-            'Shade exactly 4 cells in each region to form an L, I, T, or S tetromino shape.',
-            'All shaded cells across the entire grid must form one single connected group.',
-            'No 2×2 block of cells may be entirely shaded.',
-            'Two tetrominoes of the same shape (even if rotated or reflected) may not touch each other side-by-side.',
-            'Click a cell to toggle its shading.'
+            'Place light bulbs on white cells to illuminate the entire grid.',
+            'A bulb illuminates its own cell plus every cell in its row and column until a black wall blocks it.',
+            'Every white cell must be illuminated — not a single one may remain dark.',
+            'Two bulbs must never be able to see each other (no two bulbs in the same row/column with no wall between them).',
+            'Numbered black walls show exactly how many bulbs must be placed in the 4 adjacent cells.'
           ],
-          tip: 'Small regions often have very few valid tetromino placements — solve them first to constrain neighbors.'
+          tip: 'A wall with clue "0" means none of its neighbors can hold a bulb — a powerful constraint to propagate immediately.'
+        },
+        'shift-maze': {
+          rules: [
+            'Slide entire rows left/right or columns up/down to connect the pipes.',
+            'The grid wraps around (toroidal) — pipes pushed off one edge reappear on the opposite side.',
+            'Form a continuous, unbroken path from the Start point to the End point to win.',
+            'Use the arrow buttons along the edges of the grid to shift the rows and columns.'
+          ],
+          tip: 'Work backward from the End point or forward from the Start to identify which pipe segments must belong to the main path.'
+        },
+        'tents-and-trees': {
+          rules: [
+            'Place a tent next to each tree (horizontally or vertically, but not diagonally).',
+            'No two tents can touch each other, not even diagonally.',
+            'The numbers outside the grid show exactly how many tents are in each row and column.',
+            'Click an empty cell to cycle between Empty, Grass (X marker), and Tent.'
+          ],
+          tip: 'Find rows or columns with a clue of 0 and fill them with grass. Tents must be attached to a tree, so fill grass in areas far from any trees.'
         }
       }
     }
@@ -311,7 +332,7 @@ export const dictionaries = {
       games: {
         minesweeper: 'Suy luận để tìm đường đi an toàn qua bãi mìn.',
         sudoku: 'Lấp đầy lưới từ 1 đến 9, không lặp lại.',
-        watersort: 'Rót và phân loại đến khi mỗi ống chỉ chứa một màu.',
+        'water-sort': 'Rót và phân loại đến khi mỗi ống chỉ chứa một màu.',
         shikaku: 'Chia lưới thành các hình chữ nhật hoàn hảo.',
         kakuro: 'Câu đố tổng chéo dành cho hệ đam mê những con số.',
         queens: 'Đặt các quân Hậu sao cho chúng không thể tấn công nhau.',
@@ -319,7 +340,9 @@ export const dictionaries = {
         binairo: 'Điền lưới theo các quy tắc lân cận nghiêm ngặt.',
         bridges: 'Nối các hòn đảo lại thành một mạng lưới.',
         futoshiki: 'Điền lưới dựa trên các điều kiện lớn/nhỏ hơn.',
-        lits: 'Tô màu các khối tetromino để tạo thành một đường dẫn liền mạch.',
+        'light-up': 'Thắp sáng mọi ô mà không để hai bóng đèn chiếu vào nhau.',
+        'shift-maze': 'Trượt các hàng và cột để nối đường ống thành một đường đi liên tục.',
+        'tents-and-trees': 'Đặt lều cạnh cây sao cho không có hai lều nào chạm nhau.',
       },
     },
     room: {
@@ -379,7 +402,8 @@ export const dictionaries = {
       binairo: "Mẹo: Điền 2 loại hình vào lưới. Không được có 3 hình giống nhau nằm liền kề. Dấu '=' nghĩa là 2 hình giống nhau, dấu 'x' là 2 hình khác nhau.",
       bridges: "Mẹo: Bấm vào một đảo, sau đó bấm đảo lân cận để xây cầu. Bấm lại để đổi: 1 cầu → 2 cầu → xóa.",
       futoshiki: "Mẹo: Điền các số duy nhất vào mỗi hàng và cột. Tuân thủ các dấu lớn/nhỏ (▲ ▼ < >) giữa các ô.",
-      lits: "Mẹo: Tô đúng 4 ô mỗi vùng tạo thành khối L, I, T, hoặc S. Mọi ô được tô phải liền khối. Không tô kín vùng 2x2. Các khối cùng hình dạng không được chạm nhau."
+      lightUp: "Mẹo: Nhấp vào ô trắng để đặt hoặc xóa bóng đèn. Mọi ô trắng phải được chiếu sáng. Tường có số cho biết bao nhiêu bóng đèn kề cạnh. Hai bóng đèn không được nhìn thấy nhau.",
+      shiftMaze: "Mẹo: Trượt các hàng và cột để nối đường ống. Điểm Bắt Đầu (Xanh) và Kết Thúc (Đỏ) được khóa cố định. Khi một ống bị đẩy ra khỏi cạnh, nó sẽ vòng lại ở cạnh đối diện."
     },
     tutorial: {
       howToPlay: "Cách chơi: {game}",
@@ -486,15 +510,33 @@ export const dictionaries = {
           ],
           tip: 'Nếu một điều kiện lớn/nhỏ bắt buộc một ô phải là lớn nhất hoặc nhỏ nhất trong hàng/cột, giá trị của nó sẽ được xác định ngay.'
         },
-        lits: {
+        'light-up': {
           rules: [
-            'Tô màu chính xác 4 ô trong mỗi khu vực để tạo thành hình khối L, I, T, hoặc S.',
-            'Tất cả các ô được tô màu trên toàn bộ lưới phải tạo thành một nhóm liền mạch duy nhất.',
-            'Không được phép có bất kỳ khối 2×2 nào được tô màu toàn bộ.',
-            'Hai hình khối cùng loại (ngay cả khi xoay hoặc lật) không được phép chạm cạnh nhau.',
-            'Nhấp vào một ô để bật/tắt trạng thái tô màu.'
+            'Đặt bóng đèn vào các ô trắng để chiếu sáng toàn bộ lưới.',
+            'Mỗi bóng đèn chiếu sáng ô của nó và tất cả các ô cùng hàng/cột cho đến khi gặp tường đen.',
+            'Mọi ô trắng đều phải được chiếu sáng — không được để lại bất kỳ ô tối nào.',
+            'Hai bóng đèn không được nhìn thấy nhau (không có hai bóng cùng hàng/cột mà không có tường ngăn cách).',
+            'Các tường đen có số cho biết chính xác bao nhiêu bóng đèn phải kề cạnh với chúng.'
           ],
-          tip: 'Các vùng nhỏ thường có rất ít cách đặt tetromino hợp lệ — hãy giải chúng trước để thu hẹp lựa chọn cho các vùng lân cận.'
+          tip: 'Tường có số "0" nghĩa là không ô kề nào được đặt bóng đèn — một ràng buộc mạnh cần lan truyền ngay lập tức.'
+        },
+        'shift-maze': {
+          rules: [
+            'Trượt toàn bộ hàng sang trái/phải hoặc cột lên/xuống để kết nối các đường ống.',
+            'Lưới có tính chất vòng lặp — ống bị đẩy ra khỏi một cạnh sẽ xuất hiện lại ở cạnh đối diện.',
+            'Tạo một đường dẫn liên tục, không bị đứt đoạn từ Điểm Bắt Đầu đến Điểm Kết Thúc để chiến thắng.',
+            'Sử dụng các nút mũi tên dọc theo các cạnh của lưới để trượt các hàng và cột.'
+          ],
+          tip: 'Hãy đi ngược từ Điểm Kết Thúc hoặc đi tới từ Điểm Bắt Đầu để xác định đoạn ống nào chắc chắn thuộc về đường dẫn chính.'
+        },
+        'tents-and-trees': {
+          rules: [
+            'Đặt một lều cạnh mỗi cái cây (theo chiều ngang hoặc dọc, không được theo đường chéo).',
+            'Không có hai cái lều nào được chạm vào nhau, kể cả theo đường chéo.',
+            'Các số bên ngoài lưới cho biết chính xác có bao nhiêu lều trong mỗi hàng và cột.',
+            'Nhấp vào một ô trống để chuyển đổi giữa Trống, Cỏ (đánh dấu X), và Lều.'
+          ],
+          tip: 'Tìm các hàng hoặc cột có số 0 và đánh dấu cỏ. Lều phải được đặt cạnh cây, do đó hãy điền cỏ ở những khu vực cách xa cây.'
         }
       }
     }
