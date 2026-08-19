@@ -241,3 +241,16 @@ export function TentsAndTreesIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function FogLabyrinthIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect x="5" y="5" width="22" height="22" rx="2" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M5 11h6v6M11 11v-6M27 16h-6v6M21 27v-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+      <rect x="13" y="13" width="6" height="6" fill="currentColor" opacity="0.2" />
+      <circle cx="16" cy="16" r="1.5" fill="currentColor" />
+      <path d="M5 22h7v5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.4" />
+      <path d="M22 5v7h5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" opacity="0.4" />
+    </svg>
+  )
+}

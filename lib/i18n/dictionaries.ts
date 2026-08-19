@@ -139,134 +139,95 @@ export const dictionaries = {
       howToPlay: "How to play: {game}",
       proTip: "💡 Pro tip",
       gotIt: "Got it, let's play!",
+      buttons: {
+        previous: "Previous",
+        next: "Next",
+        start: "Got it, let's start!"
+      },
       games: {
         sudoku: {
-          rules: [
-            'Fill the 9×9 grid so every row, column, and 3×3 box contains the digits 1–9 exactly once.',
-            'Gray cells are pre-filled clues — they cannot be changed.',
-            'Use the numpad or keyboard (1–9) to enter a digit. Press 0 or Backspace to erase.',
-            'Toggle Notes mode (N key) to pencil in candidates without committing.',
-            'No guessing is ever required — every puzzle has a unique logical solution.'
-          ],
-          tip: 'Start with rows, columns, or boxes that already have the most digits filled in.'
+          page1: 'Fill the 9×9 grid so every row, column, and 3×3 box contains the digits 1–9 exactly once.',
+          page2: 'Click on an empty cell and use the Keyboard to input digits.',
+          page3: 'When unsure, toggle Notes mode (Note button or N key). You can pencil in multiple small digits into a single cell to gradually eliminate options.',
+          page4: '💡 Pro tip: Always start searching from rows, columns, or 3x3 boxes that already have the most digits filled. The fewer empty cells, the easier it is to deduce the missing numbers.'
         },
         minesweeper: {
-          rules: [
-            'Left-click a cell to reveal it. The number shown tells you how many of its 8 neighbors contain mines.',
-            'Right-click (or long-press on mobile) to place a flag on a cell you suspect contains a mine.',
-            'Clear every safe cell without detonating a mine to win.',
-            'The first click is always safe — the board is generated after you click.',
-            'A blank cell (no number) means none of its neighbors contain mines; its neighbors are revealed automatically.'
-          ],
-          tip: 'If a numbered cell already has the correct number of adjacent flags, you can safely reveal its remaining neighbors.'
+          page1: 'Left-click a cell to reveal it. The number shown tells you how many mines are hidden in its 8 surrounding neighbors.',
+          page2: 'If you suspect a cell has a mine, right-click (or long-press on mobile) to place a flag. Reveal all safe cells to win!',
+          page3: 'The first click is always safe. Empty cells (no number) mean there are no mines around. When clicked, they automatically cascade to save you time.',
+          page4: '💡 Pro tip: If a numbered cell already has enough flags around it, you can click that cell to automatically reveal all remaining surrounding cells safely (Chording).'
         },
         shikaku: {
-          rules: [
-            'Divide the grid into non-overlapping rectangles (including squares).',
-            'Each rectangle must contain exactly one numbered clue.',
-            'The number tells you the exact area of the rectangle (in cells).',
-            'Every cell in the grid must belong to exactly one rectangle.',
-            'Drag from a numbered cell to draw its rectangle.'
-          ],
-          tip: 'A clue of 1 is already solved — it occupies only itself.'
+          page1: 'Divide the grid into non-overlapping rectangles. Simply click and drag from a numbered cell to draw a shape.',
+          page2: 'Each rectangle must contain EXACTLY ONE number. This number represents the total area (in cells) of the rectangle. For example, a 6 makes a 6-cell block.',
+          page3: 'Rectangles cannot overlap each other. You must cover the entire grid leaving no empty cells behind.',
+          page4: '💡 Pro tip: A clue of 1 is a freebie—it occupies only itself! Also, look for prime numbers (3, 5, 7) early on, as they can only be drawn in straight lines.'
         },
         waterSort: {
-          rules: [
-            'Pour the top layer of one tube into another tube to sort the colored liquids.',
-            'You can only pour into a tube if it is empty, or if its top color matches the color you are pouring.',
-            'The tube you are pouring into must have enough empty space to receive the liquid.',
-            'The puzzle is solved when every tube contains only one color (or is empty).',
-            'There is no move limit — take your time.'
-          ],
-          tip: 'Try to free up an empty tube early — it acts as a temporary buffer.'
+          page1: 'The goal is to pour liquids back and forth between the tubes so that each tube eventually contains only one color. Click a tube to select, then click the destination tube to pour.',
+          page2: 'Color rule: You can only pour water into another tube if it is completely empty, or if the top color of the destination tube exactly matches the color you are pouring.',
+          page3: 'Capacity limit: Each tube holds a maximum of 4 layers of water. The destination tube must have enough empty space before you can pour more water into it.',
+          page4: '💡 Pro tip: There is no time or move limit! Prioritize pouring to completely empty a tube early on. This empty tube acts as an incredibly helpful buffer station to untangle the mess.'
         },
         kakuro: {
-          rules: [
-            'Fill white cells with digits 1–9 so that each contiguous run sums to its clue.',
-            'A diagonal clue cell shows the down-sum (top-right) and the across-sum (bottom-left).',
-            'No digit may repeat within a single run (row or column segment).',
-            'Black cells are walls and remain empty.',
-            'Every puzzle has a unique solution deducible by logic alone.'
-          ],
-          tip: 'A run of length 2 with sum 3 must be 1+2. Use known combinations to eliminate options.'
+          page1: "Fill the white cells with digits 1–9 so that their sum equals the clue. A diagonal clue cell shows the sum for the column (top right) and row (bottom left).",
+          page2: "Core rule: A digit CANNOT repeat within a single continuous run. For example, to make a sum of 4 in two cells, you cannot use 2+2; you must use 1+3.",
+          page3: "Use the numpad or your keyboard to input digits. You can also use 'N' to toggle Notes mode. Black cells act as walls and remain empty.",
+          page4: "💡 Pro tip: Look for 'Magic Blocks' (unique combinations). A sum of 3 in 2 cells is always 1+2. A sum of 17 in 2 cells is always 8+9. Start here to break the puzzle open."
         },
         queens: {
-          rules: [
-            'Place exactly one queen per colored region on the board.',
-            'No two queens may share the same row, column, or diagonal — not even diagonally adjacent cells.',
-            'The total number of queens equals the number of distinct colored regions.',
-            'Click a cell once to mark it, click again to place a queen, click a third time to clear it.',
-            'All regions must be covered for the puzzle to be solved.'
-          ],
-          tip: 'If a row or column can only host one queen candidate, place it immediately.'
+          page1: 'Your goal is to place exactly ONE Queen in each colored region on the board. The total number of Queens always equals the number of distinct regions.',
+          page2: 'Core rule: No two Queens can share the same row, column, or diagonal. They cannot even touch each other diagonally at the corners.',
+          page3: 'Controls: Click a cell once to mark it with an X (useful for marking unsafe cells). Click a second time to place a Queen. Click a third time to clear it.',
+          page4: '💡 Pro tip: Use X marks to eliminate possibilities. If a row, column, or colored region has ONLY ONE valid cell left without an X, you must place a Queen there!'
         },
         pipes: {
-          rules: [
-            'Rotate the pipe tiles so every pipe connects to form a single closed network.',
-            'Click a tile to rotate it 90° clockwise.',
-            'There must be no open (unconnected) pipe ends anywhere on the board.',
-            'All tiles must be part of the network — isolated sections are not allowed.',
-            'The solution is reached when every connection is matched and there are no loose ends.'
-          ],
-          tip: 'Fix the corner and edge tiles first — they have fewer valid orientations.'
+          page1: 'Rotate the pipe tiles so every pipe connects to form a single closed network. Click a tile to rotate it 90° clockwise.',
+          page2: 'Rule 1: No open ends. There must be no unconnected pipe ends anywhere on the board. Every connection must be matched.',
+          page3: 'Rule 2: No isolated sections. All tiles must be part of the same network. Small separated, closed loops are not allowed.',
+          page4: '💡 Pro tip: Fix the corner and edge tiles first! They have fewer valid orientations due to the boundaries, making them easy to solve and a great starting point.'
         },
         binairo: {
-          rules: [
-            'Fill the grid with circles (○) and squares (■) — one per cell.',
-            'No three consecutive cells in the same row or column may contain the same symbol.',
-            'Each row and each column must have an equal number of circles and squares.',
-            'No two rows may be identical; no two columns may be identical.',
-            'Gray pre-filled cells are fixed clues that cannot be changed.'
-          ],
-          tip: 'When two of the same symbol are adjacent, the cells on both sides must be the other symbol.'
+          page1: 'Fill the grid with circles (○) and squares (■). Click a cell to toggle its symbol. Gray pre-filled cells cannot be changed.',
+          page2: 'Rule 1 (No triplets): No three consecutive cells in the same row or column may contain the same symbol.',
+          page3: 'Rule 2 (Balance & Unique): Each row and column must contain an EXACTLY EQUAL number of circles and squares. Also, no two rows or columns can be identical.',
+          page4: '💡 Pro tip: The Sandwich Rule! When two identical symbols are adjacent, the cells on both ends must be the opposite symbol. If two identical symbols are separated by one empty cell, the middle cell must be the opposite.'
         },
         bridges: {
-          rules: [
-            'Connect all islands with bridges so that each island\'s bridge count matches its number.',
-            'Bridges run horizontally or vertically and may not cross each other.',
-            'At most two bridges may connect any pair of islands.',
-            'The finished puzzle must be fully connected — you must be able to reach every island from any other.',
-            'Click an island to select it, then click a neighbor to add a bridge. Click the same pair again to cycle: 1 → 2 → 0.'
-          ],
-          tip: 'An island with value 1 that has only one neighbor is immediately solved.'
+          page1: 'Connect all islands with bridges. Click an island to select it, then click a neighboring island (horizontally or vertically) to build a bridge.',
+          page2: 'The number on an island shows exactly how many bridges must connect to it. Click the same pair again to build a double bridge, or a third time to remove it. (Max 2 bridges per pair).',
+          page3: 'Important rules: Bridges CANNOT cross each other. Additionally, the finished puzzle must be fully connected—you must be able to reach every island from any other (no isolated groups).',
+          page4: '💡 Pro tip: Look for forced moves! An island with value 1 that has only one valid neighbor must connect to it. A 4-island in a corner (only 2 neighbors) must have two double bridges!'
         },
         futoshiki: {
-          rules: [
-            'Fill the grid with digits 1–N (where N is the grid size) so every row and column contains each digit exactly once.',
-            'Respect the inequality signs between adjacent cells: the larger digit must be on the open side of the arrow.',
-            'Pre-filled cells are fixed clues and cannot be changed.',
-            'Inequality constraints can appear both horizontally and vertically.',
-            'No guessing is needed — every puzzle has a unique logical solution.'
-          ],
-          tip: "If a cell's inequality forces it to be the largest or smallest in its row/column, its value is determined."
+          page1: "Fill the empty cells with digits from 1 to N (e.g., 1-5 for a 5x5 grid). Just like Sudoku, each row and column must contain every digit exactly once.",
+          page2: "Core rule: Pay attention to the greater-than (>) and less-than (<) signs between cells. The numbers you enter MUST strictly obey these inequality signs.",
+          page3: "Use your keyboard or the number pad to input digits. Gray cells are fixed clues and cannot be changed. The system will highlight errors in red.",
+          page4: "💡 Pro tip: Look for 'Extremes'! In a 5x5 grid, a cell with a '<' pointing away from it cannot be the maximum number (5). Chained inequalities like '1 < cell < 3' instantly force the middle cell to be 2."
         },
         'light-up': {
-          rules: [
-            'Place light bulbs on white cells to illuminate the entire grid.',
-            'A bulb illuminates its own cell plus every cell in its row and column until a black wall blocks it.',
-            'Every white cell must be illuminated — not a single one may remain dark.',
-            'Two bulbs must never be able to see each other (no two bulbs in the same row/column with no wall between them).',
-            'Numbered black walls show exactly how many bulbs must be placed in the 4 adjacent cells.'
-          ],
-          tip: 'A wall with clue "0" means none of its neighbors can hold a bulb — a powerful constraint to propagate immediately.'
+          page1: "Your goal is to illuminate all white cells. Place a light bulb in a white cell, and its light will shine in all four orthogonal directions until blocked by a black wall or the grid edge.",
+          page2: "Illumination rule: Two bulbs CANNOT shine on each other. This means no two bulbs can share the same row or column unless there is a black wall separating them.",
+          page3: "Numbered walls: A number on a black wall (0 to 4) indicates EXACTLY how many bulbs must be placed directly adjacent to it (up, down, left, right - no diagonals).",
+          page4: "💡 Pro tip: A '0' wall is a freebie since no bulbs can touch it; use right-click to mark adjacent cells with an X! A '4' wall is also an instant solve because you must surround it completely."
         },
         'shift-maze': {
-          rules: [
-            'Slide entire rows left/right or columns up/down to connect the pipes.',
-            'The grid wraps around (toroidal) — pipes pushed off one edge reappear on the opposite side.',
-            'Form a continuous, unbroken path from the Start point to the End point to win.',
-            'Use the arrow buttons along the edges of the grid to shift the rows and columns.'
-          ],
-          tip: 'Work backward from the End point or forward from the Start to identify which pipe segments must belong to the main path.'
+          page1: 'Slide entire rows (left/right) or columns (up/down) to connect the pipes. Use the arrow buttons along the edges of the grid to shift them.',
+          page2: 'Toroidal wrap-around: The grid has no dead ends! When a pipe is pushed off one edge, it instantly reappears on the opposite side.',
+          page3: 'Your ultimate goal is to form a continuous, unbroken path from the Start point (usually blue) to the End point (red) to win.',
+          page4: '💡 Pro tip: The Start and End points are LOCKED in place and will not move when you shift rows or columns. Use them as anchors to build your path backwards!'
         },
         'tents-and-trees': {
-          rules: [
-            'Place a tent next to each tree (horizontally or vertically, but not diagonally).',
-            'No two tents can touch each other, not even diagonally.',
-            'The numbers outside the grid show exactly how many tents are in each row and column.',
-            'Click an empty cell to cycle between Empty, Grass (X marker), and Tent.'
-          ],
-          tip: 'Find rows or columns with a clue of 0 and fill them with grass. Tents must be attached to a tree, so fill grass in areas far from any trees.'
+          page1: "Your task is to place a tent next to each tree (horizontally or vertically, but not diagonally). Every tree must have exactly ONE tent attached to it.",
+          page2: "Core rule: No two tents can ever touch each other, not even diagonally at the corners.",
+          page3: "The numbers outside the grid show exactly how many tents are in that specific row or column. Click an empty cell to cycle between Grass (X marker) and a Tent.",
+          page4: "💡 Pro tip: See a row or column with a '0' clue? Fill it entirely with grass (X)! Also, since tents must be attached to trees, you can safely place grass in any cell that is not adjacent to a tree."
+        },
+        'fog-labyrinth': {
+          page1: "You are lost in a labyrinth covered by dense fog. Use the arrow keys or swipe on your screen to navigate your character.",
+          page2: "Line of sight: The fog hides the entire map. As you move, the fog lifts around your character, revealing clear paths and blocking walls.",
+          page3: "Your objective is to explore the darkness and find your way to the Exit Door to win the game.",
+          page4: "⚠️ Important Note: It gets trickier! In Hard mode, you must search the fog for a hidden Key to unlock the door. In Extreme mode, your only way out is to locate teleport portals!"
         }
       }
     }
@@ -409,134 +370,95 @@ export const dictionaries = {
       howToPlay: "Cách chơi: {game}",
       proTip: "💡 Mẹo hay",
       gotIt: "Đã hiểu, bắt đầu thôi!",
+      buttons: {
+        previous: "Quay lại",
+        next: "Tiếp theo",
+        start: "Đã hiểu, bắt đầu thôi!"
+      },
       games: {
         sudoku: {
-          rules: [
-            'Điền vào lưới 9×9 sao cho mỗi hàng, mỗi cột và mỗi khối 3×3 chứa các chữ số từ 1–9 đúng một lần.',
-            'Các ô màu xám là gợi ý đã được điền sẵn — không thể thay đổi.',
-            'Sử dụng bàn phím số hoặc bàn phím (1–9) để nhập chữ số. Nhấn 0 hoặc Backspace để xóa.',
-            'Bật chế độ Ghi chú (phím N) để nháp các số mà không chốt.',
-            'Không bao giờ cần phải đoán — mỗi câu đố chỉ có một đáp án logic duy nhất.'
-          ],
-          tip: 'Bắt đầu với các hàng, cột hoặc khối đã có sẵn nhiều chữ số nhất.'
+          page1: 'Điền các số từ 1 đến 9 vào lưới 9x9. Quy tắc duy nhất: Mỗi hàng ngang, cột dọc và khối 3x3 chỉ được chứa các chữ số từ 1-9 đúng một lần.',
+          page2: 'Nhấn chuột vào một ô trống và sử dụng Bàn phím số (hoặc các phím số từ 1-9) để điền. Bấm 0 hoặc Backspace để xóa.',
+          page3: 'Khi không chắc chắn, hãy bật chế độ Ghi chú (nút Ghi chú hoặc phím N). Bạn có thể viết nháp nhiều con số nhỏ li ti vào cùng một ô để loại trừ dần.',
+          page4: '💡 Mẹo hay: Luôn bắt đầu tìm kiếm từ các hàng, cột hoặc khối 3x3 đã có sẵn nhiều chữ số nhất. Càng ít ô trống, bạn càng dễ suy luận ra số còn thiếu.'
         },
         minesweeper: {
-          rules: [
-            'Nhấn chuột trái vào một ô để mở. Số hiển thị cho biết có bao nhiêu quả mìn trong 8 ô lân cận.',
-            'Nhấn chuột phải (hoặc nhấn giữ trên thiết bị di động) để cắm cờ vào ô bạn nghi ngờ có mìn.',
-            'Mở tất cả các ô an toàn mà không làm nổ mìn để giành chiến thắng.',
-            'Lần nhấp đầu tiên luôn an toàn — bảng mìn được tạo ra sau khi bạn nhấp.',
-            'Ô trống (không có số) nghĩa là không có mìn ở xung quanh; các ô lân cận của nó sẽ tự động mở.'
-          ],
-          tip: 'Nếu một ô có số đã có đủ số cờ lân cận, bạn có thể an toàn mở các ô còn lại xung quanh nó.'
+          page1: 'Nhấn chuột trái vào một ô để mở. Số hiển thị cho biết có bao nhiêu quả mìn đang ẩn giấu trong 8 ô lân cận xung quanh nó.',
+          page2: 'Nếu bạn nghi ngờ một ô có mìn, hãy nhấn chuột phải (hoặc nhấn giữ trên điện thoại) để cắm cờ đánh dấu. Mở tất cả các ô an toàn để giành chiến thắng!',
+          page3: 'Lần nhấp đầu tiên luôn an toàn. Các ô trống (không có số) nghĩa là hoàn toàn không có mìn xung quanh. Khi bấm vào, chúng sẽ tự động mở lan rộng ra giúp bạn tiết kiệm thời gian.',
+          page4: '💡 Mẹo hay: Nếu một ô số đã được cắm đủ số cờ xung quanh, bạn có thể click chuột vào ô số đó để tự động mở toàn bộ các ô còn lại một cách an toàn (Chording).'
         },
         shikaku: {
-          rules: [
-            'Chia lưới thành các hình chữ nhật không chồng chéo nhau (bao gồm cả hình vuông).',
-            'Mỗi hình chữ nhật phải chứa đúng một ô có số.',
-            'Số trên ô cho biết diện tích chính xác của hình chữ nhật (tính bằng số ô).',
-            'Mỗi ô trong lưới phải thuộc về đúng một hình chữ nhật.',
-            'Kéo thả từ ô có số để vẽ hình chữ nhật của nó.'
-          ],
-          tip: 'Gợi ý số 1 đã tự hoàn thành — nó chỉ chiếm duy nhất ô của chính nó.'
+          page1: 'Chia lưới thành các hình chữ nhật (hoặc hình vuông) không chồng chéo. Bạn chỉ cần nhấn giữ và kéo chuột từ một ô có số để vẽ.',
+          page2: 'Mỗi hình chữ nhật phải chứa ĐÚNG MỘT con số. Con số này chính là diện tích (số ô vuông) của hình chữ nhật đó. Ví dụ: Số 6 sẽ tạo thành một khối 6 ô.',
+          page3: 'Các hình chữ nhật không được phép đè lên nhau. Bạn phải chia sao cho không còn sót bất kỳ ô trống nào trên bàn cờ.',
+          page4: '💡 Mẹo hay: Số 1 là món quà miễn phí vì nó chỉ chiếm đúng 1 ô! Ngoài ra, hãy ưu tiên các số nguyên tố (như 3, 5, 7) vì chúng chỉ có một cách duy nhất là vẽ thành đường thẳng.'
         },
         waterSort: {
-          rules: [
-            'Rót phần chất lỏng ở trên cùng từ ống này sang ống khác để phân loại màu.',
-            'Bạn chỉ có thể rót vào một ống nếu nó đang trống, hoặc nếu màu trên cùng của nó khớp với màu bạn đang rót.',
-            'Ống bạn rót vào phải còn đủ khoảng trống để chứa chất lỏng.',
-            'Câu đố hoàn thành khi mỗi ống chỉ chứa một màu duy nhất (hoặc trống không).',
-            'Không giới hạn số lượt di chuyển — cứ từ từ suy nghĩ.'
-          ],
-          tip: 'Cố gắng giải phóng một ống trống từ sớm — nó sẽ đóng vai trò như một bộ đệm tạm thời.'
+          page1: 'Mục tiêu là rót các chất lỏng qua lại giữa các ống sao cho cuối cùng mỗi ống chỉ chứa một màu duy nhất. Nhấp vào một ống để chọn, sau đó nhấp vào ống đích để rót.',
+          page2: 'Quy tắc màu sắc: Bạn chỉ có thể rót nước sang một ống khác nếu ống đó đang hoàn toàn trống rỗng, hoặc màu nước trên cùng của ống đích GIỐNG HỆT với màu bạn đang rót.',
+          page3: 'Giới hạn dung tích: Mỗi ống chỉ chứa tối đa 4 tầng nước. Ống đích phải còn đủ không gian trống thì bạn mới có thể rót thêm nước vào.',
+          page4: '💡 Mẹo hay: Không có giới hạn thời gian hay số bước di chuyển! Hãy ưu tiên dồn nước để làm trống hoàn toàn một ống từ sớm. Ống rỗng này sẽ là trạm trung chuyển cực kỳ đắc lực giúp bạn gỡ rối.'
         },
         kakuro: {
-          rules: [
-            'Điền các chữ số 1–9 vào các ô trắng sao cho tổng của mỗi chuỗi liền kề khớp với gợi ý.',
-            'Ô gợi ý theo đường chéo hiển thị tổng cột (trên phải) và tổng hàng (dưới trái).',
-            'Không được lặp lại chữ số trong cùng một chuỗi (đoạn hàng hoặc đoạn cột).',
-            'Các ô màu đen là tường và phải để trống.',
-            'Mỗi câu đố đều có một giải pháp duy nhất có thể suy luận bằng logic.'
-          ],
-          tip: 'Một chuỗi 2 ô có tổng là 3 chắc chắn là 1+2. Sử dụng các kết hợp quen thuộc để loại trừ các lựa chọn.'
+          page1: "Điền các số từ 1 đến 9 vào ô trắng sao cho tổng của chúng bằng với con số gợi ý. Ô gợi ý bị gạch chéo hiển thị tổng cho cột dọc (nằm trên) và hàng ngang (nằm dưới).",
+          page2: "Quy tắc cốt lõi: Bạn KHÔNG được lặp lại bất kỳ con số nào trong cùng một cụm tổng. Ví dụ: Để tạo tổng 4 gồm 2 ô, bạn không thể dùng 2+2, mà bắt buộc phải dùng 1+3.",
+          page3: "Sử dụng bàn phím số (hoặc phím trên máy tính) để nhập liệu. Bạn cũng có thể dùng phím N để bật chế độ Ghi chú (nháp). Các ô màu đen đóng vai trò là tường ngăn cách.",
+          page4: "💡 Mẹo hay: Hãy tìm kiếm các 'Tổ hợp duy nhất'. Ví dụ: Tổng 3 (gồm 2 ô) luôn là 1+2. Tổng 17 (gồm 2 ô) luôn là 8+9. Bắt đầu từ những manh mối này để mở khóa toàn bộ bàn cờ."
         },
         queens: {
-          rules: [
-            'Đặt đúng một quân Hậu cho mỗi vùng màu trên bàn cờ.',
-            'Không có 2 quân Hậu nào được nằm cùng hàng, cột, hoặc đường chéo — kể cả các ô liền kề theo đường chéo.',
-            'Tổng số quân Hậu bằng số vùng màu riêng biệt.',
-            'Nhấp một lần để đánh dấu ô, nhấp lần hai để đặt quân Hậu, nhấp lần thứ ba để xóa.',
-            'Phải hoàn thành tất cả các vùng màu để giải câu đố.'
-          ],
-          tip: 'Nếu một hàng hoặc cột chỉ có duy nhất một vị trí có thể đặt Hậu, hãy đặt nó ngay lập tức.'
+          page1: 'Mục tiêu của bạn là đặt chính xác MỘT Nữ hoàng vào mỗi vùng màu trên bàn cờ. Tổng số Nữ hoàng luôn bằng với số lượng vùng màu.',
+          page2: 'Quy tắc cốt lõi: Không có 2 Nữ hoàng nào được phép nằm chung một hàng ngang, cột dọc, hoặc đường chéo. Ngay cả 2 ô nằm chéo sát góc nhau cũng không được phép.',
+          page3: 'Điều khiển: Nhấp chuột 1 lần vào ô để đánh dấu X (nháp ô không an toàn). Nhấp lần 2 để đặt Nữ hoàng. Nhấp lần 3 để xóa trắng ô.',
+          page4: '💡 Mẹo hay: Hãy dùng dấu X để loại trừ. Nếu một hàng, một cột, hoặc một vùng màu chỉ còn ĐÚNG MỘT ô không bị đánh dấu X, vị trí đó chắc chắn là Nữ hoàng!'
         },
         pipes: {
-          rules: [
-            'Xoay các mảnh ống sao cho mọi đường ống kết nối thành một mạng lưới khép kín duy nhất.',
-            'Nhấp vào một mảnh ống để xoay nó 90° theo chiều kim đồng hồ.',
-            'Không được để hở bất kỳ đầu ống nào trên bảng.',
-            'Tất cả các ống đều phải được kết nối vào mạng lưới — không được có phần bị cô lập.',
-            'Câu đố hoàn thành khi mọi kết nối đều khớp và không còn đầu ống hở.'
-          ],
-          tip: 'Hãy ưu tiên xử lý các ống ở góc và cạnh trước — chúng có ít hướng hợp lệ hơn.'
+          page1: 'Nhiệm vụ của bạn là xoay các mảnh ghép để nối tất cả chúng thành một hệ thống ống nước khép kín. Nhấp chuột vào một ô để xoay mảnh ghép 90 độ theo chiều kim đồng hồ.',
+          page2: 'Quy tắc 1: Không được có đầu hở. Mọi đầu ống đều phải được kết nối chính xác với một đầu ống của ô kế bên.',
+          page3: 'Quy tắc 2: Không được có nhánh cô lập. Toàn bộ các mảnh ghép trên bàn cờ phải liên kết với nhau tạo thành MỘT mạng lưới thống nhất duy nhất.',
+          page4: '💡 Mẹo hay: Hãy ưu tiên giải quyết các ô ở 4 góc và cạnh viền trước! Vì bị giới hạn không gian, chúng có rất ít hướng xoay hợp lệ, giúp bạn dễ dàng tạo nền tảng để giải các ô ở giữa.'
         },
         binairo: {
-          rules: [
-            'Điền vào lưới các vòng tròn (○) và hình vuông (■) — mỗi ô một ký hiệu.',
-            'Không được có ba ô liên tiếp trên cùng một hàng hoặc cột chứa cùng một ký hiệu.',
-            'Mỗi hàng và mỗi cột phải có số lượng vòng tròn và hình vuông bằng nhau.',
-            'Không có hai hàng nào giống hệt nhau; không có hai cột nào giống hệt nhau.',
-            'Các ô màu xám đã điền sẵn là gợi ý cố định, không thể thay đổi.'
-          ],
-          tip: 'Khi có hai ký hiệu giống nhau nằm cạnh nhau, các ô ở hai đầu liền kề bắt buộc phải là ký hiệu còn lại.'
+          page1: 'Điền vào lưới các Vòng tròn (○) và Hình vuông (■). Nhấp chuột vào một ô để thay đổi biểu tượng. Các ô màu xám đã điền sẵn từ đầu không thể bị thay đổi.',
+          page2: 'Quy tắc 1 (Không quá 2): KHÔNG được có 3 biểu tượng giống nhau nằm liền kề trên cùng một hàng ngang hoặc cột dọc.',
+          page3: 'Quy tắc 2 (Cân bằng & Độc nhất): Mỗi hàng và mỗi cột phải có số lượng Vòng tròn và Hình vuông bằng nhau. Hơn nữa, không có 2 hàng hoặc 2 cột nào được phép giống hệt nhau.',
+          page4: '💡 Mẹo hay: Quy tắc kẹp! Nếu 2 biểu tượng giống nhau nằm sát nhau, 2 ô ở hai đầu chắn chắn phải là biểu tượng ngược lại. Tương tự, nếu chúng bị cách nhau 1 ô trống, ô ở giữa cũng phải là biểu tượng ngược lại.'
         },
         bridges: {
-          rules: [
-            'Kết nối tất cả các hòn đảo bằng cầu sao cho số lượng cầu của mỗi đảo khớp với số hiển thị trên đảo đó.',
-            'Các cây cầu chạy theo chiều ngang hoặc chiều dọc và không được cắt ngang nhau.',
-            'Tối đa có hai cây cầu kết nối giữa bất kỳ cặp đảo nào.',
-            'Bảng xếp hình hoàn chỉnh phải được kết nối hoàn toàn — bạn phải có thể đi đến bất kỳ hòn đảo nào từ bất kỳ hòn đảo nào khác.',
-            'Nhấp vào một đảo để chọn, sau đó nhấp vào đảo lân cận để xây cầu. Nhấp lại vào cùng một cặp đảo để thay đổi chu kỳ: 1 → 2 → 0.'
-          ],
-          tip: 'Một đảo có số 1 nhưng chỉ có duy nhất một đảo lân cận sẽ có thể được giải ngay lập tức.'
+          page1: 'Nhiệm vụ của bạn là kết nối tất cả các hòn đảo bằng những cây cầu. Nhấp vào một hòn đảo để chọn, sau đó nhấp vào đảo lân cận (cùng hàng ngang hoặc dọc) để xây cầu.',
+          page2: 'Số trên hòn đảo cho biết chính xác số cây cầu phải kết nối với nó. Nhấp vào cùng một cặp đảo lần 2 để xây cầu đôi, nhấp lần 3 để xóa cầu. (Tối đa 2 cầu giữa 2 đảo).',
+          page3: 'Luật quan trọng: Các cây cầu KHÔNG ĐƯỢC phép bắt chéo lên nhau. Hơn nữa, khi hoàn thành, tất cả các hòn đảo phải được liên kết thành MỘT mạng lưới duy nhất (không có nhóm đảo nào bị cô lập).',
+          page4: '💡 Mẹo hay: Tìm những hòn đảo không có lựa chọn! Ví dụ: Một đảo số 1 nhưng chỉ có duy nhất một đảo hàng xóm xung quanh, chắc chắn phải có một cây cầu nối giữa chúng. Hoặc đảo số 4 nằm ở góc (chỉ có 2 hướng) chắc chắn phải có 2 cây cầu đôi!'
         },
         futoshiki: {
-          rules: [
-            'Điền các chữ số 1–N (N là kích thước lưới) sao cho mỗi hàng và cột chứa mỗi chữ số đúng một lần.',
-            'Tuân thủ các dấu lớn/nhỏ giữa các ô: chữ số lớn hơn phải nằm ở phía miệng mở của mũi tên.',
-            'Các ô đã điền sẵn là gợi ý cố định và không thể thay đổi.',
-            'Các ràng buộc lớn/nhỏ có thể xuất hiện cả theo chiều ngang và chiều dọc.',
-            'Không cần phải phỏng đoán — mỗi câu đố chỉ có một đáp án logic duy nhất.'
-          ],
-          tip: 'Nếu một điều kiện lớn/nhỏ bắt buộc một ô phải là lớn nhất hoặc nhỏ nhất trong hàng/cột, giá trị của nó sẽ được xác định ngay.'
+          page1: "Điền các số từ 1 đến N (ví dụ 1-5 cho lưới 5x5) vào các ô trống. Giống như Sudoku, mỗi hàng ngang và cột dọc chỉ được chứa mỗi chữ số đúng một lần.",
+          page2: "Quy tắc cốt lõi: Chú ý các dấu lớn hơn (>) và nhỏ hơn (<) nằm giữa các ô. Các con số bạn điền vào BẮT BUỘC phải tuân thủ đúng các dấu bất phương trình này.",
+          page3: "Sử dụng bàn phím hoặc bảng số để nhập liệu. Các ô màu xám là gợi ý cố định, không thể thay đổi. Hệ thống sẽ bôi đỏ nếu bạn lặp số hoặc điền sai dấu.",
+          page4: "💡 Mẹo hay: Hãy tìm kiếm các 'Cực trị'! Trong lưới 5x5, một ô có dấu '<' chĩa vào nó chắc chắn không thể là số lớn nhất (5). Đặc biệt, nếu thấy chuỗi '1 < ô < 3', ô ở giữa chắc chắn là 2!"
         },
         'light-up': {
-          rules: [
-            'Đặt bóng đèn vào các ô trắng để chiếu sáng toàn bộ lưới.',
-            'Mỗi bóng đèn chiếu sáng ô của nó và tất cả các ô cùng hàng/cột cho đến khi gặp tường đen.',
-            'Mọi ô trắng đều phải được chiếu sáng — không được để lại bất kỳ ô tối nào.',
-            'Hai bóng đèn không được nhìn thấy nhau (không có hai bóng cùng hàng/cột mà không có tường ngăn cách).',
-            'Các tường đen có số cho biết chính xác bao nhiêu bóng đèn phải kề cạnh với chúng.'
-          ],
-          tip: 'Tường có số "0" nghĩa là không ô kề nào được đặt bóng đèn — một ràng buộc mạnh cần lan truyền ngay lập tức.'
+          page1: "Mục tiêu của bạn là thắp sáng toàn bộ các ô trắng. Khi đặt một bóng đèn vào ô trắng, ánh sáng sẽ rọi theo 4 hướng (lên, xuống, trái, phải) cho đến khi bị cản bởi tường đen hoặc mép bàn cờ.",
+          page2: "Quy tắc rọi sáng: KHÔNG ĐƯỢC để hai bóng đèn chiếu sáng lẫn nhau. Nghĩa là không có 2 bóng đèn nào được phép nằm trên cùng một hàng ngang hoặc cột dọc nếu không có tường đen chặn ở giữa.",
+          page3: "Tường có số: Con số trên bức tường đen (từ 0 đến 4) cho biết chính xác số lượng bóng đèn bắt buộc phải được đặt sát cạnh bức tường đó (chỉ tính 4 hướng trên/dưới/trái/phải, không tính chéo).",
+          page4: "💡 Mẹo hay: Tường số 0 là món quà vì không có bóng đèn nào được chạm vào nó, hãy đánh dấu X (dùng chuột phải) xung quanh để loại trừ! Tường số 4 cũng rất dễ ăn vì bạn bắt buộc phải đặt kín đèn ở cả 4 phía."
         },
         'shift-maze': {
-          rules: [
-            'Trượt toàn bộ hàng sang trái/phải hoặc cột lên/xuống để kết nối các đường ống.',
-            'Lưới có tính chất vòng lặp — ống bị đẩy ra khỏi một cạnh sẽ xuất hiện lại ở cạnh đối diện.',
-            'Tạo một đường dẫn liên tục, không bị đứt đoạn từ Điểm Bắt Đầu đến Điểm Kết Thúc để chiến thắng.',
-            'Sử dụng các nút mũi tên dọc theo các cạnh của lưới để trượt các hàng và cột.'
-          ],
-          tip: 'Hãy đi ngược từ Điểm Kết Thúc hoặc đi tới từ Điểm Bắt Đầu để xác định đoạn ống nào chắc chắn thuộc về đường dẫn chính.'
+          page1: "Trò chơi yêu cầu bạn trượt toàn bộ các hàng ngang (trái/phải) hoặc cột dọc (lên/xuống) để kết nối các đoạn ống. Sử dụng các nút mũi tên nằm ở viền bàn cờ để trượt.",
+          page2: "Cơ chế trượt vòng lặp: Bàn cờ không có góc chết! Khi một mảnh ghép ống nước bị đẩy văng ra khỏi mép bên này, nó sẽ lập tức xuất hiện trở lại ở mép đối diện.",
+          page3: "Mục tiêu cuối cùng là tạo ra một đường ống liền mạch, không bị đứt đoạn, nối trực tiếp từ điểm Bắt đầu (màu xanh) đến điểm Kết thúc (màu đỏ) để giành chiến thắng.",
+          page4: "💡 Mẹo hay: Các điểm Bắt đầu và Kết thúc luôn bị KHÓA CỐ ĐỊNH, chúng sẽ không bị di chuyển khi bạn trượt hàng hoặc cột. Hãy dùng chúng làm 'mỏ neo' để xây dựng ngược các đoạn ống trở ra!"
         },
         'tents-and-trees': {
-          rules: [
-            'Đặt một lều cạnh mỗi cái cây (theo chiều ngang hoặc dọc, không được theo đường chéo).',
-            'Không có hai cái lều nào được chạm vào nhau, kể cả theo đường chéo.',
-            'Các số bên ngoài lưới cho biết chính xác có bao nhiêu lều trong mỗi hàng và cột.',
-            'Nhấp vào một ô trống để chuyển đổi giữa Trống, Cỏ (đánh dấu X), và Lều.'
-          ],
-          tip: 'Tìm các hàng hoặc cột có số 0 và đánh dấu cỏ. Lều phải được đặt cạnh cây, do đó hãy điền cỏ ở những khu vực cách xa cây.'
+          page1: "Nhiệm vụ của bạn là dựng lều cho mỗi cái cây. Mỗi cái cây cần có đúng MỘT cái lều nằm sát bên cạnh nó (theo chiều ngang hoặc chiều dọc, không tính đường chéo).",
+          page2: "Quy tắc cốt lõi: Không có hai cái lều nào được phép chạm vào nhau, kể cả chạm ở góc chéo.",
+          page3: "Các con số bên ngoài viền bàn cờ cho biết chính xác có bao nhiêu cái lều nằm trong hàng ngang hoặc cột dọc đó. Nhấp chuột vào ô trống để chuyển đổi giữa Cỏ (dấu X) và Lều.",
+          page4: "💡 Mẹo hay: Hàng hoặc cột có số 0? Hãy lấp đầy cỏ (X) vào đó ngay vì chắc chắn không có cái lều nào! Lều bắt buộc phải nằm cạnh cây, nên bạn cũng có thể đánh dấu X vào những vùng đất cách quá xa cây."
+        },
+        'fog-labyrinth': {
+          page1: "Bạn đang bị lạc trong một mê cung bị bao phủ bởi sương mù. Sử dụng các phím mũi tên hoặc thao tác vuốt trên màn hình để di chuyển nhân vật.",
+          page2: "Cơ chế tầm nhìn: Sương mù sẽ che khuất toàn bộ bản đồ. Khi bạn di chuyển, sương mù xung quanh sẽ tan ra, hé lộ các lối đi an toàn và những bức tường cản đường.",
+          page3: "Mục tiêu của bạn là khám phá mê cung và tìm đường chạm đến Cửa thoát hiểm để giành chiến thắng.",
+          page4: "⚠️ Lưu ý quan trọng: Mọi chuyện không hề dễ dàng! Ở chế độ Hard (Khó), bạn sẽ phải lùng sục trong sương mù để tìm Chìa khóa thì mới có thể mở cửa. Ở chế độ Extreme (Siêu khó), lối ra duy nhất của bạn là các Cổng dịch chuyển!"
         }
       }
     }

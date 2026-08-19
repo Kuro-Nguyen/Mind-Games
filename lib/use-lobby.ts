@@ -42,6 +42,7 @@ import { generateFutoshiki } from '@/lib/futoshiki'
 import { generateLightUp } from '@/lib/light-up'
 import { generateShiftMaze } from '@/lib/shift-maze'
 import { generateTentsAndTrees } from '@/lib/tents-and-trees'
+import { generateFogLabyrinth } from '@/lib/fog-labyrinth'
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -399,6 +400,9 @@ export function useLobby(roomCode: string): LobbyState {
       board_state = { ...state, timeLimit, gameType: firstGame }
     } else if (firstGame === 'tents-and-trees') {
       const state = generateTentsAndTrees(difficulty.toLowerCase())
+      board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'fog-labyrinth') {
+      const state = generateFogLabyrinth(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }
     } else {
       const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')

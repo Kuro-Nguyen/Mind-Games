@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useCallback } from 'react'
+import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { LightUpState } from '@/lib/light-up'
 import { getLightUpConflicts, computeIllumination, applyIllumination } from '@/lib/light-up'
@@ -80,7 +81,30 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
 
       // Toggle bulb
       const newGrid = state.grid.map((row) => row.map((cell) => ({ ...cell })))
-      newGrid[r][c] = { ...newGrid[r][c], hasBulb: !newGrid[r][c].hasBulb }
+      newGrid[r][c] = { 
+        ...newGrid[r][c], 
+        hasBulb: !newGrid[r][c].hasBulb,
+        hasX: false // clear X when placing/removing bulb via left click
+      }
+      onStateChange({ ...state, grid: newGrid })
+    },
+    [disabled, state, onStateChange]
+  )
+
+  const handleRightClick = useCallback(
+    (r: number, c: number) => {
+      if (disabled) return
+      const cell = state.grid[r][c]
+      if (cell.type === 'black') return
+
+      // Toggle X
+      const newGrid = state.grid.map((row) => row.map((cell) => ({ ...cell })))
+      const willHaveX = !newGrid[r][c].hasX
+      newGrid[r][c] = {
+        ...newGrid[r][c],
+        hasX: willHaveX,
+        hasBulb: false // clear bulb when right-clicking
+      }
       onStateChange({ ...state, grid: newGrid })
     },
     [disabled, state, onStateChange]
@@ -152,6 +176,10 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
               }
               aria-pressed={cell.hasBulb}
               onClick={() => handleCellClick(row, col)}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                handleRightClick(row, col)
+              }}
               className={cn(
                 'relative flex cursor-pointer items-center justify-center transition-colors duration-100',
                 'border-r border-b border-foreground/10',
@@ -172,11 +200,16 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
               {cell.hasBulb && <BulbIcon conflicted={isConflict} />}
 
               {/* Subtle illumination indicator dot for empty lit cells */}
-              {!cell.hasBulb && isLit && !isConflict && (
+              {!cell.hasBulb && !cell.hasX && isLit && !isConflict && (
                 <div
                   className="h-1.5 w-1.5 rounded-full bg-amber-400/70 dark:bg-amber-300/50"
                   aria-hidden="true"
                 />
+              )}
+
+              {/* X marker */}
+              {!cell.hasBulb && cell.hasX && (
+                <X className="w-[45%] h-[45%] text-muted-foreground/40" strokeWidth={2.5} />
               )}
             </div>
           )

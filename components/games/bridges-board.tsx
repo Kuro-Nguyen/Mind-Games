@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { BridgesState } from '@/lib/bridges'
-import { areDirectNeighbors, findConnection, getBridgesConflicts } from '@/lib/bridges'
+import { areDirectNeighbors, findConnection, getBridgesConflicts, doBridgesIntersect } from '@/lib/bridges'
 
 type BridgesBoardProps = {
   state: BridgesState
@@ -47,6 +47,39 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
       }
 
       const connIdx = findConnection(state, selectedIsland, idx)
+
+      const isCreatingBridge = connIdx === -1 || connections[connIdx].count === 0
+      if (isCreatingBridge) {
+        const aIsland = islands[selectedIsland]
+        const bIsland = islands[idx]
+        const newBridge = {
+          r1: aIsland.row,
+          c1: aIsland.col,
+          r2: bIsland.row,
+          c2: bIsland.col,
+        }
+
+        let crosses = false
+        for (const conn of connections) {
+          if (conn.count > 0) {
+            const existingBridge = {
+              r1: islands[conn.fromIdx].row,
+              c1: islands[conn.fromIdx].col,
+              r2: islands[conn.toIdx].row,
+              c2: islands[conn.toIdx].col,
+            }
+            if (doBridgesIntersect(newBridge, existingBridge)) {
+              crosses = true
+              break
+            }
+          }
+        }
+
+        if (crosses) {
+          setSelectedIsland(null)
+          return
+        }
+      }
 
       if (connIdx !== -1) {
         // Cycle: 0 → 1 → 2 → 0

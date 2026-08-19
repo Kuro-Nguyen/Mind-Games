@@ -94,8 +94,12 @@ export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoar
     [selected, disabled, size, handleInput],
   )
 
-  const cellSize = size > 7 ? 'h-9 w-9 sm:h-11 sm:w-11 text-base sm:text-lg' : 'h-11 w-11 sm:h-14 sm:w-14 text-lg sm:text-xl'
-  const gapSize = size > 7 ? 'w-5 h-5 sm:w-6 sm:h-6' : 'w-6 h-6 sm:w-8 sm:h-8'
+  const cellW = size > 7 ? 'w-9 sm:w-11' : 'w-11 sm:w-14'
+  const cellH = size > 7 ? 'h-9 sm:h-11' : 'h-11 sm:h-14'
+  const cellText = size > 7 ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
+
+  const gapW = size > 7 ? 'w-5 sm:w-6' : 'w-6 sm:w-8'
+  const gapH = size > 7 ? 'h-5 sm:h-6' : 'h-6 sm:h-8'
 
   return (
     <div
@@ -127,7 +131,9 @@ export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoar
                       onClick={() => handleCellClick(r, c)}
                       className={cn(
                         'flex items-center justify-center rounded-md font-bold tabular-nums transition-all duration-100 cursor-pointer border',
-                        cellSize,
+                        cellW,
+                        cellH,
+                        cellText,
                         cell.isGiven
                           ? 'bg-secondary/60 border-border text-foreground cursor-default font-black'
                           : isConflict
@@ -154,7 +160,8 @@ export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoar
                       key={colIdx}
                       className={cn(
                         'flex items-center justify-center text-muted-foreground font-semibold select-none',
-                        gapSize,
+                        gapW,
+                        cellH,
                       )}
                     >
                       {ineqType === '<' && (
@@ -177,21 +184,22 @@ export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoar
                       key={colIdx}
                       className={cn(
                         'flex items-center justify-center text-muted-foreground font-semibold select-none',
-                        gapSize,
+                        cellW,
+                        gapH,
                       )}
                     >
                       {ineqType === '<' && (
-                        <span className="text-foreground/60 text-xs">∨</span>
+                        <span className="text-foreground/60 text-sm font-mono">^</span>
                       )}
                       {ineqType === '>' && (
-                        <span className="text-foreground/60 text-xs">∧</span>
+                        <span className="text-foreground/60 text-sm font-mono">v</span>
                       )}
                     </div>
                   )
                 }
 
                 // Corner gap
-                return <div key={colIdx} className={gapSize} />
+                return <div key={colIdx} className={cn(gapW, gapH)} />
               })}
             </div>
           )

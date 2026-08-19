@@ -14,6 +14,7 @@ import {
   LightUpIcon,
   ShiftMazeIcon,
   TentsAndTreesIcon,
+  FogLabyrinthIcon,
 } from '@/components/game-icons'
 
 export type AccentKey = 'cyan' | 'emerald' | 'violet' | 'amber' | 'rose'
@@ -120,6 +121,13 @@ export const GAMES: Game[] = [
     tagline: 'Camp in the wild without touching other tents.',
     icon: TentsAndTreesIcon,
     accent: 'emerald',
+  },
+  {
+    id: 'fog-labyrinth',
+    title: 'Fog Labyrinth',
+    tagline: 'Navigate the maze through the fog of war.',
+    icon: FogLabyrinthIcon,
+    accent: 'violet',
   },
 ]
 

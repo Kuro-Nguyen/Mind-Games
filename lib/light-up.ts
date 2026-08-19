@@ -14,6 +14,7 @@ export interface LightUpCell {
   /** Only valid when type === 'black'. -1 means no clue. */
   clue: number  // -1 (no clue) | 0 | 1 | 2 | 3 | 4
   hasBulb: boolean
+  hasX?: boolean
   isIlluminated: boolean  // derived, computed from bulb positions
 }
 
@@ -52,6 +53,7 @@ function makeEmptyGrid(rows: number, cols: number): LightUpCell[][] {
       type: 'white' as CellType,
       clue: -1,
       hasBulb: false,
+      hasX: false,
       isIlluminated: false,
     }))
   )

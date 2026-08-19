@@ -21,10 +21,10 @@ export interface FutoshikiState {
 }
 
 export const DIFFICULTIES = {
-  easy:    { size: 4, givenRatio: 0.45, inequalityRatio: 0.6 },
-  medium:  { size: 6, givenRatio: 0.30, inequalityRatio: 0.5 },
-  hard:    { size: 7, givenRatio: 0.20, inequalityRatio: 0.45 },
-  extreme: { size: 9, givenRatio: 0.12, inequalityRatio: 0.55 },
+  easy:    { size: 4, givenRatio: 0.45, inequalityRatio: 0.30 },
+  medium:  { size: 6, givenRatio: 0.30, inequalityRatio: 0.25 },
+  hard:    { size: 7, givenRatio: 0.20, inequalityRatio: 0.25 },
+  extreme: { size: 9, givenRatio: 0.12, inequalityRatio: 0.25 },
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────

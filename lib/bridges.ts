@@ -39,7 +39,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 /** Check if two bridge connections cross or overlap */
-function doBridgesIntersect(
+export function doBridgesIntersect(
   a: { r1: number; c1: number; r2: number; c2: number },
   b: { r1: number; c1: number; r2: number; c2: number },
 ): boolean {

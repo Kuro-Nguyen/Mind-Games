@@ -30,6 +30,8 @@ import { ShiftMazeBoard } from '@/components/solo/shift-maze-board'
 import { checkShiftMazeWin } from '@/lib/shift-maze'
 import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
 import { checkTentsWin } from '@/lib/tents-and-trees'
+import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
+import { checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
 
 interface PvPPageProps {
   params: Promise<{ matchId: string }>
@@ -382,6 +384,26 @@ export default function PvPPage({ params }: PvPPageProps) {
             if (disabled) return
             updateState(newState)
             if (checkTentsWin(newState)) {
+              submitWin()
+            }
+          }}
+        />
+      </div>
+    )
+  } else if (gameState.gameType === 'fog-labyrinth') {
+    boardComponent = (
+      <div className="flex flex-col items-center gap-6 w-full max-w-4xl mx-auto">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="size-1.5 rounded-full bg-foreground" />
+          Fog Labyrinth · Blind Race
+        </div>
+        <FogLabyrinthBoard
+          state={gameState}
+          disabled={disabled}
+          onStateChange={(newState) => {
+            if (disabled) return
+            updateState(newState)
+            if (checkFogLabyrinthWin(newState)) {
               submitWin()
             }
           }}

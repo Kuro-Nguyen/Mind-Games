@@ -49,6 +49,8 @@ import { ShiftMazeBoard } from '@/components/solo/shift-maze-board'
 import { generateShiftMaze, checkShiftMazeWin } from '@/lib/shift-maze'
 import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
 import { generateTentsAndTrees, checkTentsWin } from '@/lib/tents-and-trees'
+import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
+import { generateFogLabyrinth, checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
 // ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
 function IconArrowLeft({ className }: { className?: string }) {
   return (
@@ -164,7 +166,7 @@ function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string,
 // Used by the client-side randomizer to pick a surprise game on first load.
 const ALL_SOLO_GAME_IDS = [
   'sudoku', 'minesweeper', 'shikaku', 'water-sort', 'kakuro',
-  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees'
+  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees', 'fog-labyrinth'
 ] as const
 
 // ── Main Component ─────────────────────────────────────────────────────────────
@@ -280,6 +282,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     } else if (activeGameId === 'tents-and-trees') {
       const state = generateTentsAndTrees(difficulty)
       initial = { ...state, gameType: 'tents-and-trees' }
+    } else if (activeGameId === 'fog-labyrinth') {
+      const state = generateFogLabyrinth(difficulty)
+      initial = { ...state, gameType: 'fog-labyrinth' }
     }
 
     if (user) void createSession(initial)
@@ -1043,6 +1048,36 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.tentsAndTrees')}
+        </p>
+      </aside>
+    )
+  } else if (effectiveGameId === 'fog-labyrinth' && (!gameState.gameType || gameState.gameType === 'fog-labyrinth')) {
+    boardComponent = (
+      <FogLabyrinthBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (checkFogLabyrinthWin(newState)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    asideComponent = (
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {t('solo.tools')}
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
+          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
+          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          Navigate through the fog of war. Find keys to open doors. Avoid getting lost in wormholes!
         </p>
       </aside>
     )
