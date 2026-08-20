@@ -1,0 +1,144 @@
+import { doc, getDoc, setDoc, updateDoc, increment, arrayUnion } from 'firebase/firestore'
+import { firestore } from '@/lib/firebase'
+
+export interface MatchData {
+  gameId: string
+  mode: 'solo' | 'pvp'
+  difficulty: 'Easy' | 'Medium' | 'Hard' | 'Extreme'
+  timeSpent: number // seconds
+  isWin: boolean
+  opponent?: string
+}
+
+export interface UserStats {
+  totalMatches: number
+  pvpWins: number
+  totalPvpMatches: number
+  logicXP: number
+  mathXP: number
+  spatialXP: number
+  observationXP: number
+  speedXP: number
+  recentMatches: Array<{
+    id: string
+    game: string
+    mode: string
+    result: string
+    opponent: string
+    date: string
+  }>
+}
+
+/**
+ * Returns XP multipliers based on game type.
+ * These define which skills are exercised by each game.
+ */
+function getGameSkillWeights(gameId: string) {
+  const weights = { logic: 0, math: 0, spatial: 0, observation: 0, speed: 1 } // speed always gets a little something
+  
+  switch (gameId) {
+    case 'sudoku':
+    case 'kakuro':
+    case 'futoshiki':
+    case 'binairo':
+      weights.logic = 3; weights.math = 2; weights.observation = 1; break;
+    case 'minesweeper':
+    case 'light-up':
+      weights.logic = 2; weights.observation = 3; break;
+    case 'shikaku':
+    case 'tents-and-trees':
+    case 'queens':
+      weights.logic = 3; weights.spatial = 2; break;
+    case 'water-sort':
+    case 'pipes':
+    case 'bridges':
+      weights.logic = 2; weights.spatial = 3; break;
+    case 'shift-maze':
+    case 'fog-labyrinth':
+      weights.spatial = 3; weights.observation = 2; break;
+    default:
+      weights.logic = 1; weights.observation = 1; break;
+  }
+  return weights
+}
+
+/**
+ * Returns XP multiplier based on difficulty.
+ */
+function getDifficultyMultiplier(difficulty: string) {
+  switch (difficulty.toLowerCase()) {
+    case 'easy': return 1
+    case 'medium': return 2
+    case 'hard': return 3
+    case 'extreme': return 5
+    default: return 1
+  }
+}
+
+export async function recordMatchResult(userId: string, matchData: MatchData) {
+  if (!userId) return
+
+  const userDocRef = doc(firestore, 'users', userId)
+  const userDocSnap = await getDoc(userDocRef)
+
+  // XP Calculation
+  const isWin = matchData.isWin
+  const diffMult = getDifficultyMultiplier(matchData.difficulty)
+  const baseXP = isWin ? 10 : 2 // Give a little XP even on loss
+  const totalXP = baseXP * diffMult
+  
+  const weights = getGameSkillWeights(matchData.gameId)
+  
+  // Create the lightweight summary for the recent matches history
+  const matchSummary = {
+    id: Date.now().toString(),
+    game: matchData.gameId.charAt(0).toUpperCase() + matchData.gameId.slice(1),
+    mode: matchData.mode === 'pvp' ? 'PvP' : 'Solo',
+    result: isWin ? 'Win' : 'Loss',
+    opponent: matchData.opponent || '-',
+    date: new Date().toISOString().split('T')[0] // YYYY-MM-DD
+  }
+
+  if (!userDocSnap.exists()) {
+    // Create new user stats document
+    const initialStats: UserStats = {
+      totalMatches: 1,
+      pvpWins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
+      totalPvpMatches: matchData.mode === 'pvp' ? 1 : 0,
+      logicXP: weights.logic * totalXP,
+      mathXP: weights.math * totalXP,
+      spatialXP: weights.spatial * totalXP,
+      observationXP: weights.observation * totalXP,
+      speedXP: weights.speed * totalXP,
+      recentMatches: [matchSummary]
+    }
+    await setDoc(userDocRef, initialStats)
+  } else {
+    // Ensure recentMatches array doesn't exceed 10 items.
+    // In a production app with high throughput, a subcollection for matches might be better,
+    // but for this scale, reading the array, unshifting, slicing, and writing back is fine.
+    const currentData = userDocSnap.data() as UserStats
+    const currentHistory = currentData.recentMatches || []
+    
+    const newHistory = [matchSummary, ...currentHistory].slice(0, 10)
+
+    const updates: any = {
+      totalMatches: increment(1),
+      logicXP: increment(weights.logic * totalXP),
+      mathXP: increment(weights.math * totalXP),
+      spatialXP: increment(weights.spatial * totalXP),
+      observationXP: increment(weights.observation * totalXP),
+      speedXP: increment(weights.speed * totalXP),
+      recentMatches: newHistory
+    }
+
+    if (matchData.mode === 'pvp') {
+      updates.totalPvpMatches = increment(1)
+      if (isWin) {
+        updates.pvpWins = increment(1)
+      }
+    }
+
+    await updateDoc(userDocRef, updates)
+  }
+}

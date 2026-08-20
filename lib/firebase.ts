@@ -28,11 +28,20 @@ const firebaseConfig = {
 /** Singleton Firebase App — survives Next.js HMR reloads */
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig)
 
+import { getStorage } from 'firebase/storage'
+import { getFirestore } from 'firebase/firestore'
+
 /** Firebase Realtime Database instance */
 export const db = getDatabase(app)
 
 /** Firebase Auth instance */
 export const auth = getAuth(app)
+
+/** Firebase Storage instance */
+export const storage = getStorage(app)
+
+/** Firestore instance */
+export const firestore = getFirestore(app)
 
 /** Google Auth Provider */
 export const googleProvider = new GoogleAuthProvider()

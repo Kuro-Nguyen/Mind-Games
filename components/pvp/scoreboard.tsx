@@ -12,6 +12,7 @@ interface ScoreboardProps {
   matchId?: string
   myDisplayName: string
   myAvatarInitial: string
+  myPhotoURL?: string
   myScore: number
   opponent: OpponentInfo | null
   opponentScore: number
@@ -26,6 +27,7 @@ export function Scoreboard({
   matchId,
   myDisplayName,
   myAvatarInitial,
+  myPhotoURL,
   myScore,
   opponent,
   opponentScore,
@@ -45,6 +47,7 @@ export function Scoreboard({
             name={myDisplayName}
             subtitle={t('pvp.you')}
             avatarInitial={myAvatarInitial}
+            photoURL={myPhotoURL}
             wins={myScore}
             winsLabel={t('pvp.wins')}
             align="left"
@@ -56,7 +59,7 @@ export function Scoreboard({
         <div className="flex flex-col items-center gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
             <Swords className="size-3.5 text-foreground" />
-            PvP · {t('room.bestOf').replace('{n}', format.toString())} · {t('pvp.round').replace('{n}', (currentRound + 1).toString())}
+            PvP · {t('room.bestOf').replace('{n}', format.toString())} · {t('pvp.round').replace('{n}', currentRound.toString())}
           </div>
           <GameTimer seconds={secondsLeft} isUnlimited={isUnlimited} />
           {matchId && (
@@ -72,6 +75,7 @@ export function Scoreboard({
             name={opponent?.displayName ?? '—'}
             subtitle={t('pvp.opponent')}
             avatarInitial={opponent?.avatarInitial ?? '?'}
+            photoURL={opponent?.photoURL}
             wins={opponentScore}
             winsLabel={t('pvp.wins')}
             align="right"

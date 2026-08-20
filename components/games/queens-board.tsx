@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import type { QueensState } from '@/lib/queens'
 import { getQueensConflicts } from '@/lib/queens'
+import { useGameHistory } from '@/hooks/useGameHistory'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
 function IconCrown({ className }: { className?: string }) {
@@ -41,14 +42,26 @@ interface QueensBoardProps {
   state: QueensState
   onStateChange: (state: QueensState) => void
   disabled?: boolean
+  onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function QueensBoard({ state, onStateChange, disabled = false }: QueensBoardProps) {
+export function QueensBoard({ state, onStateChange, disabled = false, onUndoStateChange }: QueensBoardProps) {
+  const { pushState, undo, canUndo } = useGameHistory<QueensState>(state)
+
+  useEffect(() => {
+    onUndoStateChange?.(canUndo, () => {
+      const prevState = undo()
+      if (prevState) onStateChange(prevState)
+    })
+  }, [canUndo, undo, onStateChange, onUndoStateChange])
   if (!state?.grid) return null
   const conflicts = getQueensConflicts(state)
 
   const handleCellClick = useCallback((r: number, c: number) => {
     if (disabled) return
+
+    pushState(structuredClone(state))
+
     const nextGrid = state.grid.map((row, i) =>
       row.map((cell, j) => {
         if (i === r && j === c) {
@@ -60,7 +73,7 @@ export function QueensBoard({ state, onStateChange, disabled = false }: QueensBo
       })
     )
     onStateChange({ ...state, grid: nextGrid })
-  }, [disabled, state, onStateChange])
+  }, [disabled, state, onStateChange, pushState])
 
   return (
     <div className="flex flex-col items-center gap-6" role="application" aria-label="Queens puzzle">

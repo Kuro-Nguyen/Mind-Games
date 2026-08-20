@@ -14,12 +14,14 @@ interface AuthContextValue {
   user: User | null
   isLoading: boolean
   signOut: () => Promise<void>
+  reloadUser: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   isLoading: true,
   signOut: async () => {},
+  reloadUser: async () => {},
 })
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -39,8 +41,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await firebaseSignOut(auth)
   }, [])
 
+  const reloadUser = useCallback(async () => {
+    if (auth.currentUser) {
+      await auth.currentUser.reload()
+      // Clone the user to force React state update
+      setUser(Object.assign(Object.create(Object.getPrototypeOf(auth.currentUser)), auth.currentUser))
+    }
+  }, [])
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, signOut }}>
+    <AuthContext.Provider value={{ user, isLoading, signOut, reloadUser }}>
       {children}
     </AuthContext.Provider>
   )

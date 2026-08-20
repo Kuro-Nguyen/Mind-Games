@@ -11,7 +11,7 @@ interface LobbyHeaderProps {
 export function LobbyHeader({ roomId }: LobbyHeaderProps) {
   const { user, signOut } = useAuth()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const displayName = (user as any)?.user_metadata?.display_name || user?.email?.split('@')[0] || 'Player'
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'Player'
   const initial = displayName[0]?.toUpperCase() || 'P'
 
   return (

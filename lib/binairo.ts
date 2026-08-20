@@ -374,12 +374,16 @@ export function getBinairoConflicts(state: BinairoState): Set<string> {
   const rowMap = new Map<string, number[]>()
   for (let r = 0; r < size; r++) {
     let complete = true
-    let str = ''
+    const rowValues = []
     for (let c = 0; c < size; c++) {
-      if (g[r][c].value === null) complete = false
-      str += g[r][c].value
+      if (g[r][c].value === null) {
+        complete = false
+        break
+      }
+      rowValues.push(g[r][c].value)
     }
     if (complete) {
+      const str = rowValues.join(',')
       if (!rowMap.has(str)) rowMap.set(str, [])
       rowMap.get(str)!.push(r)
     }
@@ -395,12 +399,16 @@ export function getBinairoConflicts(state: BinairoState): Set<string> {
   const colMap = new Map<string, number[]>()
   for (let c = 0; c < size; c++) {
     let complete = true
-    let str = ''
+    const colValues = []
     for (let r = 0; r < size; r++) {
-      if (g[r][c].value === null) complete = false
-      str += g[r][c].value
+      if (g[r][c].value === null) {
+        complete = false
+        break
+      }
+      colValues.push(g[r][c].value)
     }
     if (complete) {
+      const str = colValues.join(',')
       if (!colMap.has(str)) colMap.set(str, [])
       colMap.get(str)!.push(c)
     }

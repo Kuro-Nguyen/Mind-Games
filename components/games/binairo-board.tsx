@@ -4,16 +4,25 @@ import { useCallback, useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import type { BinairoState } from '@/lib/binairo'
 import { getBinairoConflicts } from '@/lib/binairo'
+import { useGameHistory } from '@/hooks/useGameHistory'
 
 interface BinairoBoardProps {
   state: BinairoState
   onStateChange: (state: BinairoState) => void
   disabled?: boolean
+  onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function BinairoBoard({ state, onStateChange, disabled = false }: BinairoBoardProps) {
+export function BinairoBoard({ state, onStateChange, disabled = false, onUndoStateChange }: BinairoBoardProps) {
+  const { pushState, undo, canUndo } = useGameHistory<BinairoState>(state)
   const [conflicts, setConflicts] = useState<Set<string>>(new Set())
 
+  useEffect(() => {
+    onUndoStateChange?.(canUndo, () => {
+      const prevState = undo()
+      if (prevState) onStateChange(prevState)
+    })
+  }, [canUndo, undo, onStateChange, onUndoStateChange])
   useEffect(() => {
     setConflicts(new Set())
     const timer = setTimeout(() => {
@@ -26,6 +35,8 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
     if (disabled) return
     const cell = state.grid[r][c]
     if (cell.isInitial) return
+
+    pushState(structuredClone(state))
 
     let nextValue: 0 | 1 | null = null
     if (cell.value === null || cell.value === undefined) nextValue = 0
@@ -41,7 +52,7 @@ export function BinairoBoard({ state, onStateChange, disabled = false }: Binairo
       })
     )
     onStateChange({ ...state, grid: nextGrid })
-  }, [disabled, state, onStateChange])
+  }, [disabled, state, onStateChange, pushState])
 
   if (!state?.grid) return null
 

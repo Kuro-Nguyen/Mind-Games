@@ -4,15 +4,27 @@ import React, { useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { TentsState, TentsCell, getTentsConflicts } from '@/lib/tents-and-trees'
 import { TreePine, Tent, X } from 'lucide-react'
+import { useGameHistory } from '@/hooks/useGameHistory'
+import { useEffect } from 'react'
 
 interface TentsAndTreesBoardProps {
   state: TentsState
   disabled?: boolean
   onStateChange?: (newState: TentsState) => void
   onCellClick?: (r: number, c: number) => void
+  onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function TentsAndTreesBoard({ state, disabled, onStateChange, onCellClick }: TentsAndTreesBoardProps) {
+export function TentsAndTreesBoard({ state, disabled, onStateChange, onCellClick, onUndoStateChange }: TentsAndTreesBoardProps) {
+  const { pushState, undo, canUndo } = useGameHistory<TentsState>(state)
+
+  useEffect(() => {
+    onUndoStateChange?.(canUndo, () => {
+      const prevState = undo()
+      if (prevState && onStateChange) onStateChange(prevState)
+    })
+  }, [canUndo, undo, onStateChange, onUndoStateChange])
+
   if (!state || !state.grid || !Array.isArray(state.grid)) return null
 
   const { grid, rows, cols, rowClues, colClues } = state
@@ -28,6 +40,7 @@ export function TentsAndTreesBoard({ state, disabled, onStateChange, onCellClick
     if (disabled || grid[r]?.[c] === 'tree') return
     onCellClick?.(r, c)
     if (onStateChange) {
+      pushState(structuredClone(state))
       const newGrid = grid.map((row) => [...row])
       const current = newGrid[r][c]
       if (current === 'empty' || !current) newGrid[r][c] = 'grass'

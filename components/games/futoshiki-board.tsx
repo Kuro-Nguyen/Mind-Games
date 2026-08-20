@@ -1,17 +1,27 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import type { FutoshikiState } from '@/lib/futoshiki'
 import { getFutoshikiConflicts } from '@/lib/futoshiki'
+import { useGameHistory } from '@/hooks/useGameHistory'
 
 type FutoshikiBoardProps = {
   state: FutoshikiState
   onStateChange: (state: FutoshikiState) => void
   disabled?: boolean
+  onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoardProps) {
+export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChange }: FutoshikiBoardProps) {
+  const { pushState, undo, canUndo } = useGameHistory<FutoshikiState>(state)
+
+  useEffect(() => {
+    onUndoStateChange?.(canUndo, () => {
+      const prevState = undo()
+      if (prevState) onStateChange(prevState)
+    })
+  }, [canUndo, undo, onStateChange, onUndoStateChange])
   if (!state?.grid || !state?.inequalities) return null
   const { grid, inequalities, size } = state
   const [selected, setSelected] = useState<{ r: number; c: number } | null>(null)
@@ -66,11 +76,13 @@ export function FutoshikiBoard({ state, onStateChange, disabled }: FutoshikiBoar
       const { r, c } = selected
       if (grid[r][c].isGiven) return
 
+      pushState(structuredClone(state))
+
       const newGrid = grid.map((row) => row.map((cell) => ({ ...cell })))
       newGrid[r][c] = { ...newGrid[r][c], value }
       onStateChange({ ...state, grid: newGrid })
     },
-    [selected, disabled, grid, state, onStateChange],
+    [selected, disabled, grid, state, onStateChange, pushState],
   )
 
   // Keyboard input

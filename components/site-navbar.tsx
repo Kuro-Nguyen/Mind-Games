@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes'
 import { useAuth } from '@/components/auth-provider'
 import { AuthModal } from '@/components/auth-modal'
 import { LanguageToggle } from '@/components/language-toggle'
+import Image from 'next/image'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
 function IconChevronDown({ className }: { className?: string }) {
@@ -156,9 +157,15 @@ export function SiteNavbar() {
                   aria-controls="user-menu"
                   className="flex items-center gap-2 rounded border border-border bg-card py-1 pr-2 pl-1 transition-colors hover:bg-muted subtle-hover-card"
                 >
-                  <span className="flex size-6 items-center justify-center rounded bg-primary text-primary-foreground font-semibold text-[10px]">
-                    {avatarInitial}
-                  </span>
+                  {user.photoURL ? (
+                    <div className="relative size-6 overflow-hidden rounded bg-background">
+                      <Image src={user.photoURL} alt={displayName} fill className="object-cover" />
+                    </div>
+                  ) : (
+                    <span className="flex size-6 items-center justify-center rounded bg-primary text-primary-foreground font-semibold text-[10px]">
+                      {avatarInitial}
+                    </span>
+                  )}
                   <span className="hidden text-xs font-medium text-foreground sm:inline">
                     {displayName}
                   </span>
@@ -183,8 +190,8 @@ export function SiteNavbar() {
                         <p className="text-xs font-medium text-foreground truncate">{displayName}</p>
                         <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
                       </div>
-                      <MenuItem icon={<IconUser className="size-3.5" />} label="Profile" />
-                      <MenuItem icon={<IconSettings className="size-3.5" />} label="Settings" />
+                      <MenuItem icon={<IconUser className="size-3.5" />} label="Profile" href="/profile" onClick={() => setMenuOpen(false)} />
+                      <MenuItem icon={<IconSettings className="size-3.5" />} label="Settings" href="/settings" onClick={() => setMenuOpen(false)} />
                       <div className="my-1 h-px bg-border" />
                       <MenuItem
                         icon={<IconLogOut className="size-3.5" />}
@@ -224,23 +231,40 @@ function MenuItem({
   label,
   danger,
   onClick,
+  href,
 }: {
   icon: React.ReactNode
   label: string
   danger?: boolean
   onClick?: () => void
+  href?: string
 }) {
+  const content = (
+    <>
+      {icon}
+      {label}
+    </>
+  )
+  const className = `flex w-full items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-left text-xs transition-colors duration-200 hover:bg-muted ${
+        danger ? 'text-destructive-foreground' : 'text-foreground'
+      }`
+  
+  if (href) {
+    return (
+      <Link href={href} onClick={onClick} className={className}>
+        {content}
+      </Link>
+    )
+  }
+
   return (
     <button
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-left text-xs transition-colors duration-200 hover:bg-muted ${
-        danger ? 'text-destructive-foreground' : 'text-foreground'
-      }`}
+      className={className}
     >
-      {icon}
-      {label}
+      {content}
     </button>
   )
 }

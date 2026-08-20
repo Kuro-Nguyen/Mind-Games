@@ -1,9 +1,12 @@
 import { cn } from '@/lib/utils'
 
+import Image from 'next/image'
+
 interface PlayerCardProps {
   name: string
   subtitle: string
   avatarInitial: string
+  photoURL?: string
   wins: number
   winsLabel?: string
   align?: 'left' | 'right'
@@ -15,6 +18,7 @@ export function PlayerCard({
   name,
   subtitle,
   avatarInitial,
+  photoURL,
   wins,
   winsLabel,
   align = 'left',
@@ -31,7 +35,11 @@ export function PlayerCard({
             : 'bg-secondary text-foreground ring-border',
         )}
       >
-        {avatarInitial}
+        {photoURL ? (
+          <Image src={photoURL} alt={name} width={44} height={44} className="h-full w-full object-cover" />
+        ) : (
+          avatarInitial
+        )}
       </div>
       {isYou && (
         <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-primary" />

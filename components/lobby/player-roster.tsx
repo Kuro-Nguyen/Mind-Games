@@ -3,6 +3,7 @@
 import { Crown, Check, UserPlus, Swords } from 'lucide-react'
 import type { PlayerInfo } from '@/lib/use-lobby'
 import { useLanguage } from '@/components/language-provider'
+import Image from 'next/image'
 
 interface PlayerRosterProps {
   host: PlayerInfo | null
@@ -34,9 +35,13 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
             <>
               <div className="relative">
                 <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
-                  <span className="text-3xl font-bold text-foreground">
-                    {host.avatarInitial}
-                  </span>
+                  {host.photoURL ? (
+                    <Image src={host.photoURL} alt={host.displayName} width={80} height={80} className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="text-3xl font-bold text-foreground">
+                      {host.avatarInitial}
+                    </span>
+                  )}
                 </div>
                 {host.isReady && (
                   <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-primary">
@@ -81,9 +86,13 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
             <>
               <div className="relative">
                 <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-border bg-background">
-                  <span className="text-3xl font-bold text-foreground">
-                    {guest.avatarInitial}
-                  </span>
+                  {guest.photoURL ? (
+                    <Image src={guest.photoURL} alt={guest.displayName} width={80} height={80} className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="text-3xl font-bold text-foreground">
+                      {guest.avatarInitial}
+                    </span>
+                  )}
                 </div>
                 {guest.isReady && (
                   <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-primary">

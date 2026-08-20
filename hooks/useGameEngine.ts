@@ -20,7 +20,7 @@ import {
   type Unsubscribe,
 } from 'firebase/database'
 
-// We need these imports for generating the next board if we are the host
+import { recordMatchResult } from '@/lib/services/user-stats'
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
 import { generatePuzzle as generateShikaku, DIFFICULTIES as SHIKAKU_DIFFS } from '@/lib/shikaku'
@@ -39,6 +39,7 @@ export type OpponentInfo = {
   userId: string
   displayName: string
   avatarInitial: string
+  photoURL?: string
 }
 
 export type GameResult = 'victory' | 'defeat' | 'draw' | null
@@ -136,6 +137,7 @@ export function useGameEngine<TState>({
 
   // PvP State
   const [opponent, setOpponent] = useState<OpponentInfo | null>(null)
+  const opponentRef = useRef<OpponentInfo | null>(null)
   const [myDisplayName, setMyDisplayName] = useState('You')
   const [isPlayer1, setIsPlayer1] = useState(false)
   const isPlayer1Ref = useRef(false)
@@ -246,8 +248,21 @@ export function useGameEngine<TState>({
       updates[`rooms/${matchId}/state/finishedAt`] = serverTimestamp()
     }
     await update(ref(db), updates)
+    
+    // Record self win
+    const currentRoundIdx = roundScoresRef.current?.currentRound || 0
+    const currentGameType = roundScoresRef.current?.gamesSequence?.[currentRoundIdx] || gameType
+    void recordMatchResult(user.uid, {
+      gameId: currentGameType,
+      mode: 'pvp',
+      difficulty: difficulty || 'Medium',
+      timeSpent: 60, // Mock time for PvP
+      isWin: true,
+      opponent: opponentRef.current?.displayName || 'Opponent'
+    })
+    
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [matchId, user?.uid, mode])
+  }, [matchId, user?.uid, mode, gameType, difficulty])
 
   async function handleDraw() {
     if (matchResultRef.current !== null || roundResultRef.current !== null || mode !== 'pvp' || !matchId) return
@@ -410,11 +425,14 @@ export function useGameEngine<TState>({
           } else {
             // Opponent info
             const name = node.displayName || 'Opponent'
-            setOpponent({
+            const oppInfo = {
               userId: uid,
               displayName: name,
               avatarInitial: name[0].toUpperCase(),
-            })
+              photoURL: node.photoURL,
+            }
+            setOpponent(oppInfo)
+            opponentRef.current = oppInfo
           }
         }
       }
@@ -481,15 +499,24 @@ export function useGameEngine<TState>({
             if (node.wantsRematch && myIsPlayer1) {
               const myNode = players[user.uid]
               if (myNode?.wantsRematch && matchResultRef.current !== null) {
-                // Both want rematch — push event and redirect
-                const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
-                push(eventsRefPath, {
-                  type: 'do_rematch',
-                  payload: {},
-                  senderId: user.uid,
-                  timestamp: serverTimestamp(),
-                } satisfies GameEvent)
-                router.push(`/lobby/${matchId}`)
+                // Both want rematch — atomically update state, push event and redirect
+                const updates: Record<string, any> = {
+                  [`rooms/${matchId}/metadata/status`]: 'waiting',
+                  [`rooms/${matchId}/players/${user.uid}/wantsRematch`]: false,
+                  [`rooms/${matchId}/players/${user.uid}/readyForNext`]: false,
+                  [`rooms/${matchId}/players/${uid}/wantsRematch`]: false,
+                  [`rooms/${matchId}/players/${uid}/readyForNext`]: false,
+                }
+                update(ref(db), updates).then(() => {
+                  const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
+                  push(eventsRefPath, {
+                    type: 'do_rematch',
+                    payload: {},
+                    senderId: user.uid,
+                    timestamp: serverTimestamp(),
+                  } satisfies GameEvent)
+                  router.push(`/lobby/${matchId}`)
+                })
               }
             }
           }
@@ -533,6 +560,18 @@ export function useGameEngine<TState>({
                 }
                 setRoundScoresState({ ...roundScoresRef.current, scores: newScores })
               }
+              
+              // Record self loss
+              const currentRoundIdx = roundScoresRef.current?.currentRound || 0
+              const currentGameType = roundScoresRef.current?.gamesSequence?.[currentRoundIdx] || gameType
+              void recordMatchResult(user.uid, {
+                gameId: currentGameType,
+                mode: 'pvp',
+                difficulty: difficulty || 'Medium',
+                timeSpent: 60, // Mock time
+                isWin: false,
+                opponent: opponentRef.current?.displayName || 'Opponent'
+              })
             }
             break
           }
@@ -831,8 +870,19 @@ export function useGameEngine<TState>({
         personalBest: newBest,
         updatedAt: serverTimestamp(),
       })
+      
+      const actualGameType = existing?.gameType || gameType
+      
+      // Record match result
+      void recordMatchResult(user.uid, {
+        gameId: actualGameType,
+        mode: 'solo',
+        difficulty,
+        timeSpent: timeElapsed,
+        isWin: true,
+      })
     },
-    [mode, user]
+    [mode, user, gameType, difficulty]
   )
 
   const submitWin = useCallback(async () => {

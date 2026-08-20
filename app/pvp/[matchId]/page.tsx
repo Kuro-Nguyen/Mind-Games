@@ -84,7 +84,7 @@ export default function PvPPage({ params }: PvPPageProps) {
   const myScore = roundScores?.scores?.[user?.uid || ''] || 0
   const opponentScore = roundScores?.scores?.[opponent?.userId || ''] || 0
   const format = roundScores?.format || 1
-  const currentRound = roundScores?.currentRound || 0
+  const currentRound = roundScores?.currentRound || 1
   
   const myReadyForNext = roundScores?.readyForNext?.[user?.uid || ''] || false
   const myRematch = roundScores?.rematch?.[user?.uid || ''] || false
@@ -429,6 +429,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         matchId={matchId}
         myDisplayName={myDisplayName}
         myAvatarInitial={myDisplayName[0]?.toUpperCase() || 'P'}
+        myPhotoURL={user?.photoURL || undefined}
         myScore={myScore}
         opponent={opponent}
         opponentScore={opponentScore}

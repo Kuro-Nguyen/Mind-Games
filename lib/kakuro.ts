@@ -261,46 +261,67 @@ export function generateKakuro(difficulty: string): KakuroState {
 }
 
 export function checkKakuroWin(grid: KakuroCell[][]): boolean {
-  // Check if all white cells are filled and satisfy sums without duplicates
+  // We strictly iterate through the current state of the player's board to validate.
+  // We DO NOT check against a pre-generated solution matrix, allowing for alternative valid solutions.
+  
   for (let r = 0; r < grid.length; r++) {
     for (let c = 0; c < grid[r].length; c++) {
-      const cell = grid[r][c]
+      const cell = grid[r][c];
+      
+      // Condition 1: Are all playable white cells filled with numbers 1-9?
       if (cell.type === 'white') {
-        if (cell.value === null || cell.value === 0) return false
-      } else if (cell.type === 'black') {
-        if (cell.right !== null) {
-          let sum = 0
-          const seen = new Set<number>()
-          let cur = c + 1
+        if (typeof cell.value !== 'number' || cell.value < 1 || cell.value > 9) {
+          return false;
+        }
+      } 
+      else if (cell.type === 'black') {
+        // Condition 2: For every horizontal run, does the sum match the left clue, AND are there no duplicate digits?
+        if (cell.right !== null && cell.right > 0) {
+          let runSum = 0;
+          const seenDigits = new Set<number>();
+          let cur = c + 1;
+          
           while (cur < grid[r].length && grid[r][cur].type === 'white') {
-            const v = (grid[r][cur] as Extract<KakuroCell, { type: 'white' }>).value
-            if (!v) return false
-            if (seen.has(v)) return false
-            seen.add(v)
-            sum += v
-            cur++
+            const wCell = grid[r][cur] as { type: 'white', value: number | null };
+            const val = wCell.value;
+            
+            if (typeof val !== 'number' || val < 1 || val > 9) return false;
+            if (seenDigits.has(val)) return false; // duplicate in run
+            
+            seenDigits.add(val);
+            runSum += val;
+            cur++;
           }
-          if (sum !== cell.right) return false
+          
+          if (runSum !== cell.right) return false;
         }
         
-        if (cell.down !== null) {
-          let sum = 0
-          const seen = new Set<number>()
-          let cur = r + 1
+        // Condition 3: For every vertical run, does the sum match the top clue, AND are there no duplicate digits?
+        if (cell.down !== null && cell.down > 0) {
+          let runSum = 0;
+          const seenDigits = new Set<number>();
+          let cur = r + 1;
+          
           while (cur < grid.length && grid[cur][c].type === 'white') {
-            const v = (grid[cur][c] as Extract<KakuroCell, { type: 'white' }>).value
-            if (!v) return false
-            if (seen.has(v)) return false
-            seen.add(v)
-            sum += v
-            cur++
+            const wCell = grid[cur][c] as { type: 'white', value: number | null };
+            const val = wCell.value;
+            
+            if (typeof val !== 'number' || val < 1 || val > 9) return false;
+            if (seenDigits.has(val)) return false; // duplicate in run
+            
+            seenDigits.add(val);
+            runSum += val;
+            cur++;
           }
-          if (sum !== cell.down) return false
+          
+          if (runSum !== cell.down) return false;
         }
       }
     }
   }
-  return true
+  
+  // If all conditions are inherently true based on the player's current inputs, trigger the win state.
+  return true;
 }
 
 // Get conflicting cells to highlight them

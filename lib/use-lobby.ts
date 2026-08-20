@@ -52,12 +52,14 @@ export interface PlayerInfo {
   userId: string
   displayName: string
   avatarInitial: string
+  photoURL?: string
   isReady: boolean
 }
 
 /** Shape of a player node in RTDB */
 interface PlayerNode {
   displayName: string
+  photoURL?: string
   isHost: boolean
   isReady: boolean
   online: boolean
@@ -139,6 +141,7 @@ export function useLobby(roomCode: string): LobbyState {
       userId: uid,
       displayName: node.displayName || 'Player',
       avatarInitial: (node.displayName || 'P')[0].toUpperCase(),
+      photoURL: node.photoURL,
       isReady: node.isReady ?? false,
     }
   }
@@ -160,9 +163,9 @@ export function useLobby(roomCode: string): LobbyState {
     async function setup() {
       if (!user) return
 
-      // Fetch display name from Supabase user metadata (denormalize into RTDB)
+      // Fetch display name from Firebase user profile (denormalize into RTDB)
       const displayName =
-        (user as any)?.user_metadata?.display_name ||
+        user.displayName ||
         user.email?.split('@')[0] ||
         'Player'
       myDisplayNameRef.current = displayName
@@ -191,6 +194,7 @@ export function useLobby(roomCode: string): LobbyState {
           players: {
             [user.uid]: {
               displayName,
+              photoURL: user.photoURL || undefined,
               isHost: true,
               isReady: false,
               online: true,
@@ -209,12 +213,12 @@ export function useLobby(roomCode: string): LobbyState {
         }
 
         // Write our player node (idempotent for returning host)
-        await set(playerRef(user.uid), {
+        await update(playerRef(user.uid), {
           displayName,
+          photoURL: user.photoURL || null, // null removes it if undefined
           isHost: currentIsHost,
-          isReady: false,
           online: true,
-        } satisfies PlayerNode)
+        })
       }
 
       if (cancelled) return
@@ -291,7 +295,7 @@ export function useLobby(roomCode: string): LobbyState {
       unsubs.forEach((fn) => fn())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.uid, CODE, isAuthLoading])
+  }, [user?.uid, user?.displayName, user?.photoURL, CODE, isAuthLoading])
 
   // ── 2. toggleReady ───────────────────────────────────────
 

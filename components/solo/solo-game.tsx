@@ -60,6 +60,15 @@ function IconArrowLeft({ className }: { className?: string }) {
   )
 }
 
+function IconUndo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+    </svg>
+  )
+}
+
 function IconShuffle({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -212,6 +221,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   // Holds the game-specific reset callback so ConfirmModal can invoke it
   // without needing to know which game is active.
   const resetActionRef = useRef<() => void>(() => { })
+
+  const [canUndo, setCanUndo] = useState(false)
+  const undoActionRef = useRef<(() => void) | null>(null)
+
+  const handleUndoStateChange = useCallback((canUndoNext: boolean, doUndo: () => void) => {
+    setCanUndo(canUndoNext)
+    undoActionRef.current = doUndo
+  }, [])
 
   // Auto-open tutorial on first visit (reads localStorage after mount)
   useAutoTutorial(effectiveGameId, setShowTutorial)
@@ -780,6 +797,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        onUndoStateChange={handleUndoStateChange}
       />
     )
     asideComponent = (
@@ -795,6 +813,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
           <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
@@ -869,6 +888,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        onUndoStateChange={handleUndoStateChange}
       />
     )
     asideComponent = (
@@ -878,6 +898,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
           <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
@@ -929,6 +950,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        onUndoStateChange={handleUndoStateChange}
       />
     )
     const futoshikiConflicts = getFutoshikiConflicts(gameState)
@@ -945,6 +967,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
           <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
@@ -969,6 +992,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        onUndoStateChange={handleUndoStateChange}
       />
     )
     asideComponent = (
@@ -984,6 +1008,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
           <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
@@ -1035,6 +1060,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        onUndoStateChange={handleUndoStateChange}
       />
     )
     asideComponent = (
@@ -1044,6 +1070,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             {t('solo.tools')}
           </p>
           <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
           <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
           <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
           {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}

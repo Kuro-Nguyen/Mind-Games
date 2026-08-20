@@ -5,6 +5,8 @@ import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { LightUpState } from '@/lib/light-up'
 import { getLightUpConflicts, computeIllumination, applyIllumination } from '@/lib/light-up'
+import { useGameHistory } from '@/hooks/useGameHistory'
+import { useEffect } from 'react'
 
 // ── Bulb SVG ─────────────────────────────────────────────────────────────────
 
@@ -48,6 +50,7 @@ type LightUpBoardProps = {
   state: LightUpState
   onStateChange: (state: LightUpState) => void
   disabled?: boolean
+  onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
 // ── Cell size by grid dimension ───────────────────────────────────────────────
@@ -60,7 +63,16 @@ function getCellSize(dim: number): string {
 
 // ── Board component ───────────────────────────────────────────────────────────
 
-export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardProps) {
+export function LightUpBoard({ state, onStateChange, disabled, onUndoStateChange }: LightUpBoardProps) {
+  const { pushState, undo, canUndo } = useGameHistory<LightUpState>(state)
+
+  useEffect(() => {
+    onUndoStateChange?.(canUndo, () => {
+      const prevState = undo()
+      if (prevState) onStateChange(prevState)
+    })
+  }, [canUndo, undo, onStateChange, onUndoStateChange])
+
   if (!state?.grid) return null
 
   const { rows, cols } = state
@@ -79,6 +91,8 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
       const cell = state.grid[r][c]
       if (cell.type === 'black') return  // cannot interact with walls
 
+      pushState(structuredClone(state))
+
       // Toggle bulb
       const newGrid = state.grid.map((row) => row.map((cell) => ({ ...cell })))
       newGrid[r][c] = { 
@@ -88,7 +102,7 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
       }
       onStateChange({ ...state, grid: newGrid })
     },
-    [disabled, state, onStateChange]
+    [disabled, state, onStateChange, pushState]
   )
 
   const handleRightClick = useCallback(
@@ -96,6 +110,8 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
       if (disabled) return
       const cell = state.grid[r][c]
       if (cell.type === 'black') return
+
+      pushState(structuredClone(state))
 
       // Toggle X
       const newGrid = state.grid.map((row) => row.map((cell) => ({ ...cell })))
@@ -107,7 +123,7 @@ export function LightUpBoard({ state, onStateChange, disabled }: LightUpBoardPro
       }
       onStateChange({ ...state, grid: newGrid })
     },
-    [disabled, state, onStateChange]
+    [disabled, state, onStateChange, pushState]
   )
 
   const cellSize = getCellSize(Math.max(rows, cols))
