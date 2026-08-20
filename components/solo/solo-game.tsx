@@ -448,72 +448,74 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     )
 
     asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-2 md:gap-4 xl:gap-6 scale-90 md:scale-100 origin-top">
         {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
+          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-2 py-1 md:px-3 md:py-2 text-xs text-[var(--pastel-red-fg)]">
             <span className="font-semibold">{conflicts.size}</span>
             <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton
-            icon={paused ? IconPlay : IconPause}
-            label={paused ? t('game.resume') : t('game.pause')}
-            active={paused}
-            disabled={completed}
-            onClick={() => setPaused((p) => !p)}
-          />
-          <ToolButton
-            icon={IconRotateCcw}
-            label={t('game.reset')}
-            onClick={() => {
-              if (paused || completed) return
-              // Register the sudoku-specific reset action then open confirm dialog
-              resetActionRef.current = () => {
-                updateState({ ...gameState, board: gameState.puzzle.map((r: number[]) => [...r]) }, 0)
-                setNotes({})
-                setSeconds(0)
-              }
-              setShowResetConfirm(true)
-            }}
-            disabled={paused || completed}
-          />
-          <ToolButton
-            icon={IconPlus}
-            label={t('game.newGame')}
-            onClick={handleNewGame}
-            disabled={paused || completed}
-          />
-          {isPracticeMode && (
+        <div className="flex flex-row xl:flex-col gap-2 md:gap-4 xl:gap-6 w-full">
+          <div className="flex flex-col gap-1 md:gap-2 flex-1 order-last xl:order-none">
+            <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              {t('solo.tools')}
+            </p>
             <ToolButton
-              icon={IconShuffle}
-              label={t('game.newRandomGame')}
-              onClick={handleNextRandomGame}
+              icon={paused ? IconPlay : IconPause}
+              label={paused ? t('game.resume') : t('game.pause')}
+              active={paused}
+              disabled={completed}
+              onClick={() => setPaused((p) => !p)}
+            />
+            <ToolButton
+              icon={IconRotateCcw}
+              label={t('game.reset')}
+              onClick={() => {
+                if (paused || completed) return
+                // Register the sudoku-specific reset action then open confirm dialog
+                resetActionRef.current = () => {
+                  updateState({ ...gameState, board: gameState.puzzle.map((r: number[]) => [...r]) }, 0)
+                  setNotes({})
+                  setSeconds(0)
+                }
+                setShowResetConfirm(true)
+              }}
               disabled={paused || completed}
             />
-          )}
-          <ToolButton
-            icon={IconEdit}
-            label={t('game.notes')}
-            active={notesMode}
-            disabled={paused || completed}
-            onClick={() => setNotesMode(m => !m)}
-          />
-        </div>
+            <ToolButton
+              icon={IconPlus}
+              label={t('game.newGame')}
+              onClick={handleNewGame}
+              disabled={paused || completed}
+            />
+            {isPracticeMode && (
+              <ToolButton
+                icon={IconShuffle}
+                label={t('game.newRandomGame')}
+                onClick={handleNextRandomGame}
+                disabled={paused || completed}
+              />
+            )}
+            <ToolButton
+              icon={IconEdit}
+              label={t('game.notes')}
+              active={notesMode}
+              disabled={paused || completed}
+              onClick={() => setNotesMode(m => !m)}
+            />
+          </div>
 
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.input')}
-          </p>
-          <NumPad
-            onInput={(n) => handleSudokuInput(n)}
-            onErase={() => handleSudokuInput(null)}
-            disabled={paused || completed}
-          />
+          <div className="flex flex-col gap-1 md:gap-2 flex-1">
+            <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+              {t('solo.input')}
+            </p>
+            <NumPad
+              onInput={(n) => handleSudokuInput(n)}
+              onErase={() => handleSudokuInput(null)}
+              disabled={paused || completed}
+            />
+          </div>
         </div>
       </aside>
     )
@@ -1094,17 +1096,18 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           {t('solo.backToCatalog')}
         </Link>
 
-        <div className="flex items-center gap-3">
-          <h1 className="text-base font-semibold tracking-tight text-foreground">{gameTitle}</h1>
-          {/* Difficulty badge — rounded (not rounded-full) per spec */}
-          <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
-            {difficulty}
-          </span>
-          {user && (
-            <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs text-muted-foreground">
-              {t('solo.autoSaving')}
+        <div className="flex flex-col items-start gap-1">
+          <h1 className="text-xl font-bold tracking-tight text-foreground leading-none">{gameTitle}</h1>
+          <div className="flex items-center gap-2">
+            <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
+              {difficulty}
             </span>
-          )}
+            {user && (
+              <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs text-muted-foreground">
+                {t('solo.autoSaving')}
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

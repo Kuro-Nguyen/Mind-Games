@@ -51,6 +51,38 @@ function WormholeIcon({ className }: { className?: string }) {
   )
 }
 
+function ArrowUpIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="m18 15-6-6-6 6"/>
+    </svg>
+  )
+}
+
+function ArrowDownIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="m6 9 6 6 6-6"/>
+    </svg>
+  )
+}
+
+function ArrowLeftIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="m15 18-6-6 6-6"/>
+    </svg>
+  )
+}
+
+function ArrowRightIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="m9 18 6-6-6-6"/>
+    </svg>
+  )
+}
+
 // ── Component ─────────────────────────────────────────────────────────────
 
 type FogLabyrinthBoardProps = {
@@ -116,13 +148,14 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
   }
 
   return (
-    <div className="relative flex flex-col items-center justify-center w-full select-none">
-      <div 
-        className="w-full mx-auto aspect-square grid overflow-hidden rounded-lg border-2 border-border bg-card min-w-[320px] sm:min-w-[450px] md:min-w-[550px] lg:min-w-[650px] xl:min-w-[800px] max-h-[80vh] shrink-0"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, touchAction: 'none' }}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
+    <div className="relative flex flex-col items-center justify-center w-full max-w-full select-none">
+      <div className="w-full max-w-full overflow-x-auto touch-pan-x pb-4 scrollbar-hide flex justify-start md:justify-center">
+        <div 
+          className="mx-auto grid overflow-hidden rounded-lg border-2 border-border bg-card shrink-0"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, touchAction: 'none' }}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           {grid.map((rowCells, r) => 
             rowCells.map((cell, c) => {
               const isVisible = Math.abs(player.r - r) <= 1 && Math.abs(player.c - c) <= 1
@@ -130,7 +163,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
               
               if (!isVisible) {
                 return (
-                  <div key={`${r}-${c}`} className="w-full h-full bg-black" />
+                  <div key={`${r}-${c}`} className="w-full h-full bg-black shrink-0 aspect-square min-w-[2rem] min-h-[2rem]" />
                 )
               }
 
@@ -142,7 +175,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
                 <div 
                   key={`${r}-${c}`} 
                   className={cn(
-                    "relative w-full h-full flex items-center justify-center",
+                    "shrink-0 aspect-square min-w-[2rem] min-h-[2rem] relative w-full h-full flex items-center justify-center",
                     bgClass,
                     cell.type === 'wall' && "border border-slate-900/50"
                   )}
@@ -170,12 +203,61 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
             })
           )}
       </div>
-      <div className="mt-4 flex items-center gap-4 text-sm font-medium text-muted-foreground">
+      </div>
+      <div className="mt-4 flex flex-col items-center gap-4 text-sm font-medium text-muted-foreground">
         <div className="flex items-center gap-2">
           <KeyIcon className="w-4 h-4 text-amber-400" />
           <span>x {state.inventory.keys}</span>
         </div>
-        <p>Use Arrow Keys, WASD, or Swipe to move.</p>
+        <p className="hidden md:block">Use Arrow Keys, WASD, or Swipe to move.</p>
+      </div>
+
+      {/* ── Virtual D-Pad (Mobile Only) ── */}
+      <div className="flex md:hidden flex-col items-center gap-2 mt-6 mb-4">
+        {/* Top row */}
+        <button
+          onClick={() => !disabled && onStateChange(movePlayer(state, 'up'))}
+          disabled={disabled}
+          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+          aria-label="Move up"
+        >
+          <ArrowUpIcon className="h-6 w-6" />
+        </button>
+        
+        {/* Middle row */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => !disabled && onStateChange(movePlayer(state, 'left'))}
+            disabled={disabled}
+            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+            aria-label="Move left"
+          >
+            <ArrowLeftIcon className="h-6 w-6" />
+          </button>
+          
+          <div className="w-14 h-14 flex items-center justify-center">
+            {/* Center space placeholder */}
+          </div>
+          
+          <button
+            onClick={() => !disabled && onStateChange(movePlayer(state, 'right'))}
+            disabled={disabled}
+            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+            aria-label="Move right"
+          >
+            <ArrowRightIcon className="h-6 w-6" />
+          </button>
+        </div>
+        
+        {/* Bottom row */}
+        <button
+          onClick={() => !disabled && onStateChange(movePlayer(state, 'down'))}
+          disabled={disabled}
+          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+          aria-label="Move down"
+        >
+          <ArrowDownIcon className="h-6 w-6" />
+        </button>
       </div>
     </div>
   )

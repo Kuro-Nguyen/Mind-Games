@@ -1,4 +1,5 @@
 'use client'
+import { useState } from 'react'
 
 import { GameCard } from '@/components/game-card'
 import { GAMES } from '@/lib/games'
@@ -6,6 +7,7 @@ import { useLanguage } from '@/components/language-provider'
 
 export function GameCatalog() {
   const { t } = useLanguage()
+  const [expandedGameId, setExpandedGameId] = useState<string | null>(null)
 
   return (
     <section className="mx-auto max-w-5xl px-6 py-16">
@@ -27,7 +29,11 @@ export function GameCatalog() {
             className="animate-fade-in-up h-full flex flex-col"
             style={{ animationDelay: `${i * 80}ms`, animationFillMode: 'both', opacity: 0 }}
           >
-            <GameCard game={game} />
+            <GameCard 
+              game={game} 
+              isExpanded={expandedGameId === game.id}
+              onToggle={() => setExpandedGameId(expandedGameId === game.id ? null : game.id)}
+            />
           </div>
         ))}
       </div>

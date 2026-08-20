@@ -19,14 +19,15 @@ function IconPlay({ className }: { className?: string }) {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export function GameCard({ game }: { game: Game }) {
+export function GameCard({ game, isExpanded, onToggle }: { game: Game, isExpanded?: boolean, onToggle?: () => void }) {
   const { t } = useLanguage()
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium')
   const Icon = game.icon
 
   return (
     <article
-      className="group relative flex flex-col h-full flex-grow overflow-hidden rounded-lg border border-border bg-card p-6 md:p-8 subtle-hover-card"
+      onClick={onToggle}
+      className={`group relative flex flex-col h-full flex-grow overflow-hidden rounded-lg border border-border bg-card p-6 md:p-8 subtle-hover-card ${onToggle ? 'cursor-pointer md:cursor-default' : ''}`}
     >
       <div className="flex items-start justify-between">
         <span
@@ -48,7 +49,10 @@ export function GameCard({ game }: { game: Game }) {
               key={level}
               type="button"
               aria-pressed={active}
-              onClick={() => setDifficulty(level)}
+              onClick={(e) => {
+                e.stopPropagation()
+                setDifficulty(level)
+              }}
               className={`rounded border px-2 py-0.5 text-[10px] font-medium transition-colors subtle-active-button ${
                 active
                   ? 'border-transparent bg-foreground text-background'
@@ -61,10 +65,13 @@ export function GameCard({ game }: { game: Game }) {
         })}
       </div>
 
-      {/* Play Now — revealed on hover/focus */}
-      <div className="mt-4 max-h-0 overflow-hidden opacity-0 transition-all duration-300 group-focus-within:mt-4 group-focus-within:max-h-16 group-focus-within:opacity-100 group-hover:mt-4 group-hover:max-h-16 group-hover:opacity-100">
+      {/* Play Now — revealed on hover/focus (desktop) or tap (mobile) */}
+      <div className={`overflow-hidden transition-all duration-300 ${
+        isExpanded ? 'mt-4 max-h-16 opacity-100' : 'mt-0 max-h-0 opacity-0'
+      } md:mt-4 md:max-h-0 md:opacity-0 md:group-focus-within:mt-4 md:group-focus-within:max-h-16 md:group-focus-within:opacity-100 md:group-hover:mt-4 md:group-hover:max-h-16 md:group-hover:opacity-100`}>
         <Link
           href={`/solo/${game.id}?difficulty=${difficulty}`}
+          onClick={(e) => e.stopPropagation()}
           className="inline-flex w-full items-center justify-center gap-2 rounded bg-primary py-2 text-xs font-semibold text-primary-foreground subtle-active-button hover:opacity-90 transition-opacity"
         >
           <IconPlay className="size-3" />

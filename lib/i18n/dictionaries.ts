@@ -73,6 +73,7 @@ export const dictionaries = {
         'light-up': 'Place bulbs to illuminate all white cells without shining on each other.',
         'shift-maze': 'Slide rows and columns to form a continuous path from start to end.',
         'tents-and-trees': 'Place tents next to trees without any tents touching each other.',
+        'fog-labyrinth': 'Navigate through a dense, fog-covered maze to find the hidden exit.',
       },
     },
     room: {
@@ -304,6 +305,7 @@ export const dictionaries = {
         'light-up': 'Thắp sáng mọi ô mà không để hai bóng đèn chiếu vào nhau.',
         'shift-maze': 'Trượt các hàng và cột để nối đường ống thành một đường đi liên tục.',
         'tents-and-trees': 'Đặt lều cạnh cây sao cho không có hai lều nào chạm nhau.',
+        'fog-labyrinth': 'Khám phá mê cung bị sương mù che phủ để tìm kiếm lối ra ẩn giấu.',
       },
     },
     room: {

@@ -57,17 +57,18 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
   const flagsCount = board.flat().filter(c => c?.isFlagged).length
 
   return (
-    <div className="flex flex-col gap-4 items-center">
+    <div className="flex flex-col gap-4 items-center w-full max-w-full">
       {totalMines !== undefined && (
         <div className="flex items-center gap-2 rounded border border-border bg-card px-3 py-1 text-sm font-medium text-foreground">
           <IconBomb className="h-4 w-4" />
           {totalMines - flagsCount}
         </div>
       )}
-      <div 
-        className="inline-grid overflow-hidden rounded-lg border border-border bg-card"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-      >
+      <div className="w-full max-w-full overflow-x-auto touch-pan-x pb-4 scrollbar-hide flex md:justify-center">
+        <div 
+          className="inline-grid overflow-hidden rounded-lg border border-border bg-card shrink-0"
+          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+        >
       {board.map((rowCells, row) =>
         rowCells.map((cell, col) => {
           const key = `${row}-${col}`
@@ -90,8 +91,8 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
               }}
               aria-label={`Row ${row + 1}, column ${col + 1}`}
               className={cn(
-                'relative flex aspect-square items-center justify-center font-bold tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset border-r border-b border-border/40',
-                cols > 20 ? 'h-6 w-6 sm:h-8 sm:w-8 text-xs sm:text-sm' : 'h-8 w-8 sm:h-10 sm:w-10 text-base sm:text-lg',
+                'shrink-0 min-w-[2rem] min-h-[2rem] relative flex aspect-square items-center justify-center font-bold tabular-nums transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset border-r border-b border-border/40',
+                cols > 20 ? 'h-6 w-6 sm:h-8 sm:w-8 text-xs sm:text-sm min-w-[1.5rem] min-h-[1.5rem]' : 'h-8 w-8 sm:h-10 sm:w-10 text-base sm:text-lg',
                 col === cols - 1 && 'border-r-0',
                 row === rows - 1 && 'border-b-0',
                 cell.isRevealed
@@ -115,6 +116,7 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
           )
         }),
       )}
+      </div>
       </div>
 
       {/* Touch Mode Toggle */}

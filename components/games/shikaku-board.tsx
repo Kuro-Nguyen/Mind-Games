@@ -91,7 +91,11 @@ export function ShikakuBoard({
     }
 
     window.addEventListener('mouseup', handleMouseUp)
-    return () => window.removeEventListener('mouseup', handleMouseUp)
+    window.addEventListener('touchend', handleMouseUp)
+    return () => {
+      window.removeEventListener('mouseup', handleMouseUp)
+      window.removeEventListener('touchend', handleMouseUp)
+    }
   }, [dragStart, dragCurrent, grid, rectangles, onRectanglesChange])
 
   const handlePointerDown = (r: number, c: number) => {
@@ -117,6 +121,19 @@ export function ShikakuBoard({
     setDragCurrent({ r, c })
   }
 
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (disabled || !dragStart) return
+    const touch = e.touches[0]
+    const element = document.elementFromPoint(touch.clientX, touch.clientY)
+    if (element && element.hasAttribute('data-row')) {
+      const r = parseInt(element.getAttribute('data-row')!, 10)
+      const c = parseInt(element.getAttribute('data-col')!, 10)
+      if (dragCurrent?.r !== r || dragCurrent?.c !== c) {
+        handlePointerEnter(r, c)
+      }
+    }
+  }
+
   const cellOwnership = useMemo(() => {
     if (!grid || !rectangles) return []
     // Store both the rect and its stable index for color assignment
@@ -140,6 +157,7 @@ export function ShikakuBoard({
     <div
       className="inline-grid overflow-hidden rounded-lg border border-border bg-card select-none touch-none"
       style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+      onTouchMove={handleTouchMove}
     >
       {grid.map((rowCells, row) =>
         rowCells.map((clue, col) => {
@@ -170,6 +188,8 @@ export function ShikakuBoard({
           return (
             <div
               key={key}
+              data-row={row}
+              data-col={col}
               onPointerDown={() => handlePointerDown(row, col)}
               onPointerEnter={() => handlePointerEnter(row, col)}
               className={cn(
