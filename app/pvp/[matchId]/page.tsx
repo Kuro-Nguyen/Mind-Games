@@ -1,6 +1,6 @@
 'use client'
 
-import { use, useEffect } from 'react'
+import { use, useEffect, useState } from 'react'
 import { useAuth } from '@/components/auth-provider'
 import { Scoreboard } from '@/components/pvp/scoreboard'
 import { PvpPuzzleBoard } from '@/components/pvp/puzzle-board'
@@ -59,7 +59,29 @@ export default function PvPPage({ params }: PvPPageProps) {
     submitWin,
     toggleNextRoundReady,
     toggleRematch,
+    setMyEvent,
+    opponentEvent,
   } = useGameEngine<any>({ mode: 'pvp', gameType: 'mixed', matchId })
+
+  const [toastMessage, setToastMessage] = useState<{ type: 'error' | 'success', text: string } | null>(null)
+  const [frozenTime, setFrozenTime] = useState(0)
+
+  useEffect(() => {
+    if (opponentEvent === 'mine_hit') {
+      setToastMessage({ type: 'error', text: 'Your opponent hit a mine!' })
+      const t = setTimeout(() => setToastMessage(null), 3000)
+      return () => clearTimeout(t)
+    }
+  }, [opponentEvent])
+
+  useEffect(() => {
+    if (frozenTime > 0) {
+      const t = setInterval(() => setFrozenTime(f => f - 1), 1000)
+      return () => clearInterval(t)
+    } else if (frozenTime === 0) {
+      setMyEvent(null)
+    }
+  }, [frozenTime, setMyEvent])
 
   if (isLoading) {
     return (
@@ -113,26 +135,40 @@ export default function PvPPage({ params }: PvPPageProps) {
           <span className="size-1.5 rounded-full bg-foreground" />
           Minesweeper · Blind Race
         </div>
-        <MinesweeperBoard
-          board={gameState.board}
-          totalMines={gameState.mines}
-          disabled={disabled}
-          onReveal={(r, c) => {
-            if (disabled) return
-            const { board: newBoard, hitMine } = revealCell(gameState.board, r, c)
-            updateState({ ...gameState, board: newBoard })
-            if (hitMine) {
-              // Mine hit
-            } else if (checkMinesweeperWin(newBoard)) {
-              submitWin()
-            }
-          }}
-          onFlag={(r, c) => {
-            if (disabled) return
-            const newBoard = flagCell(gameState.board, r, c)
-            updateState({ ...gameState, board: newBoard })
-          }}
-        />
+        <div className="relative">
+          <MinesweeperBoard
+            board={gameState.board}
+            totalMines={gameState.mines}
+            disabled={disabled || frozenTime > 0}
+            onReveal={(r, c) => {
+              if (disabled || frozenTime > 0) return
+              const { board: newBoard, hitMine } = revealCell(gameState.board, r, c)
+              if (hitMine) {
+                // Mine hit penalty
+                newBoard[r][c].isFlagged = true
+                setFrozenTime(5)
+                setMyEvent('mine_hit')
+                updateState({ ...gameState, board: newBoard })
+              } else {
+                updateState({ ...gameState, board: newBoard })
+                if (checkMinesweeperWin(newBoard)) {
+                  submitWin()
+                }
+              }
+            }}
+            onFlag={(r, c) => {
+              if (disabled || frozenTime > 0) return
+              const newBoard = flagCell(gameState.board, r, c)
+              updateState({ ...gameState, board: newBoard })
+            }}
+          />
+          {frozenTime > 0 && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-blue-500/20 backdrop-blur-sm rounded-lg pointer-events-none">
+              <span className="text-6xl font-black text-blue-500 drop-shadow-md animate-pulse">{frozenTime}</span>
+              <span className="text-sm font-bold text-blue-500 mt-2 uppercase tracking-widest drop-shadow">Frozen</span>
+            </div>
+          )}
+        </div>
       </div>
     )
   } else if (gameState.gameType === 'shikaku') {
@@ -462,6 +498,17 @@ export default function PvPPage({ params }: PvPPageProps) {
            onNextRoundReady={toggleNextRoundReady}
            onRematch={toggleRematch}
         />
+      )}
+
+      {/* Global Toast Notification */}
+      {toastMessage && (
+        <div className="fixed bottom-24 right-4 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300">
+          <div className={`flex items-center gap-3 rounded-lg px-4 py-3 shadow-lg ${
+            toastMessage.type === 'error' ? 'bg-destructive text-destructive-foreground' : 'bg-green-600 text-white'
+          }`}>
+            <p className="text-sm font-medium">{toastMessage.text}</p>
+          </div>
+        </div>
       )}
     </div>
   )

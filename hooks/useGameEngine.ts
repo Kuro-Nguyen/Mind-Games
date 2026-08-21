@@ -17,6 +17,7 @@ import {
   onDisconnect,
   off,
   serverTimestamp,
+  runTransaction,
   type Unsubscribe,
 } from 'firebase/database'
 
@@ -96,10 +97,12 @@ export interface UseGameEngineReturn<TState> {
   roundScores: RoundScores | null
   countdown: number | null
   opponentStatus: OpponentStatus
+  opponentEvent: string | null
 
   submitWin: () => Promise<void>
   toggleNextRoundReady: () => void
   toggleRematch: () => void
+  setMyEvent: (event: string | null) => Promise<void>
 }
 
 const DEBOUNCE_MS = 3_000
@@ -149,6 +152,7 @@ export function useGameEngine<TState>({
 
   const [countdown, setCountdown] = useState<number | null>(3)
   const [opponentStatus, setOpponentStatus] = useState<OpponentStatus>('solving')
+  const [opponentEvent, setOpponentEvent] = useState<string | null>(null)
 
   const hasWonRef = useRef(false)
   const matchResultRef = useRef<GameResult>(null)
@@ -212,6 +216,23 @@ export function useGameEngine<TState>({
   const awardSelfWin = useCallback(async () => {
     if (!user || mode !== 'pvp' || !matchId) return
     if (hasWonRef.current || matchResultRef.current !== null || roundResultRef.current !== null) return
+
+    const currentRound = roundScoresRef.current?.currentRound || 1
+
+    // Use a transaction to safely claim the win for this round
+    const claimRef = ref(db, `rooms/${matchId}/state/claimedRounds/${currentRound}`)
+    const result = await runTransaction(claimRef, (currentData) => {
+      if (currentData === null) {
+        return user.uid // Claim it!
+      }
+      return // Abort if someone else already claimed it
+    })
+
+    if (!result.committed) {
+      // Someone else claimed it first, we didn't win. We'll receive their round_win event shortly.
+      return
+    }
+
     hasWonRef.current = true
 
     const scoresObj = roundScoresRef.current?.scores || {}
@@ -271,27 +292,44 @@ export function useGameEngine<TState>({
 
     const currentRound = roundScoresRef.current?.currentRound || 0
     const formatN = roundScoresRef.current?.format || 1
-    const isMatchDraw = currentRound >= formatN - 1
+    const isMatchDraw = currentRound >= formatN
+
+    let matchWinner: string | 'draw' | null = null
 
     if (isMatchDraw) {
-      setMatchResultState('draw')
+      const scores = roundScoresRef.current?.scores || {}
+      const myScore = scores[user?.uid || ''] || 0
+      const oppId = Object.keys(scores).find(id => id !== user?.uid)
+      const oppScore = oppId ? (scores[oppId] || 0) : 0
+
+      if (myScore > oppScore) {
+        matchWinner = user?.uid || null
+        setMatchResultState('victory')
+      } else if (myScore < oppScore) {
+        matchWinner = oppId || null
+        setMatchResultState('defeat')
+      } else {
+        matchWinner = 'draw'
+        setMatchResultState('draw')
+      }
     }
 
     // Push event to RTDB
     const eventsRef = ref(db, `rooms/${matchId}/state/events`)
     await push(eventsRef, {
       type: 'round_draw',
-      payload: { isMatchDraw },
+      payload: { matchWinner },
       senderId: user?.uid || '',
       timestamp: serverTimestamp(),
     } satisfies GameEvent)
 
-    // Only host updates RTDB status for draw
+    // Only host updates RTDB status for draw/match over
     if (isPlayer1Ref.current) {
       if (isMatchDraw) {
         await update(ref(db), {
-          [`rooms/${matchId}/metadata/status`]: 'draw',
+          [`rooms/${matchId}/metadata/status`]: matchWinner === 'draw' ? 'draw' : 'finished',
           [`rooms/${matchId}/state/finishedAt`]: serverTimestamp(),
+          ...(matchWinner && matchWinner !== 'draw' ? { [`rooms/${matchId}/state/winnerId`]: matchWinner } : {})
         })
       }
     }
@@ -519,6 +557,13 @@ export function useGameEngine<TState>({
                 })
               }
             }
+
+            // Sync opponent event
+            if (node.event !== undefined) {
+              setOpponentEvent(node.event)
+            } else {
+              setOpponentEvent(null)
+            }
           }
         }
       })
@@ -578,8 +623,14 @@ export function useGameEngine<TState>({
           case 'round_draw': {
             if (matchResultRef.current === null) {
               setRoundResultState('draw')
-              if (event.payload.isMatchDraw) {
-                setMatchResultState('draw')
+              if (event.payload.matchWinner) {
+                if (event.payload.matchWinner === user.uid) {
+                  setMatchResultState('victory')
+                } else if (event.payload.matchWinner === 'draw') {
+                  setMatchResultState('draw')
+                } else {
+                  setMatchResultState('defeat')
+                }
               }
             }
             break
@@ -704,7 +755,7 @@ export function useGameEngine<TState>({
       nextBoardState = { puzzle, solution, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'minesweeper') {
       const diff = MINESWEEPER_DIFFS[roomDifficulty as keyof typeof MINESWEEPER_DIFFS] || MINESWEEPER_DIFFS['medium']
-      const board = generateMinesweeper(diff.rows, diff.cols, diff.mines, 0, 0)
+      const board = generateMinesweeper(diff.rows, diff.cols, diff.mines, -1, -1)
       nextBoardState = { board, mines: diff.mines, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'shikaku') {
       const shikakuDiff = SHIKAKU_DIFFS[roomDifficulty as keyof typeof SHIKAKU_DIFFS] || SHIKAKU_DIFFS['medium']
@@ -940,6 +991,16 @@ export function useGameEngine<TState>({
     sessionIdRef.current = sessionId
   }, [sessionId])
 
+  const setMyEvent = useCallback(async (event: string | null) => {
+    if (!user || !matchId) return
+    const myPlayerRef = ref(db, `rooms/${matchId}/players/${user.uid}`)
+    if (event === null) {
+      await update(myPlayerRef, { event: null })
+    } else {
+      await update(myPlayerRef, { event })
+    }
+  }, [user, matchId])
+
   return {
     isLoading,
     error,
@@ -959,9 +1020,11 @@ export function useGameEngine<TState>({
     roundScores,
     countdown,
     opponentStatus,
+    opponentEvent,
 
     submitWin,
     toggleNextRoundReady,
     toggleRematch,
+    setMyEvent,
   }
 }

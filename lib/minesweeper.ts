@@ -53,9 +53,11 @@ export function generateBoard(
 
   // Determine safe cells (first click and its neighbors)
   const safeCells = new Set<string>()
-  safeCells.add(`${firstClickRow},${firstClickCol}`)
-  for (const { r, c } of getNeighbors(firstClickRow, firstClickCol, rows, cols)) {
-    safeCells.add(`${r},${c}`)
+  if (firstClickRow !== -1 && firstClickCol !== -1) {
+    safeCells.add(`${firstClickRow},${firstClickCol}`)
+    for (const { r, c } of getNeighbors(firstClickRow, firstClickCol, rows, cols)) {
+      safeCells.add(`${r},${c}`)
+    }
   }
 
   // Place mines

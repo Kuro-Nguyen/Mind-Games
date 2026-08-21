@@ -18,9 +18,9 @@ function IconFlag({ className }: { className?: string }) {
 function IconBomb({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="11" cy="13" r="7" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M11 6V4M15 5l2-2M17.5 8.5l2-2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-      <circle cx="8.5" cy="10.5" r="1.5" fill="currentColor" opacity="0.4" />
+      <circle cx="11" cy="13" r="7" fill="currentColor" />
+      <path d="M11 6V4M15 5l2-2M17.5 8.5l2-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="8.5" cy="10.5" r="1.5" fill="white" opacity="0.8" />
     </svg>
   )
 }
@@ -98,7 +98,7 @@ export function MinesweeperBoard({ board, onReveal, onFlag, disabled, totalMines
                 cell.isRevealed
                   ? 'bg-foreground/[0.03]'
                   : 'bg-foreground/[0.07] hover:bg-foreground/[0.11] shadow-sm',
-                cell.isRevealed && cell.isMine && 'bg-destructive/20 text-destructive',
+                cell.isRevealed && cell.isMine && 'bg-red-500 dark:bg-red-600 text-white border-transparent',
               )}
             >
               {cell.isRevealed ? (

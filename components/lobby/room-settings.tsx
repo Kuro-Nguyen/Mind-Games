@@ -20,6 +20,7 @@ import {
   Move,
   Tent,
   CloudFog,
+  Bomb,
 } from 'lucide-react'
 
 import type { LucideIcon } from 'lucide-react'
@@ -48,6 +49,7 @@ const GAMES: GameOption[] = [
   { id: 'shift-maze', name: 'Shift Maze', icon: Move, colorClass: '' },
   { id: 'tents-and-trees', name: 'Tents & Trees', icon: Tent, colorClass: '' },
   { id: 'fog-labyrinth', name: 'Fog Labyrinth', icon: CloudFog, colorClass: '' },
+  { id: 'minesweeper', name: 'Minesweeper', icon: Bomb, colorClass: '' },
 ]
 
 interface RoomSettingsProps {
