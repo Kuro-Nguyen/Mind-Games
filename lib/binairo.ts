@@ -425,11 +425,17 @@ export function getBinairoConflicts(state: BinairoState): Set<string> {
 }
 
 export function checkBinairoWin(state: BinairoState): boolean {
-  for (let r = 0; r < state.height; r++) {
-    for (let c = 0; c < state.width; c++) {
-      if (state.grid[r][c].value === null) return false
+  if (!state || !state.grid || !state.grid.length) return false;
+  
+  const height = state.height || state.grid.length;
+  const width = state.width || (state.grid[0] ? state.grid[0].length : 0);
+
+  for (let r = 0; r < height; r++) {
+    for (let c = 0; c < width; c++) {
+      const val = state.grid[r][c].value;
+      if (val === null || val === undefined) return false;
     }
   }
-  return getBinairoConflicts(state).size === 0
+  return getBinairoConflicts(state).size === 0;
 }
 

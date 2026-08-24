@@ -35,6 +35,7 @@ import { generateFutoshiki } from '@/lib/futoshiki'
 import { generateLightUp } from '@/lib/light-up'
 import { generateShiftMaze } from '@/lib/shift-maze'
 import { generateTentsAndTrees } from '@/lib/tents-and-trees'
+import { generateGlyphMatchBoard } from '@/lib/glyph-match'
 
 export type OpponentInfo = {
   userId: string
@@ -123,7 +124,7 @@ export function useGameEngine<TState>({
   difficulty = 'Easy',
   debounceMs = DEBOUNCE_MS,
 }: UseGameEngineOptions<TState>): UseGameEngineReturn<TState> {
-  const { user } = useAuth()
+  const { user, isLoading: isAuthLoading } = useAuth()
   const router = useRouter()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -338,6 +339,8 @@ export function useGameEngine<TState>({
   // ── Solo Initialization ──
   useEffect(() => {
     if (mode !== 'solo') return
+    if (isAuthLoading) return // Wait for auth to resolve completely
+
     if (!user) {
       setIsLoading(false)
       return
@@ -386,11 +389,13 @@ export function useGameEngine<TState>({
     return () => {
       cancelled = true
     }
-  }, [mode, user, gameType, difficulty])
+  }, [mode, user, isAuthLoading, gameType, difficulty])
 
   // ── PvP Initialization (Firebase RTDB) ──
   useEffect(() => {
     if (mode !== 'pvp' || !matchId) return
+    if (isAuthLoading) return // Wait for auth to resolve completely
+    
     if (!user) return
 
     let cancelled = false
@@ -680,7 +685,7 @@ export function useGameEngine<TState>({
       unsubs.forEach((fn) => fn())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.uid, matchId, mode])
+  }, [user?.uid, matchId, mode, isAuthLoading])
 
   // ── Flush Solo on unmount ──
   useEffect(() => {
@@ -796,6 +801,9 @@ export function useGameEngine<TState>({
     } else if (nextGame === 'tents-and-trees') {
       const state = generateTentsAndTrees(roomDifficulty)
       nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
+    } else if (nextGame === 'glyph-match') {
+      const state = generateGlyphMatchBoard(roomDifficulty)
+      nextBoardState = { ...state, timeLimit: roomTimeLimit }
     } else {
       const { puzzle, solution } = generateSudoku(roomDifficulty)
       nextBoardState = { puzzle, solution, timeLimit: roomTimeLimit, gameType: 'sudoku' }
@@ -879,6 +887,10 @@ export function useGameEngine<TState>({
   const createSession = useCallback(
     async (state: TState) => {
       if (mode !== 'solo' || !user) return
+      if (state == null) {
+        console.error('[useGameEngine] createSession called with undefined state - skipping.')
+        return
+      }
       
       const sessionsRef = ref(db, `users/${user.uid}/solo_sessions`)
       const newSessionRef = push(sessionsRef)

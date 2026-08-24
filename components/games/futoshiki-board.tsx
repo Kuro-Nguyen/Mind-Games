@@ -148,7 +148,7 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
                         cellText,
                         cell.isGiven
                           ? 'bg-secondary/60 border-border text-foreground cursor-default font-black'
-                          : isConflict
+                          : isConflict && cell.value !== null
                             ? 'bg-[var(--pastel-red)]/60 border-[var(--pastel-red-fg)]/30 text-[var(--pastel-red-fg)]'
                             : isSelected
                               ? 'bg-primary/10 border-foreground/30 text-foreground ring-1 ring-foreground/20'

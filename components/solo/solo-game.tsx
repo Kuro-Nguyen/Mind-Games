@@ -51,6 +51,8 @@ import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
 import { generateTentsAndTrees, checkTentsWin } from '@/lib/tents-and-trees'
 import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
 import { generateFogLabyrinth, checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
+import { GlyphMatchBoard } from '@/components/games/glyph-match-board'
+import { generateGlyphMatchBoard, checkGlyphMatchWin } from '@/lib/glyph-match'
 // ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
 function IconArrowLeft({ className }: { className?: string }) {
   return (
@@ -175,7 +177,7 @@ function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string,
 // Used by the client-side randomizer to pick a surprise game on first load.
 const ALL_SOLO_GAME_IDS = [
   'sudoku', 'minesweeper', 'shikaku', 'water-sort', 'kakuro',
-  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees', 'fog-labyrinth'
+  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees', 'fog-labyrinth', 'glyph-match'
 ] as const
 
 // ── Main Component ─────────────────────────────────────────────────────────────
@@ -302,6 +304,8 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     } else if (activeGameId === 'fog-labyrinth') {
       const state = generateFogLabyrinth(difficulty)
       initial = { ...state, gameType: 'fog-labyrinth' }
+    } else if (activeGameId === 'glyph-match') {
+      initial = generateGlyphMatchBoard(difficulty)
     }
 
     if (user) void createSession(initial)
@@ -1107,6 +1111,35 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         </div>
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Navigate through the fog of war. Find keys to open doors. Avoid getting lost in wormholes!
+        </p>
+      </aside>
+    )
+  } else if (effectiveGameId === 'glyph-match' && gameState.gameType === 'glyph-match') {
+    boardComponent = (
+      <GlyphMatchBoard
+        state={gameState}
+        onStateChange={(newState) => {
+          updateState(newState, secondsRef.current)
+          if (newState.isComplete) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+        disabled={paused || completed}
+      />
+    )
+    asideComponent = (
+      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            {t('solo.tools')}
+          </p>
+          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
+          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
+          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
+        </div>
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
+          Flip pairs of cards and match identical glyph combinations. No undo — every flip is final!
         </p>
       </aside>
     )

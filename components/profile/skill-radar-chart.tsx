@@ -38,12 +38,11 @@ export function SkillRadarChart({ stats, language = 'en' }: SkillRadarChartProps
     { subject: dict.speed, A: calcScore(stats?.speedXP), fullMark: 100 },
   ]
   
-  // Use a primary color adapted to the theme. You can also use CSS variables if Recharts supports it easily,
-  // but for Recharts SVG fills, it's often easier to use hex codes or specific hsl strings.
-  const strokeColor = 'hsl(var(--primary))'
-  const fillColor = 'hsl(var(--primary))'
-  const gridColor = resolvedTheme === 'dark' ? '#333' : '#ccc'
-  const textColor = resolvedTheme === 'dark' ? '#aaa' : '#555'
+  // Recharts sometimes struggles with CSS variables in SVG paths, so we use safe solid hex colors
+  const strokeColor = '#a1a1aa'
+  const fillColor = '#a1a1aa'
+  const gridColor = '#71717a'
+  const textColor = '#71717a'
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-border bg-card p-4 shadow-sm">
@@ -69,7 +68,7 @@ export function SkillRadarChart({ stats, language = 'en' }: SkillRadarChartProps
               dataKey="A"
               stroke={strokeColor}
               fill={fillColor}
-              fillOpacity={0.6}
+              fillOpacity={0.5}
             />
           </RadarChart>
         </ResponsiveContainer>

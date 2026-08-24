@@ -15,6 +15,7 @@ import {
   ShiftMazeIcon,
   TentsAndTreesIcon,
   FogLabyrinthIcon,
+  GlyphMatchIcon,
 } from '@/components/game-icons'
 
 export type AccentKey = 'cyan' | 'emerald' | 'violet' | 'amber' | 'rose'
@@ -128,6 +129,13 @@ export const GAMES: Game[] = [
     tagline: 'Navigate the maze through the fog of war.',
     icon: FogLabyrinthIcon,
     accent: 'violet',
+  },
+  {
+    id: 'glyph-match',
+    title: 'Glyph Match',
+    tagline: 'Flip cards and pair matching glyph combinations.',
+    icon: GlyphMatchIcon,
+    accent: 'rose',
   },
 ]
 

@@ -271,6 +271,15 @@
   .glass-nav {
     @apply bg-background/80 backdrop-blur-md border-b border-border;
   }
+
+  /* 3-D card flip utilities — used by Glyph Match */
+  .backface-hidden {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
 }
 
 @keyframes fade-in-up {

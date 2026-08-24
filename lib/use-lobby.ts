@@ -43,6 +43,7 @@ import { generateLightUp } from '@/lib/light-up'
 import { generateShiftMaze } from '@/lib/shift-maze'
 import { generateTentsAndTrees } from '@/lib/tents-and-trees'
 import { generateFogLabyrinth } from '@/lib/fog-labyrinth'
+import { generateGlyphMatchBoard } from '@/lib/glyph-match'
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -408,6 +409,9 @@ export function useLobby(roomCode: string): LobbyState {
     } else if (firstGame === 'fog-labyrinth') {
       const state = generateFogLabyrinth(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }
+    } else if (firstGame === 'glyph-match') {
+      const state = generateGlyphMatchBoard(difficulty)
+      board_state = { ...state, timeLimit }
     } else {
       const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
       board_state = { puzzle, solution, timeLimit, gameType: 'sudoku' }

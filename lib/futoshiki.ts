@@ -291,7 +291,7 @@ export function getFutoshikiConflicts(state: FutoshikiState): Set<string> {
     const valMap = new Map<number, number[]>()
     for (let c = 0; c < size; c++) {
       const v = grid[r][c].value
-      if (v !== null) {
+      if (v) {
         if (!valMap.has(v)) valMap.set(v, [])
         valMap.get(v)!.push(c)
       }
@@ -308,7 +308,7 @@ export function getFutoshikiConflicts(state: FutoshikiState): Set<string> {
     const valMap = new Map<number, number[]>()
     for (let r = 0; r < size; r++) {
       const v = grid[r][c].value
-      if (v !== null) {
+      if (v) {
         if (!valMap.has(v)) valMap.set(v, [])
         valMap.get(v)!.push(r)
       }
@@ -324,12 +324,14 @@ export function getFutoshikiConflicts(state: FutoshikiState): Set<string> {
   for (const ineq of inequalities) {
     const a = grid[ineq.r1][ineq.c1].value
     const b = grid[ineq.r2][ineq.c2].value
-    if (a !== null && b !== null) {
-      if (ineq.type === '<' && !(a < b)) {
+    if (a && b) {
+      const numA = Number(a)
+      const numB = Number(b)
+      if (ineq.type === '<' && !(numA < numB)) {
         conflicts.add(`${ineq.r1},${ineq.c1}`)
         conflicts.add(`${ineq.r2},${ineq.c2}`)
       }
-      if (ineq.type === '>' && !(a > b)) {
+      if (ineq.type === '>' && !(numA > numB)) {
         conflicts.add(`${ineq.r1},${ineq.c1}`)
         conflicts.add(`${ineq.r2},${ineq.c2}`)
       }

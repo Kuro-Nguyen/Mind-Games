@@ -254,3 +254,22 @@ export function FogLabyrinthIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function GlyphMatchIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      {/* Card back suggestion — outer frame */}
+      <rect x="3" y="5" width="26" height="22" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+      {/* Circle glyph */}
+      <circle cx="10" cy="16" r="3.5" stroke="currentColor" strokeWidth="1.6" />
+      {/* Square glyph */}
+      <rect x="13.5" y="12.5" width="7" height="7" rx="1" stroke="currentColor" strokeWidth="1.6" />
+      {/* Triangle glyph */}
+      <path d="M25 20l-3-7-3 7h6z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" fill="currentColor" opacity="0.22" />
+      {/* Divider lines */}
+      <line x1="13" y1="8" x2="13" y2="24" stroke="currentColor" strokeWidth="0.9" opacity="0.3" />
+      <line x1="21" y1="8" x2="21" y2="24" stroke="currentColor" strokeWidth="0.9" opacity="0.3" />
+    </svg>
+  )
+}
+
