@@ -172,6 +172,16 @@ const GAME_TUTORIALS: Record<string, TutorialContent> = {
       { text: "tutorial.games.fog-labyrinth.page4", media: ["/tutorials/fog-labyrinth/key.png", "/tutorials/fog-labyrinth/portal.png"], isTip: true },
     ]
   },
+  'glyph-match': {
+    title: 'Glyph Match',
+    icon: '🎴',
+    pages: [
+      { text: "tutorial.games.glyph-match.page1", media: "/tutorials/glyph-match/step-1.png" },
+      { text: "tutorial.games.glyph-match.page2", media: "/tutorials/glyph-match/step-2.gif" },
+      { text: "tutorial.games.glyph-match.page3", media: "/tutorials/glyph-match/step-3.gif" },
+      { text: "tutorial.games.glyph-match.page4", media: "/tutorials/glyph-match/pro-tip.png", isTip: true },
+    ]
+  },
 }
 
 

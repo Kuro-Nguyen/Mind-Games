@@ -60,7 +60,7 @@ export function useUserSettings() {
         // Document doesn't exist yet, create it with basic auth info + settings
         await setDoc(userRef, {
           displayName: user.displayName,
-          photoURL: user.photoURL,
+          photoURL: user.photoURL || null,
           settings: updated,
           totalMatches: 0,
           pvpWins: 0,

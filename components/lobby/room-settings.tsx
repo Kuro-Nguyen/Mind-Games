@@ -21,6 +21,7 @@ import {
   Tent,
   CloudFog,
   Bomb,
+  Grip,
 } from 'lucide-react'
 
 import type { LucideIcon } from 'lucide-react'
@@ -50,6 +51,7 @@ const GAMES: GameOption[] = [
   { id: 'tents-and-trees', name: 'Tents & Trees', icon: Tent, colorClass: '' },
   { id: 'fog-labyrinth', name: 'Fog Labyrinth', icon: CloudFog, colorClass: '' },
   { id: 'minesweeper', name: 'Minesweeper', icon: Bomb, colorClass: '' },
+  { id: 'glyph-match', name: 'Glyph Match', icon: Grip, colorClass: '' },
 ]
 
 interface RoomSettingsProps {

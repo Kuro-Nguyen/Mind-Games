@@ -195,7 +195,7 @@ export function useLobby(roomCode: string): LobbyState {
           players: {
             [user.uid]: {
               displayName,
-              photoURL: user.photoURL || undefined,
+              photoURL: user.photoURL || null,
               isHost: true,
               isReady: false,
               online: true,
@@ -206,6 +206,12 @@ export function useLobby(roomCode: string): LobbyState {
         // c) Room exists — check if we're the host or a guest
         const metadata = metaSnap.val() as MetadataNode
         currentIsHost = metadata.hostId === user.uid
+
+        // Initialize local state from existing metadata for BOTH host and guest
+        setTimeLimitState(metadata.timeLimit ?? 600)
+        setDifficultyState(metadata.difficulty ?? 'Medium')
+        setSelectedGamesState(metadata.selectedGames ?? ['sudoku'])
+        setFormatState(metadata.format ?? 'Best of 1')
 
         // If match already started, redirect directly
         if (metadata.status === 'playing' || metadata.status === 'finished') {

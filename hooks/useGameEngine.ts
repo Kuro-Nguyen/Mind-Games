@@ -545,10 +545,13 @@ export function useGameEngine<TState>({
                 // Both want rematch — atomically update state, push event and redirect
                 const updates: Record<string, any> = {
                   [`rooms/${matchId}/metadata/status`]: 'waiting',
+                  [`rooms/${matchId}/state`]: null, // Wipe all stale match state!
                   [`rooms/${matchId}/players/${user.uid}/wantsRematch`]: false,
                   [`rooms/${matchId}/players/${user.uid}/readyForNext`]: false,
+                  [`rooms/${matchId}/players/${user.uid}/isReady`]: false,
                   [`rooms/${matchId}/players/${uid}/wantsRematch`]: false,
                   [`rooms/${matchId}/players/${uid}/readyForNext`]: false,
+                  [`rooms/${matchId}/players/${uid}/isReady`]: false,
                 }
                 update(ref(db), updates).then(() => {
                   const eventsRefPath = ref(db, `rooms/${matchId}/state/events`)
@@ -803,7 +806,7 @@ export function useGameEngine<TState>({
       nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'glyph-match') {
       const state = generateGlyphMatchBoard(roomDifficulty)
-      nextBoardState = { ...state, timeLimit: roomTimeLimit }
+      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
     } else {
       const { puzzle, solution } = generateSudoku(roomDifficulty)
       nextBoardState = { puzzle, solution, timeLimit: roomTimeLimit, gameType: 'sudoku' }

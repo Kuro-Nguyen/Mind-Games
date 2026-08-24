@@ -50,7 +50,6 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
                 )}
               </div>
               <p className="mt-4 text-base font-bold text-foreground">{host.displayName}</p>
-              <p className="text-sm text-muted-foreground">{t('room.rank').replace('{rank}', 'Contender')}</p>
               {host.isReady ? (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -101,7 +100,6 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
                 )}
               </div>
               <p className="mt-4 text-base font-bold text-foreground">{guest.displayName}</p>
-              <p className="text-sm text-muted-foreground">{t('room.rank').replace('{rank}', 'Contender')}</p>
               {guest.isReady ? (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />

@@ -148,12 +148,18 @@ export interface GlyphMatchBoardProps {
   state: GlyphMatchState
   onStateChange: (state: GlyphMatchState & { isComplete?: boolean }) => void
   disabled?: boolean
+  onComplete?: () => void
+  onWin?: () => void
+  onProgress?: (progress: number) => void
 }
 
 export function GlyphMatchBoard({
   state,
   onStateChange,
   disabled = false,
+  onComplete,
+  onWin,
+  onProgress,
 }: GlyphMatchBoardProps) {
   // Indices of the two currently flipped (not yet resolved) cards
   const [flippedIndices, setFlippedIndices] = useState<number[]>([])
@@ -163,6 +169,15 @@ export function GlyphMatchBoard({
   const allMatched = state.cards.length > 0 && state.cards.every((c) => c.isMatched)
   const winFiredRef = useRef(false)
 
+  const matchedPairs = state.cards.filter((c) => c.isMatched).length / 2
+  const totalPairs = state.cards.length / 2
+
+  useEffect(() => {
+    if (totalPairs > 0 && onProgress) {
+      onProgress(matchedPairs / totalPairs)
+    }
+  }, [matchedPairs, totalPairs, onProgress])
+
   // Fire exactly once when all cards are matched
   useEffect(() => {
     if (allMatched && !winFiredRef.current) {
@@ -170,11 +185,13 @@ export function GlyphMatchBoard({
       // Small delay so the last card's flip animation is visible
       const t = setTimeout(() => {
         onStateChange({ ...state, isComplete: true })
+        if (onComplete) onComplete()
+        if (onWin) onWin()
       }, 500)
       return () => clearTimeout(t)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allMatched])
+  }, [allMatched, onComplete, onWin])
 
   const handleCardClick = useCallback(
     (index: number) => {
@@ -226,8 +243,6 @@ export function GlyphMatchBoard({
     [disabled, blocked, flippedIndices, state, onStateChange],
   )
 
-  const matchedPairs = state.cards.filter((c) => c.isMatched).length / 2
-  const totalPairs = state.cards.length / 2
 
   return (
     <div className="flex flex-col items-center gap-5 w-full">

@@ -238,6 +238,12 @@ export const dictionaries = {
           page2: "Line of sight: The fog hides the entire map. As you move, the fog lifts around your character, revealing clear paths and blocking walls.",
           page3: "Your objective is to explore the darkness and find your way to the Exit Door to win the game.",
           page4: "⚠️ Important Note: It gets trickier! In Hard mode, you must search the fog for a hidden Key to unlock the door. In Extreme mode, your only way out is to locate teleport portals!"
+        },
+        'glyph-match': {
+          page1: "Don't let your eyes deceive you! Two cards are a match if they have the EXACT SAME symbols and quantities, even if the positions of those symbols are scrambled. Focus on what is on the card!",
+          page2: "Flip and Observe. Tap any two cards to flip them over. Look closely at the symbols that appear.",
+          page3: "Match or Remember. If the two cards match, they stay face up. Otherwise, they will flip back down after a short delay. Try to memorize their positions!",
+          page4: "Memory Map: Don't flip randomly! Scan systematically area by area and link symbols to specific 'spatial coordinates' in your mind for much better retention."
         }
       }
     }
@@ -479,6 +485,12 @@ export const dictionaries = {
           page2: "Cơ chế tầm nhìn: Sương mù sẽ che khuất toàn bộ bản đồ. Khi bạn di chuyển, sương mù xung quanh sẽ tan ra, hé lộ các lối đi an toàn và những bức tường cản đường.",
           page3: "Mục tiêu của bạn là khám phá mê cung và tìm đường chạm đến Cửa thoát hiểm để giành chiến thắng.",
           page4: "⚠️ Lưu ý quan trọng: Mọi chuyện không hề dễ dàng! Ở chế độ Hard (Khó), bạn sẽ phải lùng sục trong sương mù để tìm Chìa khóa thì mới có thể mở cửa. Ở chế độ Extreme (Siêu khó), lối ra duy nhất của bạn là các Cổng dịch chuyển!"
+        },
+        'glyph-match': {
+          page1: "Đừng để mắt lừa não! Hai thẻ là một cặp nếu chúng có CÙNG SỐ LƯỢNG và CÙNG LOẠI ký hiệu, bất kể vị trí của ký hiệu bên trong thẻ bị xáo trộn. Hãy tập trung vào những gì có trên thẻ!",
+          page2: "Lật và Quan sát. Nhấn vào bất kỳ hai thẻ nào để lật chúng lên. Hãy quan sát thật kỹ các biểu tượng xuất hiện.",
+          page3: "Ghép đôi hoặc Ghi nhớ. Nếu hai thẻ trùng khớp, chúng sẽ được giữ nguyên. Ngược lại, chúng sẽ úp xuống sau một nhịp ngắn. Hãy cố gắng ghi nhớ vị trí nhé!",
+          page4: "Bản đồ trí nhớ: Đừng lật ngẫu nhiên! Hãy quét tuần tự từng khu vực và gắn biểu tượng vào một 'tọa độ' cụ thể trong đầu. Việc này giúp não bộ nhớ lâu hơn rất nhiều."
         }
       }
     }
