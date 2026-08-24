@@ -20,6 +20,7 @@ interface SkillRadarChartProps {
     spatialXP: number
     observationXP: number
     speedXP: number
+    memoryXP: number
   }
 }
 
@@ -36,6 +37,7 @@ export function SkillRadarChart({ stats, language = 'en' }: SkillRadarChartProps
     { subject: dict.spatial, A: calcScore(stats?.spatialXP), fullMark: 100 },
     { subject: dict.observation, A: calcScore(stats?.observationXP), fullMark: 100 },
     { subject: dict.speed, A: calcScore(stats?.speedXP), fullMark: 100 },
+    { subject: dict.memory, A: calcScore(stats?.memoryXP), fullMark: 100 },
   ]
   
   // Recharts sometimes struggles with CSS variables in SVG paths, so we use safe solid hex colors

@@ -19,6 +19,7 @@ export interface UserStats {
   spatialXP: number
   observationXP: number
   speedXP: number
+  memoryXP: number
   recentMatches: Array<{
     id: string
     game: string
@@ -34,7 +35,7 @@ export interface UserStats {
  * These define which skills are exercised by each game.
  */
 function getGameSkillWeights(gameId: string) {
-  const weights = { logic: 0, math: 0, spatial: 0, observation: 0, speed: 1 } // speed always gets a little something
+  const weights = { logic: 0, math: 0, spatial: 0, observation: 0, speed: 1, memory: 0 } // speed always gets a little something
   
   switch (gameId) {
     case 'sudoku':
@@ -56,6 +57,8 @@ function getGameSkillWeights(gameId: string) {
     case 'shift-maze':
     case 'fog-labyrinth':
       weights.spatial = 3; weights.observation = 2; break;
+    case 'glyph-match':
+      weights.observation = 2; weights.memory = 3; break;
     default:
       weights.logic = 1; weights.observation = 1; break;
   }
@@ -110,6 +113,7 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
       spatialXP: weights.spatial * totalXP,
       observationXP: weights.observation * totalXP,
       speedXP: weights.speed * totalXP,
+      memoryXP: weights.memory * totalXP,
       recentMatches: [matchSummary]
     }
     await setDoc(userDocRef, initialStats)
@@ -129,6 +133,7 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
       spatialXP: increment(weights.spatial * totalXP),
       observationXP: increment(weights.observation * totalXP),
       speedXP: increment(weights.speed * totalXP),
+      memoryXP: increment(weights.memory * totalXP),
       recentMatches: newHistory
     }
 

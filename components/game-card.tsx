@@ -18,6 +18,15 @@ function IconPlay({ className }: { className?: string }) {
   )
 }
 
+const SKILL_COLORS: Record<string, string> = {
+  logic: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+  math: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+  spatial: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+  observation: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  speed: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+  memory: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+}
+
 // ── Component ─────────────────────────────────────────────────────────────────
 export function GameCard({ game, isExpanded, onToggle }: { game: Game, isExpanded?: boolean, onToggle?: () => void }) {
   const { t } = useLanguage()
@@ -39,6 +48,25 @@ export function GameCard({ game, isExpanded, onToggle }: { game: Game, isExpande
 
       <h3 className="mt-5 text-xl md:text-2xl font-bold text-foreground">{game.title}</h3>
       <p className="mt-2 text-sm md:text-base leading-relaxed text-muted-foreground flex-grow">{t(`lobby.games.${game.id}` as any)}</p>
+
+      {/* Skill tags */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {game.skills?.map((skill) => {
+          const colorClass = SKILL_COLORS[skill] || 'bg-muted text-muted-foreground'
+          // If translation is missing, it usually returns the key, but we ensure it works
+          const label = t(`skills.${skill}` as any)
+          const displayText = label.startsWith('skills.') ? skill : label
+          
+          return (
+            <span 
+              key={skill} 
+              className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${colorClass}`}
+            >
+              {displayText}
+            </span>
+          )
+        })}
+      </div>
 
       {/* Difficulty pills */}
       <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Select difficulty">

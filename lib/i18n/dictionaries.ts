@@ -74,6 +74,7 @@ export const dictionaries = {
         'shift-maze': 'Slide rows and columns to form a continuous path from start to end.',
         'tents-and-trees': 'Place tents next to trees without any tents touching each other.',
         'fog-labyrinth': 'Navigate through a dense, fog-covered maze to find the hidden exit.',
+        'glyph-match': 'Flip cards and remember their positions to find matching pairs.',
       },
     },
     room: {
@@ -122,6 +123,14 @@ export const dictionaries = {
       readyNextRound: "Ready for Next Round",
       rematch: "Rematch",
       waitingOpponent: "Waiting for opponent..."
+    },
+    skills: {
+      logic: 'Logic',
+      math: 'Math',
+      spatial: 'Spatial',
+      observation: 'Observation',
+      speed: 'Speed',
+      memory: 'Memory',
     },
     tips: {
       minesweeper: "Tip: Left click to reveal, right click to flag a mine.",
@@ -306,6 +315,7 @@ export const dictionaries = {
         'shift-maze': 'Trượt các hàng và cột để nối đường ống thành một đường đi liên tục.',
         'tents-and-trees': 'Đặt lều cạnh cây sao cho không có hai lều nào chạm nhau.',
         'fog-labyrinth': 'Khám phá mê cung bị sương mù che phủ để tìm kiếm lối ra ẩn giấu.',
+        'glyph-match': 'Lật thẻ và ghi nhớ vị trí để tìm các cặp biểu tượng giống nhau.',
       },
     },
     room: {
@@ -354,6 +364,14 @@ export const dictionaries = {
       readyNextRound: "Sẵn sàng cho Vòng kế",
       rematch: "Đấu lại",
       waitingOpponent: "Đang chờ đối thủ..."
+    },
+    skills: {
+      logic: 'Logic',
+      math: 'Toán học',
+      spatial: 'Không gian',
+      observation: 'Quan sát',
+      speed: 'Tốc độ',
+      memory: 'Trí nhớ',
     },
     tips: {
       minesweeper: "Mẹo: Chuột trái để mở, chuột phải để cắm cờ mìn.",

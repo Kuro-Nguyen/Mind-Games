@@ -23,12 +23,15 @@ export type AccentKey = 'cyan' | 'emerald' | 'violet' | 'amber' | 'rose'
 export const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Extreme'] as const
 export type Difficulty = (typeof DIFFICULTIES)[number]
 
+export type SkillType = 'logic' | 'math' | 'spatial' | 'observation' | 'speed' | 'memory'
+
 export type Game = {
   id: string
   title: string
   tagline: string
   icon: ComponentType<{ className?: string }>
   accent: AccentKey
+  skills: SkillType[]
 }
 export const GAMES: Game[] = [
   {
@@ -37,6 +40,7 @@ export const GAMES: Game[] = [
     tagline: 'Deduce the safe path through the minefield.',
     icon: MinesweeperIcon,
     accent: 'cyan',
+    skills: ['logic', 'observation'],
   },
   {
     id: 'sudoku',
@@ -44,6 +48,7 @@ export const GAMES: Game[] = [
     tagline: 'Fill the grid, one to nine, no repeats.',
     icon: SudokuIcon,
     accent: 'emerald',
+    skills: ['logic', 'math'],
   },
   {
     id: 'water-sort',
@@ -51,6 +56,7 @@ export const GAMES: Game[] = [
     tagline: 'Pour and separate until every tube is pure.',
     icon: WaterSortIcon,
     accent: 'amber',
+    skills: ['logic', 'spatial'],
   },
   {
     id: 'shikaku',
@@ -58,6 +64,7 @@ export const GAMES: Game[] = [
     tagline: 'Carve the grid into perfect rectangles.',
     icon: ShikakuIcon,
     accent: 'rose',
+    skills: ['logic', 'spatial'],
   },
   {
     id: 'kakuro',
@@ -65,6 +72,7 @@ export const GAMES: Game[] = [
     tagline: 'Cross-sum logic for the number-minded.',
     icon: KakuroIcon,
     accent: 'cyan',
+    skills: ['logic', 'math'],
   },
   {
     id: 'queens',
@@ -72,6 +80,7 @@ export const GAMES: Game[] = [
     tagline: 'Place your queens so no one can attack.',
     icon: QueensIcon,
     accent: 'emerald',
+    skills: ['logic', 'spatial'],
   },
   {
     id: 'pipes',
@@ -79,6 +88,7 @@ export const GAMES: Game[] = [
     tagline: 'Connect the system to let the flow run free.',
     icon: PipesIcon,
     accent: 'amber',
+    skills: ['logic', 'spatial'],
   },
   {
     id: 'binairo',
@@ -86,6 +96,7 @@ export const GAMES: Game[] = [
     tagline: 'Slide blocks to their target destinations.',
     icon: BinairoIcon,
     accent: 'violet',
+    skills: ['logic', 'math'],
   },
   {
     id: 'bridges',
@@ -93,6 +104,7 @@ export const GAMES: Game[] = [
     tagline: 'Link the islands into one network.',
     icon: BridgesIcon,
     accent: 'cyan',
+    skills: ['logic', 'spatial'],
   },
   {
     id: 'futoshiki',
@@ -100,6 +112,7 @@ export const GAMES: Game[] = [
     tagline: 'Fill the grid under inequality constraints.',
     icon: FutoshikiIcon,
     accent: 'rose',
+    skills: ['logic', 'math'],
   },
 
   {
@@ -108,6 +121,7 @@ export const GAMES: Game[] = [
     tagline: 'Illuminate every cell without crossing the beams.',
     icon: LightUpIcon,
     accent: 'amber',
+    skills: ['logic', 'observation'],
   },
   {
     id: 'shift-maze',
@@ -115,6 +129,7 @@ export const GAMES: Game[] = [
     tagline: 'Slide rows and columns to connect the path.',
     icon: ShiftMazeIcon,
     accent: 'cyan',
+    skills: ['spatial', 'observation'],
   },
   {
     id: 'tents-and-trees',
@@ -122,6 +137,7 @@ export const GAMES: Game[] = [
     tagline: 'Camp in the wild without touching other tents.',
     icon: TentsAndTreesIcon,
     accent: 'emerald',
+    skills: ['logic', 'spatial'],
   },
   {
     id: 'fog-labyrinth',
@@ -129,6 +145,7 @@ export const GAMES: Game[] = [
     tagline: 'Navigate the maze through the fog of war.',
     icon: FogLabyrinthIcon,
     accent: 'violet',
+    skills: ['spatial', 'observation'],
   },
   {
     id: 'glyph-match',
@@ -136,6 +153,7 @@ export const GAMES: Game[] = [
     tagline: 'Flip cards and pair matching glyph combinations.',
     icon: GlyphMatchIcon,
     accent: 'rose',
+    skills: ['observation', 'memory'],
   },
 ]
 

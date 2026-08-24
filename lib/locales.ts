@@ -49,6 +49,14 @@ export const dictionaries = {
       math: 'Math',
       spatial: 'Spatial',
       observation: 'Observation',
+      speed: 'Speed',
+      memory: 'Memory'
+    },
+    skills: {
+      logic: 'Logic',
+      math: 'Math',
+      spatial: 'Spatial',
+      observation: 'Observation',
       speed: 'Speed'
     }
   },
@@ -100,6 +108,14 @@ export const dictionaries = {
       cognitiveProfile: 'Hồ sơ nhận thức',
       logic: 'Logic',
       math: 'Tính toán',
+      spatial: 'Không gian',
+      observation: 'Quan sát',
+      speed: 'Tốc độ',
+      memory: 'Trí nhớ'
+    },
+    skills: {
+      logic: 'Logic',
+      math: 'Toán học',
       spatial: 'Không gian',
       observation: 'Quan sát',
       speed: 'Tốc độ'
