@@ -120,6 +120,7 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
         <div className="flex flex-wrap gap-3">
           {displayedTags.map(tag => {
             const isUnlocked = unlockedTags.includes(tag.id)
+            if (tag.isSecret && !isUnlocked) return null;
             const isEquipped = localEquipped.includes(tag.id)
             
             const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;

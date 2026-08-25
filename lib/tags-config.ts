@@ -124,7 +124,17 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
   'survivor': { id: 'survivor', nameKey: 'tags.survivor.name', descriptionKey: 'tags.survivor.desc', rarity: 'elite', icon: '🔦', conditionType: 'fog_labyrinth_wins', targetValue: 20 },
   'polymath': { id: 'polymath', nameKey: 'tags.polymath.name', descriptionKey: 'tags.polymath.desc', rarity: 'elite', icon: '🧠', conditionType: 'all_games_played', targetValue: 1 },
   'veteran': { id: 'veteran', nameKey: 'tags.veteran.name', descriptionKey: 'tags.veteran.desc', rarity: 'elite', icon: '🏅', conditionType: 'total_wins', targetValue: 100 },
-  'flawless': { id: 'flawless', nameKey: 'tags.flawless.name', descriptionKey: 'tags.flawless.desc', rarity: 'mythic', icon: '✨', conditionType: 'flawless_streak', targetValue: 10 }
+  'flawless': { id: 'flawless', nameKey: 'tags.flawless.name', descriptionKey: 'tags.flawless.desc', rarity: 'mythic', icon: '✨', conditionType: 'flawless_streak', targetValue: 10 },
+  'pioneer': {
+    id: 'pioneer',
+    nameKey: 'tags.pioneer', 
+    descriptionKey: 'tags.pioneerDesc', 
+    icon: 'Sparkles', 
+    rarity: 'mythic', 
+    conditionType: 'manual_grant', 
+    targetValue: 1,
+    isSecret: true,
+  }
 };
 
 // Helper function to easily get an array of tags for listing UI

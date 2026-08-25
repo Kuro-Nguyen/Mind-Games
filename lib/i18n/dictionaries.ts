@@ -343,7 +343,9 @@ export const dictionaries = {
       survivor: { name: 'Survivor', desc: 'Win 20 Fog Labyrinth games.' },
       polymath: { name: 'Polymath', desc: 'Win at least 1 game in all modes.' },
       veteran: { name: 'Veteran', desc: 'Achieve 100 total wins.' },
-      flawless: { name: 'Flawless', desc: 'Win 10 games in a row without errors.' }
+      flawless: { name: 'Flawless', desc: 'Win 10 games in a row without errors.' },
+      pioneer: 'Pioneer',
+      pioneerDesc: 'Awarded to the legendary first explorers.'
     },
     event: {
       midAutumn: {
@@ -704,7 +706,9 @@ export const dictionaries = {
       survivor: { name: 'Kẻ Sinh Tồn', desc: 'Thắng 20 ván Fog Labyrinth.' },
       polymath: { name: 'Học Giả', desc: 'Thắng ít nhất 1 ván ở tất cả các trò chơi.' },
       veteran: { name: 'Lão Tướng', desc: 'Đạt tổng cộng 100 ván thắng.' },
-      flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp không mắc lỗi.' }
+      flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp không mắc lỗi.' },
+      pioneer: 'Tiên Phong',
+      pioneerDesc: 'Dành tặng những người mở đường huyền thoại.'
     },
     event: {
       midAutumn: {

@@ -2,6 +2,7 @@ import { PLAYER_TAGS } from '@/lib/tags-config';
 import { cn } from '@/lib/utils';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { useLanguage } from '@/components/language-provider';
+import { Sparkles } from 'lucide-react';
 
 interface PlayerTagProps {
   tagId: string;
@@ -54,8 +55,8 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger className="cursor-help border-none bg-transparent p-0">
-          <div className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-medium cursor-help transition-all", rarityClasses, className)}>
-            <span>{tag.icon}</span>
+          <div className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-medium cursor-help transition-all", rarityClasses, tag.id === 'pioneer' && "animate-pulse bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-blue-100 shadow-[0_0_15px_rgba(30,58,138,0.7)] border border-blue-500/40", className)}>
+            <span>{tag.icon === 'Sparkles' ? <Sparkles className="w-3 h-3" /> : tag.icon}</span>
             <span>{tagName}</span>
           </div>
         </TooltipTrigger>
