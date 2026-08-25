@@ -130,7 +130,7 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
         total_games: 1,
         pvp_wins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
         ...(isWin && matchData.gameId === 'sudoku' && matchData.difficulty === 'Extreme' ? { sudoku_extreme_wins: 1 } : {}),
-        ...(isWin && matchData.gameId === 'mid-autumn-event' ? { event_mid_autumn: 1 } : {})
+        ...(isWin && matchData.gameId === 'event_mid_autumn' ? { event_mid_autumn: 1 } : {})
       }
     }
     await setDoc(userDocRef, initialStats)

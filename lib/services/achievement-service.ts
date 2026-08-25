@@ -40,7 +40,7 @@ export async function processGameCompletion(params: CompletionParams) {
     newStats.sudoku_extreme_wins = (newStats.sudoku_extreme_wins || 0) + 1
   }
 
-  if (isWin && gameId === 'mid-autumn-event') {
+  if (isWin && gameId === 'event_mid_autumn') {
     newStats.event_mid_autumn = (newStats.event_mid_autumn || 0) + 1
   }
 

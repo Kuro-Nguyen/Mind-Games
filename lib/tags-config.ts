@@ -57,7 +57,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     rarity: 'event',
     icon: '🥮',
     conditionType: 'event_mid_autumn',
-    targetValue: 5,
+    targetValue: 1,
   },
   'speed_demon': {
     id: 'speed_demon',

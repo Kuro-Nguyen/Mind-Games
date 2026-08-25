@@ -151,7 +151,7 @@ export function MidAutumnEvent() {
       // Grand finale
       processGameCompletion({
         userId: user.uid,
-        gameId: 'mid-autumn-event',
+        gameId: 'event_mid_autumn',
         mode: 'solo',
         isWin: true
       }).then((res) => {
@@ -173,7 +173,8 @@ export function MidAutumnEvent() {
   }
 
   const handleReturnHome = () => {
-    router.push('/profile')
+    // Force a full page reload to ensure Firebase auth state and unlocked tags are fully synchronized
+    window.location.href = '/profile'
   }
 
   return (
