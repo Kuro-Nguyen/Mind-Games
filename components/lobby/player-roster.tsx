@@ -4,6 +4,7 @@ import { Crown, Check, UserPlus, Swords } from 'lucide-react'
 import type { PlayerInfo } from '@/lib/use-lobby'
 import { useLanguage } from '@/components/language-provider'
 import Image from 'next/image'
+import { PlayerTag } from '@/components/ui/player-tag'
 
 interface PlayerRosterProps {
   host: PlayerInfo | null
@@ -50,6 +51,13 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
                 )}
               </div>
               <p className="mt-4 text-base font-bold text-foreground">{host.displayName}</p>
+              {host.equippedTags && host.equippedTags.length > 0 && (
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-2 mb-1">
+                  {host.equippedTags.map((tagId) => (
+                    <PlayerTag key={tagId} tagId={tagId} />
+                  ))}
+                </div>
+              )}
               {host.isReady ? (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -100,6 +108,13 @@ export function PlayerRoster({ host, guest }: PlayerRosterProps) {
                 )}
               </div>
               <p className="mt-4 text-base font-bold text-foreground">{guest.displayName}</p>
+              {guest.equippedTags && guest.equippedTags.length > 0 && (
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-2 mb-1">
+                  {guest.equippedTags.map((tagId) => (
+                    <PlayerTag key={tagId} tagId={tagId} />
+                  ))}
+                </div>
+              )}
               {guest.isReady ? (
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />

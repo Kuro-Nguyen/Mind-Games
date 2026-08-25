@@ -41,7 +41,9 @@ export const dictionaries = {
       opponent: 'Opponent',
       date: 'Date',
       noMatches: 'No recent matches found. Start playing to build your stats!',
-      na: 'N/A'
+      na: 'N/A',
+      showMore: 'Show more',
+      showLess: 'Show less'
     },
     radar: {
       cognitiveProfile: 'Cognitive Profile',
@@ -58,6 +60,89 @@ export const dictionaries = {
       spatial: 'Spatial',
       observation: 'Observation',
       speed: 'Speed'
+    },
+    tags: {
+      inventory: 'Tag Inventory',
+      equipped: 'Equipped (Max 3)',
+      collection: 'Collection',
+      emptySlot: '[ Empty Slot ]',
+      saveChanges: 'Save Changes',
+      initiate: {
+        name: 'Initiate',
+        description: 'Completed your first puzzle.'
+      },
+      devoted: {
+        name: 'Devoted',
+        description: 'Played 50 matches.'
+      },
+      challenger: {
+        name: 'Challenger',
+        description: 'Won 10 PvP matches.'
+      },
+      gladiator: {
+        name: 'Gladiator',
+        description: 'Won 50 PvP matches.'
+      },
+      sudokuMind: {
+        name: 'Sudoku Mind',
+        description: 'Beat Sudoku on Extreme.'
+      },
+      mooncakeArtisan: {
+        name: 'Mooncake Artisan',
+        description: 'Completed the Mid-Autumn Event.'
+      },
+      speed_demon: {
+        name: 'Speed Demon',
+        desc: 'Win 10 games in under 1 minute.'
+      },
+      deminer: {
+        name: 'Deminer',
+        desc: 'Win 15 Minesweeper games.'
+      },
+      light_up_illuminator: {
+        name: 'Illuminator',
+        desc: 'Win 20 Light-up games.'
+      },
+      chemistry: {
+        name: 'Chemistry',
+        desc: 'Win 20 Water-sort games.'
+      },
+      architect: {
+        name: 'Architect',
+        desc: 'Win 20 Bridge or Shikaku games.'
+      },
+      unstoppable: {
+        name: 'Unstoppable',
+        desc: 'Achieve a 10-game PvP win streak.'
+      },
+      scout_troop: { name: 'Scout Troop', desc: 'Win 20 Tents & Trees games.' },
+      nobility: { name: 'Nobility', desc: 'Win 20 Queens games.' },
+      mathematician: { name: 'Mathematician', desc: 'Win 20 Kakuro games.' },
+      equilibrium: { name: 'Equilibrium', desc: 'Win 20 Futoshiki games.' },
+      pathfinder: { name: 'Pathfinder', desc: 'Win 20 Shift Maze games.' },
+      cryptographer: { name: 'Cryptographer', desc: 'Win 20 Glyph Match games.' },
+      hacker: { name: 'Hacker', desc: 'Win 20 Binairo games.' },
+      plumber: { name: 'Plumber', desc: 'Win 20 Pipes games.' },
+      survivor: { name: 'Survivor', desc: 'Win 20 Fog Labyrinth games.' },
+      polymath: { name: 'Polymath', desc: 'Win at least 1 game in all modes.' },
+      veteran: { name: 'Veteran', desc: 'Achieve 100 total wins.' },
+      flawless: { name: 'Flawless', desc: 'Win 10 games in a row without errors.' }
+    },
+    event: {
+      midAutumn: {
+        title: '🌙 Mid-Autumn Festival 🥮',
+        description: 'Beat 5 challenges pushing Mooncakes onto jade plates to earn the exclusive "Mooncake Artisan" tag!',
+        playNow: 'Play Now',
+        bannerTitle: '🏮 Event: Mid-Autumn Festival',
+        bannerDesc: 'Join now to claim a limited title tag!',
+        level: 'Level',
+        restartLevel: 'Restart Level',
+        nextLevel: 'Next Level',
+        completed: 'Completed!',
+        completedDesc: 'The Jade Rabbit has cleared the mooncakes!',
+        newAchievement: 'New Achievement:',
+        returnProfile: 'Return to Profile'
+      }
     }
   },
   vi: {
@@ -102,7 +187,9 @@ export const dictionaries = {
       opponent: 'Đối thủ',
       date: 'Ngày',
       noMatches: 'Chưa có trận nào. Hãy bắt đầu chơi để xây dựng thống kê!',
-      na: 'N/A'
+      na: 'N/A',
+      showMore: 'Xem thêm',
+      showLess: 'Thu gọn'
     },
     radar: {
       cognitiveProfile: 'Hồ sơ nhận thức',
@@ -119,6 +206,89 @@ export const dictionaries = {
       spatial: 'Không gian',
       observation: 'Quan sát',
       speed: 'Tốc độ'
+    },
+    tags: {
+      inventory: 'Kho Thẻ',
+      equipped: 'Đang Trang Bị (Tối đa 3)',
+      collection: 'Bộ Sưu Tập',
+      emptySlot: '[ Trống ]',
+      saveChanges: 'Lưu thay đổi',
+      initiate: {
+        name: 'Tân binh',
+        description: 'Hoàn thành câu đố đầu tiên.'
+      },
+      devoted: {
+        name: 'Tận tụy',
+        description: 'Đã chơi 50 trận.'
+      },
+      challenger: {
+        name: 'Kẻ thách thức',
+        description: 'Thắng 10 trận PvP.'
+      },
+      gladiator: {
+        name: 'Đấu sĩ',
+        description: 'Thắng 50 trận PvP.'
+      },
+      sudokuMind: {
+        name: 'Bậc thầy Sudoku',
+        description: 'Chiến thắng Sudoku chế độ Cực khó.'
+      },
+      mooncakeArtisan: {
+        name: 'Nghệ Nhân Bánh',
+        description: 'Hoàn thành sự kiện Trung Thu.'
+      },
+      speed_demon: {
+        name: 'Tốc Chiến',
+        desc: 'Thắng 10 ván chơi bất kỳ dưới 1 phút.'
+      },
+      deminer: {
+        name: 'Gỡ Mìn',
+        desc: 'Thắng 15 ván Minesweeper.'
+      },
+      light_up_illuminator: {
+        name: 'Thợ Ánh Sáng',
+        desc: 'Thắng 20 ván Light-up.'
+      },
+      chemistry: {
+        name: 'Hóa Học',
+        desc: 'Thắng 20 ván Water-sort.'
+      },
+      architect: {
+        name: 'Kiến Trúc Sư',
+        desc: 'Thắng 20 ván Bridge hoặc Shikaku.'
+      },
+      unstoppable: {
+        name: 'Bất Bại',
+        desc: 'Đạt chuỗi thắng 10 trận PvP liên tiếp.'
+      },
+      scout_troop: { name: 'Hướng Đạo Sinh', desc: 'Thắng 20 ván Tents & Trees.' },
+      nobility: { name: 'Quý Tộc', desc: 'Thắng 20 ván Queens.' },
+      mathematician: { name: 'Toán Học Gia', desc: 'Thắng 20 ván Kakuro.' },
+      equilibrium: { name: 'Cân Bằng', desc: 'Thắng 20 ván Futoshiki.' },
+      pathfinder: { name: 'Người Mở Đường', desc: 'Thắng 20 ván Shift Maze.' },
+      cryptographer: { name: 'Chuyên Gia Mật Mã', desc: 'Thắng 20 ván Glyph Match.' },
+      hacker: { name: 'Hacker', desc: 'Thắng 20 ván Binairo.' },
+      plumber: { name: 'Thợ Ống Nước', desc: 'Thắng 20 ván Pipes.' },
+      survivor: { name: 'Kẻ Sinh Tồn', desc: 'Thắng 20 ván Fog Labyrinth.' },
+      polymath: { name: 'Học Giả', desc: 'Thắng ít nhất 1 ván ở tất cả các trò chơi.' },
+      veteran: { name: 'Lão Tướng', desc: 'Đạt tổng cộng 100 ván thắng.' },
+      flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp không mắc lỗi.' }
+    },
+    event: {
+      midAutumn: {
+        title: '🌙 Phá Cỗ Trăng Rằm 🥮',
+        description: 'Vượt qua 5 thử thách đẩy bánh Trung Thu vào khay ngọc để nhận danh hiệu độc quyền "Nghệ Nhân Bánh"!',
+        playNow: 'Chơi Ngay',
+        bannerTitle: '🏮 Sự kiện: Phá Cỗ Trăng Rằm',
+        bannerDesc: 'Tham gia ngay để nhận Thẻ danh hiệu giới hạn!',
+        level: 'Màn',
+        restartLevel: 'Chơi lại màn này',
+        nextLevel: 'Qua màn tiếp theo',
+        completed: 'Hoàn thành!',
+        completedDesc: 'Thỏ Ngọc đã dọn xong bánh!',
+        newAchievement: 'Thành tựu mới:',
+        returnProfile: 'Trở về Hồ Sơ'
+      }
     }
   }
 }

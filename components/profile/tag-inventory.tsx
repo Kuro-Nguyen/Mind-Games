@@ -1,0 +1,154 @@
+'use client'
+
+import { useState } from 'react'
+import { doc, updateDoc } from 'firebase/firestore'
+import { firestore } from '@/lib/firebase'
+import { PLAYER_TAGS, getAllTags } from '@/lib/tags-config'
+import { PlayerTag } from '@/components/ui/player-tag'
+import type { UserStats } from '@/lib/services/user-stats'
+import { X, Loader2, Check } from 'lucide-react'
+import { useLanguage } from '@/components/language-provider'
+
+interface TagInventoryProps {
+  userId: string
+  userStats: UserStats
+}
+
+export function TagInventory({ userId, userStats }: TagInventoryProps) {
+  const { t } = useLanguage()
+  const [localEquipped, setLocalEquipped] = useState<string[]>(userStats.equippedTags || [])
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveSuccess, setSaveSuccess] = useState(false)
+
+  const [isExpanded, setIsExpanded] = useState(false)
+  const INITIAL_LIMIT = 8
+
+  const unlockedTags = userStats.unlockedTags || []
+  
+  const allTags = getAllTags()
+  const sortedTags = [...allTags].sort((a, b) => {
+    const aUnlocked = unlockedTags.includes(a.id) ? 1 : 0
+    const bUnlocked = unlockedTags.includes(b.id) ? 1 : 0
+    // Unlocked first
+    if (aUnlocked !== bUnlocked) return bUnlocked - aUnlocked
+    // Then sort by rarity or name (placeholder logic)
+    const nameA = t(a.nameKey) || a.id
+    const nameB = t(b.nameKey) || b.id
+    return nameA.localeCompare(nameB)
+  })
+
+  const displayedTags = isExpanded ? sortedTags : sortedTags.slice(0, INITIAL_LIMIT)
+  const hasMoreTags = sortedTags.length > INITIAL_LIMIT
+
+  const handleEquip = (tagId: string) => {
+    if (!unlockedTags.includes(tagId)) return
+    if (localEquipped.includes(tagId)) return
+    if (localEquipped.length >= 3) return // Max 3 tags
+    setLocalEquipped([...localEquipped, tagId])
+    setSaveSuccess(false)
+  }
+
+  const handleUnequip = (tagId: string) => {
+    setLocalEquipped(localEquipped.filter(id => id !== tagId))
+    setSaveSuccess(false)
+  }
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    setSaveSuccess(false)
+    try {
+      const userRef = doc(firestore, 'users', userId)
+      await updateDoc(userRef, {
+        equippedTags: localEquipped
+      })
+      setSaveSuccess(true)
+      setTimeout(() => setSaveSuccess(false), 3000)
+    } catch (error) {
+      console.error('Failed to save equipped tags', error)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const hasChanges = JSON.stringify(localEquipped) !== JSON.stringify(userStats.equippedTags || [])
+
+  return (
+    <div className="flex flex-col gap-8 rounded-xl border border-border bg-card p-6 shadow-sm">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold tracking-tight text-foreground">{t('tags.inventory')}</h2>
+        {hasChanges && (
+          <button 
+            onClick={handleSave} 
+            disabled={isSaving}
+            className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            {isSaving ? <Loader2 className="size-4 animate-spin" /> : (saveSuccess ? <Check className="size-4" /> : t('tags.saveChanges'))}
+          </button>
+        )}
+      </div>
+
+      {/* SECTION 1: EQUIPPED SLOTS */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.equipped')}</h3>
+        <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-muted/30 p-4">
+          {[0, 1, 2].map(index => {
+            const tagId = localEquipped[index]
+            return (
+              <div key={index} className="flex h-10 min-w-[120px] items-center justify-center rounded-full border border-dashed border-border/60 bg-background/50">
+                {tagId ? (
+                  <div className="group relative flex items-center">
+                    <PlayerTag tagId={tagId} />
+                    <button
+                      onClick={() => handleUnequip(tagId)}
+                      className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-xs font-medium text-muted-foreground/60">{t('tags.emptySlot')}</span>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* SECTION 2: THE COLLECTION */}
+      <div className="space-y-4">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.collection')}</h3>
+        <div className="flex flex-wrap gap-3">
+          {displayedTags.map(tag => {
+            const isUnlocked = unlockedTags.includes(tag.id)
+            const isEquipped = localEquipped.includes(tag.id)
+            
+            return (
+              <div 
+                key={tag.id}
+                onClick={() => handleEquip(tag.id)}
+                className={`
+                  transition-all
+                  ${!isUnlocked ? 'opacity-50 grayscale cursor-not-allowed' : 'cursor-pointer hover:scale-105'}
+                  ${isEquipped ? 'ring-2 ring-primary ring-offset-2 ring-offset-background rounded-full' : ''}
+                `}
+              >
+                <PlayerTag tagId={tag.id} />
+              </div>
+            )
+          })}
+        </div>
+        
+        {hasMoreTags && (
+          <div className="flex justify-center mt-4">
+            <button 
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-4 py-2 bg-secondary/30 hover:bg-secondary/50 rounded-full"
+            >
+              {isExpanded ? t('profile.showLess') : t('profile.showMore')}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

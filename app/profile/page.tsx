@@ -13,16 +13,15 @@ import type { UserStats } from '@/lib/services/user-stats'
 
 import { SkillRadarChart } from '@/components/profile/skill-radar-chart'
 import { EditProfileModal } from '@/components/profile/edit-profile-modal'
-import { useUserSettings } from '@/hooks/useUserSettings'
-import { dictionaries } from '@/lib/locales'
+import { TagInventory } from '@/components/profile/tag-inventory'
+import { useLanguage } from '@/components/language-provider'
 
 export default function ProfilePage() {
   const { user, isLoading, reloadUser } = useAuth()
   const router = useRouter()
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [userStats, setUserStats] = useState<UserStats | null>(null)
-  const { settings } = useUserSettings()
-  const dict = dictionaries[settings.language].profile
+  const { t } = useLanguage()
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -35,7 +34,14 @@ export default function ProfilePage() {
     const userDocRef = doc(firestore, 'users', user.uid)
     const unsubscribe = onSnapshot(userDocRef, (snap) => {
       if (snap.exists()) {
-        setUserStats(snap.data() as UserStats)
+        const data = snap.data() as UserStats
+        const userProfile: UserStats = {
+          ...data,
+          unlockedTags: data.unlockedTags || [],
+          equippedTags: data.equippedTags || [],
+          stats: data.stats || { totalGamesPlayed: 0, pvpWins: 0 },
+        }
+        setUserStats(userProfile)
       } else {
         setUserStats(null)
       }
@@ -72,7 +78,7 @@ export default function ProfilePage() {
         <div className="mb-8 flex items-center gap-4">
           <Link href="/" className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="mr-1 size-4" />
-            {dict.backToHome}
+            {t('profile.backToHome')}
           </Link>
         </div>
 
@@ -93,23 +99,28 @@ export default function ProfilePage() {
               onClick={() => setEditModalOpen(true)}
             >
               <Edit3 className="size-4" />
-              {dict.editProfile}
+              {t('profile.editProfile')}
             </button>
           </div>
         </section>
 
+        {/* Tag Inventory Section */}
+        <section className="mb-12">
+          {userStats && <TagInventory userId={user.uid} userStats={userStats} />}
+        </section>
+
         {/* Stats Section */}
         <section className="mb-12">
-          <h2 className="mb-4 text-lg font-semibold tracking-tight">{dict.gameStats}</h2>
+          <h2 className="mb-4 text-lg font-semibold tracking-tight">{t('profile.gameStats')}</h2>
           <div className="grid gap-6 md:grid-cols-3">
             <div className="md:col-span-1">
-              <SkillRadarChart stats={userStats || undefined} language={settings.language} />
+              <SkillRadarChart stats={userStats || undefined} />
             </div>
             <div className="md:col-span-2 flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard icon={<Swords className="size-5 text-blue-500" />} title={dict.matchesPlayed} value={matchesPlayed.toString()} />
-                <StatCard icon={<Trophy className="size-5 text-yellow-500" />} title={dict.pvpWinRate} value={`${pvpWinRate}%`} />
-                <StatCard icon={<Timer className="size-5 text-green-500" />} title={dict.bestTime} value={dict.na} />
+                <StatCard icon={<Swords className="size-5 text-blue-500" />} title={t('profile.matchesPlayed')} value={matchesPlayed.toString()} />
+                <StatCard icon={<Trophy className="size-5 text-yellow-500" />} title={t('profile.pvpWinRate')} value={`${pvpWinRate}%`} />
+                <StatCard icon={<Timer className="size-5 text-green-500" />} title={t('profile.bestTime')} value={t('profile.na')} />
               </div>
             </div>
           </div>
@@ -117,24 +128,24 @@ export default function ProfilePage() {
 
         {/* Match History Section */}
         <section>
-          <h2 className="mb-4 text-lg font-semibold tracking-tight">{dict.recentMatches}</h2>
+          <h2 className="mb-4 text-lg font-semibold tracking-tight">{t('profile.recentMatches')}</h2>
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-border bg-muted/50">
                   <tr>
-                    <th className="p-4 font-medium text-muted-foreground">{dict.game}</th>
-                    <th className="p-4 font-medium text-muted-foreground">{dict.mode}</th>
-                    <th className="p-4 font-medium text-muted-foreground">{dict.result}</th>
-                    <th className="p-4 font-medium text-muted-foreground">{dict.opponent}</th>
-                    <th className="p-4 font-medium text-muted-foreground">{dict.date}</th>
+                    <th className="p-4 font-medium text-muted-foreground">{t('profile.table.game')}</th>
+                    <th className="p-4 font-medium text-muted-foreground">{t('profile.table.mode')}</th>
+                    <th className="p-4 font-medium text-muted-foreground">{t('profile.table.result')}</th>
+                    <th className="p-4 font-medium text-muted-foreground">{t('profile.table.opponent')}</th>
+                    <th className="p-4 font-medium text-muted-foreground">{t('profile.table.date')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {recentMatches.length === 0 && (
                     <tr>
                       <td colSpan={5} className="p-8 text-center text-muted-foreground">
-                        {dict.noMatches}
+                        {t('profile.noMatches')}
                       </td>
                     </tr>
                   )}
@@ -156,6 +167,7 @@ export default function ProfilePage() {
             </div>
           </div>
         </section>
+
       </div>
 
       <EditProfileModal 

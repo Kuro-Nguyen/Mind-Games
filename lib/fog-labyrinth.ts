@@ -246,7 +246,7 @@ export function movePlayer(state: FogState, direction: 'up' | 'down' | 'left' | 
 
   // Door logic
   if (targetCell.type === 'door') {
-    if (inventory.keys > 0) {
+    if ((inventory?.keys || 0) > 0) {
       // Consume key, open door
       const newGrid = grid.map(row => [...row])
       newGrid[r][c] = { ...targetCell, type: 'path' }
@@ -254,7 +254,7 @@ export function movePlayer(state: FogState, direction: 'up' | 'down' | 'left' | 
         ...state,
         grid: newGrid,
         player: { r, c },
-        inventory: { ...inventory, keys: inventory.keys - 1 }
+        inventory: { ...inventory, keys: (inventory?.keys || 0) - 1 }
       }
     } else {
       // Blocked
@@ -270,7 +270,7 @@ export function movePlayer(state: FogState, direction: 'up' | 'down' | 'left' | 
       ...state,
       grid: newGrid,
       player: { r, c },
-      inventory: { ...inventory, keys: inventory.keys + 1 }
+      inventory: { ...inventory, keys: (inventory?.keys || 0) + 1 }
     }
   }
 

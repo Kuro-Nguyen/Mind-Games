@@ -28,6 +28,8 @@ import {
   off,
   serverTimestamp,
 } from 'firebase/database'
+import { firestore } from '@/lib/firebase'
+import { doc, getDoc } from 'firebase/firestore'
 
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
@@ -54,6 +56,7 @@ export interface PlayerInfo {
   displayName: string
   avatarInitial: string
   photoURL?: string
+  equippedTags?: string[]
   isReady: boolean
 }
 
@@ -61,6 +64,7 @@ export interface PlayerInfo {
 interface PlayerNode {
   displayName: string
   photoURL?: string
+  equippedTags?: string[]
   isHost: boolean
   isReady: boolean
   online: boolean
@@ -143,6 +147,7 @@ export function useLobby(roomCode: string): LobbyState {
       displayName: node.displayName || 'Player',
       avatarInitial: (node.displayName || 'P')[0].toUpperCase(),
       photoURL: node.photoURL,
+      equippedTags: node.equippedTags || [],
       isReady: node.isReady ?? false,
     }
   }
@@ -170,6 +175,16 @@ export function useLobby(roomCode: string): LobbyState {
         user.email?.split('@')[0] ||
         'Player'
       myDisplayNameRef.current = displayName
+      
+      let equippedTags: string[] = []
+      try {
+        const userDocSnap = await getDoc(doc(firestore, 'users', user.uid))
+        if (userDocSnap.exists()) {
+          equippedTags = userDocSnap.data().equippedTags || []
+        }
+      } catch (e) {
+        console.error("Failed to fetch equippedTags", e)
+      }
 
       // a) Check if room already exists
       const metaSnap = await get(metadataRef())
@@ -196,6 +211,7 @@ export function useLobby(roomCode: string): LobbyState {
             [user.uid]: {
               displayName,
               photoURL: user.photoURL || null,
+              equippedTags,
               isHost: true,
               isReady: false,
               online: true,
@@ -223,6 +239,7 @@ export function useLobby(roomCode: string): LobbyState {
         await update(playerRef(user.uid), {
           displayName,
           photoURL: user.photoURL || null, // null removes it if undefined
+          equippedTags,
           isHost: currentIsHost,
           online: true,
         })

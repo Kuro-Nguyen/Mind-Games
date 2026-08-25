@@ -28,6 +28,13 @@ export interface UserStats {
     opponent: string
     date: string
   }>
+  unlockedTags?: string[]
+  equippedTags?: string[]
+  stats?: {
+    totalGamesPlayed: number
+    pvpWins: number
+    [key: string]: number
+  }
 }
 
 /**
@@ -78,6 +85,8 @@ function getDifficultyMultiplier(difficulty: string) {
   }
 }
 
+import { processGameCompletion } from './achievement-service'
+
 export async function recordMatchResult(userId: string, matchData: MatchData) {
   if (!userId) return
 
@@ -114,13 +123,19 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
       observationXP: weights.observation * totalXP,
       speedXP: weights.speed * totalXP,
       memoryXP: weights.memory * totalXP,
-      recentMatches: [matchSummary]
+      recentMatches: [matchSummary],
+      unlockedTags: [],
+      equippedTags: [],
+      stats: {
+        total_games: 1,
+        pvp_wins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
+        ...(isWin && matchData.gameId === 'sudoku' && matchData.difficulty === 'Extreme' ? { sudoku_extreme_wins: 1 } : {}),
+        ...(isWin && matchData.gameId === 'mid-autumn-event' ? { event_mid_autumn: 1 } : {})
+      }
     }
     await setDoc(userDocRef, initialStats)
   } else {
     // Ensure recentMatches array doesn't exceed 10 items.
-    // In a production app with high throughput, a subcollection for matches might be better,
-    // but for this scale, reading the array, unshifting, slicing, and writing back is fine.
     const currentData = userDocSnap.data() as UserStats
     const currentHistory = currentData.recentMatches || []
     
@@ -146,4 +161,23 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
 
     await updateDoc(userDocRef, updates)
   }
+
+  // Fire achievement engine
+  const { newlyUnlockedTags } = await processGameCompletion({
+    userId,
+    gameId: matchData.gameId,
+    mode: matchData.mode,
+    difficulty: matchData.difficulty,
+    isWin
+  })
+
+  if (newlyUnlockedTags.length > 0) {
+    // Optionally fire a window event for the UI to pick up
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newlyUnlockedTags }))
+    }
+  }
+
+  return { newlyUnlockedTags }
 }
+

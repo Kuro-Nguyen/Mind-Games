@@ -99,7 +99,13 @@ export function EditProfileModal({
             spatialXP: 0,
             observationXP: 0,
             speedXP: 0,
-            recentMatches: []
+            recentMatches: [],
+            unlockedTags: [],
+            equippedTags: [],
+            stats: {
+              totalGamesPlayed: 0,
+              pvpWins: 0,
+            }
           })
         }
       }

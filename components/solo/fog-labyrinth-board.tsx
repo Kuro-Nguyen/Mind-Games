@@ -152,18 +152,20 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
       <div className="w-full max-w-full overflow-x-auto touch-pan-x pb-4 scrollbar-hide flex justify-start md:justify-center">
         <div 
           className="mx-auto grid overflow-hidden rounded-lg border-2 border-border bg-card shrink-0"
-          style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, touchAction: 'none' }}
+          style={{ gridTemplateColumns: `repeat(${cols}, 40px)`, width: 'max-content', touchAction: 'none' }}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           {grid.map((rowCells, r) => 
             rowCells.map((cell, c) => {
-              const isVisible = Math.abs(player.r - r) <= 1 && Math.abs(player.c - c) <= 1
-              const isPlayerHere = player.r === r && player.c === c
+              const pr = player?.r ?? -1;
+              const pc = player?.c ?? -1;
+              const isVisible = Math.abs(pr - r) <= 1 && Math.abs(pc - c) <= 1;
+              const isPlayerHere = pr === r && pc === c;
               
               if (!isVisible) {
                 return (
-                  <div key={`${r}-${c}`} className="w-full h-full bg-black shrink-0 aspect-square min-w-[2rem] min-h-[2rem]" />
+                  <div key={`${r}-${c}`} className="w-[40px] h-[40px] bg-black shrink-0" />
                 )
               }
 
@@ -175,7 +177,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
                 <div 
                   key={`${r}-${c}`} 
                   className={cn(
-                    "shrink-0 aspect-square min-w-[2rem] min-h-[2rem] relative w-full h-full flex items-center justify-center",
+                    "w-[40px] h-[40px] shrink-0 relative flex items-center justify-center",
                     bgClass,
                     cell.type === 'wall' && "border border-slate-900/50"
                   )}
@@ -207,7 +209,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
       <div className="mt-4 flex flex-col items-center gap-4 text-sm font-medium text-muted-foreground">
         <div className="flex items-center gap-2">
           <KeyIcon className="w-4 h-4 text-amber-400" />
-          <span>x {state.inventory.keys}</span>
+          <span>x {state.inventory?.keys || 0}</span>
         </div>
         <p className="hidden md:block">Use Arrow Keys, WASD, or Swipe to move.</p>
       </div>
@@ -218,7 +220,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
         <button
           onClick={() => !disabled && onStateChange(movePlayer(state, 'up'))}
           disabled={disabled}
-          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
           aria-label="Move up"
         >
           <ArrowUpIcon className="h-6 w-6" />
@@ -229,7 +231,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
           <button
             onClick={() => !disabled && onStateChange(movePlayer(state, 'left'))}
             disabled={disabled}
-            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
             aria-label="Move left"
           >
             <ArrowLeftIcon className="h-6 w-6" />
@@ -242,7 +244,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
           <button
             onClick={() => !disabled && onStateChange(movePlayer(state, 'right'))}
             disabled={disabled}
-            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
             aria-label="Move right"
           >
             <ArrowRightIcon className="h-6 w-6" />
@@ -253,7 +255,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
         <button
           onClick={() => !disabled && onStateChange(movePlayer(state, 'down'))}
           disabled={disabled}
-          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform"
+          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
           aria-label="Move down"
         >
           <ArrowDownIcon className="h-6 w-6" />

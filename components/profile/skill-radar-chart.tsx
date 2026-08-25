@@ -10,10 +10,9 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { useTheme } from 'next-themes'
-import { dictionaries, Locale } from '@/lib/locales'
+import { useLanguage } from '@/components/language-provider'
 
 interface SkillRadarChartProps {
-  language?: Locale
   stats?: {
     logicXP: number
     mathXP: number
@@ -24,20 +23,20 @@ interface SkillRadarChartProps {
   }
 }
 
-export function SkillRadarChart({ stats, language = 'en' }: SkillRadarChartProps) {
+export function SkillRadarChart({ stats }: SkillRadarChartProps) {
   const { resolvedTheme } = useTheme()
-  const dict = dictionaries[language].radar
+  const { t } = useLanguage()
   
   // Calculate 0-100 score based on XP (e.g. 500 XP = 100 score)
   const calcScore = (xp: number = 0) => Math.min(100, Math.floor(Math.sqrt(xp) * 10))
 
   const chartData = [
-    { subject: dict.logic, A: calcScore(stats?.logicXP), fullMark: 100 },
-    { subject: dict.math, A: calcScore(stats?.mathXP), fullMark: 100 },
-    { subject: dict.spatial, A: calcScore(stats?.spatialXP), fullMark: 100 },
-    { subject: dict.observation, A: calcScore(stats?.observationXP), fullMark: 100 },
-    { subject: dict.speed, A: calcScore(stats?.speedXP), fullMark: 100 },
-    { subject: dict.memory, A: calcScore(stats?.memoryXP), fullMark: 100 },
+    { subject: t('profile.radar.logic'), A: calcScore(stats?.logicXP), fullMark: 100 },
+    { subject: t('profile.radar.calculation'), A: calcScore(stats?.mathXP), fullMark: 100 },
+    { subject: t('profile.radar.spatial'), A: calcScore(stats?.spatialXP), fullMark: 100 },
+    { subject: t('profile.radar.observation'), A: calcScore(stats?.observationXP), fullMark: 100 },
+    { subject: t('profile.radar.speed'), A: calcScore(stats?.speedXP), fullMark: 100 },
+    { subject: t('profile.radar.memory'), A: calcScore(stats?.memoryXP), fullMark: 100 },
   ]
   
   // Recharts sometimes struggles with CSS variables in SVG paths, so we use safe solid hex colors
@@ -49,7 +48,7 @@ export function SkillRadarChart({ stats, language = 'en' }: SkillRadarChartProps
   return (
     <div className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-border bg-card p-4 shadow-sm">
       <h3 className="mb-2 text-sm font-semibold tracking-tight text-muted-foreground w-full text-left">
-        {dict.cognitiveProfile}
+        {t('profile.cognitiveProfile')}
       </h3>
       <div className="h-[250px] w-full sm:h-[300px]">
         <ResponsiveContainer width="100%" height="100%">
