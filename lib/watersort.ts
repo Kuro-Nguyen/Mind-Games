@@ -19,15 +19,16 @@ const COLORS = [
 ]
 
 export function generateWaterSort(difficulty: string): WaterSortState {
+  const normalizedDiff = (difficulty || '').toLowerCase()
   let numColors = 3
   let numEmpty = 2
-  if (difficulty === 'Medium') {
+  if (normalizedDiff === 'medium') {
     numColors = 5
     numEmpty = 2
-  } else if (difficulty === 'Hard') {
+  } else if (normalizedDiff === 'hard') {
     numColors = 8
     numEmpty = 2
-  } else if (difficulty === 'Extreme') {
+  } else if (normalizedDiff === 'extreme') {
     numColors = 12
     numEmpty = 2
   }
