@@ -122,6 +122,8 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
             const isUnlocked = unlockedTags.includes(tag.id)
             const isEquipped = localEquipped.includes(tag.id)
             
+            const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;
+            
             return (
               <div 
                 key={tag.id}
@@ -132,7 +134,7 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
                   ${isEquipped ? 'ring-2 ring-primary ring-offset-2 ring-offset-background rounded-full' : ''}
                 `}
               >
-                <PlayerTag tagId={tag.id} />
+                <PlayerTag tagId={tag.id} isUnlocked={isUnlocked} currentValue={currentValue} />
               </div>
             )
           })}

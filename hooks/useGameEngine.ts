@@ -22,6 +22,7 @@ import {
 } from 'firebase/database'
 
 import { recordMatchResult } from '@/lib/services/user-stats'
+import { processGameCompletion } from '@/lib/services/achievement-service'
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
 import { generatePuzzle as generateShikaku, DIFFICULTIES as SHIKAKU_DIFFS } from '@/lib/shikaku'
@@ -282,6 +283,24 @@ export function useGameEngine<TState>({
       isWin: true,
       opponent: opponentRef.current?.displayName || 'Opponent'
     })
+
+    // --- ADD THIS BLOCK: Evaluate achievements & tags ---
+    processGameCompletion({
+      userId: user.uid,
+      gameId: currentGameType,
+      mode: 'pvp',
+      difficulty: difficulty || 'Medium',
+      isWin: true,
+      timeElapsed: 60,
+      errorsMade: 0,
+    }).then((res) => {
+      if (res && res.newlyUnlockedTags?.length > 0) {
+        window.dispatchEvent(
+          new CustomEvent('achievements-unlocked', { detail: res.newlyUnlockedTags })
+        )
+      }
+    }).catch(console.error)
+    // --------------------------------------------------
     
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchId, user?.uid, mode, gameType, difficulty])
@@ -625,6 +644,16 @@ export function useGameEngine<TState>({
                 isWin: false,
                 opponent: opponentRef.current?.displayName || 'Opponent'
               })
+
+              // --- ADD THIS BLOCK: Reset Streaks ---
+              processGameCompletion({
+                userId: user.uid,
+                gameId: currentGameType,
+                mode: 'pvp',
+                difficulty: difficulty || 'Medium',
+                isWin: false,
+              }).catch(console.error)
+              // -------------------------------------
             }
             break
           }
@@ -947,6 +976,24 @@ export function useGameEngine<TState>({
         timeSpent: timeElapsed,
         isWin: true,
       })
+
+      // --- ADD THIS BLOCK: Evaluate achievements & tags ---
+      processGameCompletion({
+        userId: user.uid,
+        gameId: actualGameType,
+        mode: 'solo',
+        difficulty: difficulty || 'Medium',
+        isWin: true,
+        timeElapsed: timeElapsed,
+        errorsMade: 0, // Set default to 0 for now
+      }).then((res) => {
+        if (res && res.newlyUnlockedTags?.length > 0) {
+          window.dispatchEvent(
+            new CustomEvent('achievements-unlocked', { detail: res.newlyUnlockedTags })
+          )
+        }
+      }).catch(console.error)
+      // --------------------------------------------------
     },
     [mode, user, gameType, difficulty]
   )

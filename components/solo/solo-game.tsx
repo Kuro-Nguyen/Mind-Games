@@ -1148,13 +1148,13 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <Link
+        <a
           href="/"
           className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <IconArrowLeft className="h-4 w-4" />
           {t('solo.backToCatalog')}
-        </Link>
+        </a>
 
         <div className="flex flex-col items-start gap-1">
           <h1 className="text-xl font-bold tracking-tight text-foreground leading-none">{gameTitle}</h1>

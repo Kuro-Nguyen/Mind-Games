@@ -6,9 +6,29 @@ import { useLanguage } from '@/components/language-provider';
 interface PlayerTagProps {
   tagId: string;
   className?: string;
+  isUnlocked?: boolean;
+  currentValue?: number;
 }
 
-export function PlayerTag({ tagId, className }: PlayerTagProps) {
+const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current: number, target: number, size?: number, strokeWidth?: number }) => {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = radius * 2 * Math.PI;
+  const safeCurrent = Math.min(current, target);
+  const percent = target > 0 ? (safeCurrent / target) * 100 : 0;
+  const offset = circumference - (percent / 100) * circumference;
+
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg className="transform -rotate-90 w-full h-full">
+        <circle cx={size/2} cy={size/2} r={radius} fill="transparent" stroke="currentColor" strokeWidth={strokeWidth} className="text-muted/20" />
+        <circle cx={size/2} cy={size/2} r={radius} fill="transparent" stroke="currentColor" strokeWidth={strokeWidth} strokeDasharray={circumference} strokeDashoffset={offset} className="text-green-500 transition-all duration-500 ease-out" />
+      </svg>
+      <span className="absolute text-[10px] font-bold">{safeCurrent}</span>
+    </div>
+  );
+};
+
+export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 0 }: PlayerTagProps) {
   const { t } = useLanguage();
   const tag = PLAYER_TAGS[tagId];
   if (!tag) return null;
@@ -41,7 +61,19 @@ export function PlayerTag({ tagId, className }: PlayerTagProps) {
         </TooltipTrigger>
         <TooltipContent>
           <p className="font-semibold">{tagName}</p>
-          <p className="text-sm text-muted-foreground">{tagDescription}</p>
+          <div className="flex items-center gap-4 mt-3 p-2.5 bg-muted/60 border border-border/50 rounded-lg">
+            <div className="flex-1">
+              <p className="text-sm font-medium text-foreground/90">{tagDescription}</p>
+            </div>
+            {!isUnlocked && tag.targetValue && tag.targetValue > 1 && (
+              <div className="flex-shrink-0 flex flex-col items-center">
+                <ProgressRing current={currentValue} target={tag.targetValue} />
+                <span className="text-[9px] text-muted-foreground mt-1">
+                  {currentValue} / {tag.targetValue}
+                </span>
+              </div>
+            )}
+          </div>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

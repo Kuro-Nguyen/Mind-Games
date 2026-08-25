@@ -27,24 +27,27 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
 
   if (!state?.tubes) return null
 
+  // Defensive check: Rehydrate any empty arrays stripped by database serialization
+  const safeTubes = Array.from(state.tubes || [], tube => tube || [])
+
   const handleTubeClick = (index: number) => {
     if (disabled) return
 
     if (selectedTube === null) {
-      if (state.tubes[index].length > 0) {
+      if (safeTubes[index].length > 0) {
         setSelectedTube(index)
       }
     } else {
       if (selectedTube === index) {
         setSelectedTube(null)
       } else {
-        const source = state.tubes[selectedTube]
-        const dest = state.tubes[index]
+        const source = safeTubes[selectedTube]
+        const dest = safeTubes[index]
 
         if (canPour(source, dest, state.capacity)) {
           const { newSource, newDest } = pour(source, dest, state.capacity)
 
-          const newTubes = [...state.tubes]
+          const newTubes = [...safeTubes]
           newTubes[selectedTube] = newSource
           newTubes[index] = newDest
 
@@ -58,7 +61,7 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
             onWin()
           }
         } else {
-          if (state.tubes[index].length > 0) {
+          if (safeTubes[index].length > 0) {
             setSelectedTube(index)
           } else {
             setSelectedTube(null)
@@ -85,7 +88,7 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
           disabled && "pointer-events-none opacity-50"
         )}
       >
-        {state.tubes.map((tube, i) => {
+        {safeTubes.map((tube, i) => {
           const isSelected = selectedTube === i
           return (
             <button
