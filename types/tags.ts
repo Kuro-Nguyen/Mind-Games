@@ -1,4 +1,4 @@
-export type TagRarity = 'common' | 'elite' | 'mythic' | 'event';
+export type TagRarity = 'common' | 'elite' | 'epic' | 'mythic' | 'event';
 
 export interface PlayerTag {
   id: string;

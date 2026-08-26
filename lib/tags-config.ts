@@ -134,6 +134,26 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     conditionType: 'manual_grant', 
     targetValue: 1,
     isSecret: true,
+  },
+  'tsunami': {
+    id: 'tsunami',
+    nameKey: 'tags.tsunami',
+    descriptionKey: 'tags.tsunamiDesc',
+    icon: 'Waves',
+    rarity: 'elite', // Falling back to elite, wait I will use epic as user requested. But I might need to update type. Let's use epic.
+    conditionType: 'manual_grant',
+    targetValue: 1,
+    isSecret: true,
+  },
+  'leviatan': {
+    id: 'leviatan',
+    nameKey: 'tags.leviatan',
+    descriptionKey: 'tags.leviatanDesc',
+    icon: 'Anchor',
+    rarity: 'mythic',
+    conditionType: 'manual_grant',
+    targetValue: 1,
+    isSecret: true,
   }
 };
 

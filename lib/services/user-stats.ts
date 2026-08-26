@@ -11,6 +11,7 @@ export interface MatchData {
 }
 
 export interface UserStats {
+  event_ocean_progress?: number; // Tracks levels 0 through 10
   totalMatches: number
   pvpWins: number
   totalPvpMatches: number
@@ -127,8 +128,8 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
       unlockedTags: [],
       equippedTags: [],
       stats: {
-        total_games: 1,
-        pvp_wins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
+        totalGamesPlayed: 1,
+        pvpWins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
         ...(isWin && matchData.gameId === 'sudoku' && matchData.difficulty === 'Extreme' ? { sudoku_extreme_wins: 1 } : {}),
         ...(isWin && matchData.gameId === 'event_mid_autumn' ? { event_mid_autumn: 1 } : {})
       }
