@@ -25,7 +25,13 @@ export const dictionaries = {
       newPassword: 'New Password',
       deleteConfirmTitle: 'Are you absolutely sure?',
       deleteConfirmDesc: 'This action cannot be undone. This will permanently delete your account, wipe all game statistics, and remove your data from our servers.',
-      deleteYes: 'Yes, delete my account'
+      deleteYes: 'Yes, delete my account',
+      feedback: {
+        sectionTitle: 'Feedback & Support',
+        itemTitle: 'Report Bug / Feedback',
+        description: 'Help us improve by reporting bugs or sharing your ideas.',
+        button: 'Report Issue'
+      }
     },
     profile: {
       backToHome: 'Back to Home',
@@ -177,7 +183,13 @@ export const dictionaries = {
       newPassword: 'Mật khẩu mới',
       deleteConfirmTitle: 'Bạn có chắc chắn không?',
       deleteConfirmDesc: 'Hành động này không thể hoàn tác. Nó sẽ xóa vĩnh viễn tài khoản của bạn, xóa tất cả thống kê trò chơi và xóa dữ liệu khỏi máy chủ.',
-      deleteYes: 'Có, xóa tài khoản của tôi'
+      deleteYes: 'Có, xóa tài khoản của tôi',
+      feedback: {
+        sectionTitle: 'Phản hồi & Hỗ trợ',
+        itemTitle: 'Báo cáo lỗi / Góp ý',
+        description: 'Giúp chúng tôi cải thiện trò chơi bằng cách báo cáo lỗi hoặc chia sẻ ý tưởng của bạn.',
+        button: 'Báo cáo'
+      }
     },
     profile: {
       backToHome: 'Về trang chủ',

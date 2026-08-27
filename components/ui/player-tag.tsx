@@ -53,12 +53,15 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
 
   const tagName = t(tag.nameKey);
   const tagDescription = t(tag.descriptionKey);
+  const TagComponent = tag.component;
 
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger className="cursor-help border-none bg-transparent p-0">
-          {tag.id === 'leviatan' ? (
+          {TagComponent ? (
+            <TagComponent />
+          ) : tag.id === 'leviatan' ? (
             <span className={cn("relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border-2 border-cyan-500/80 bg-dragon-scales px-4 py-1 font-black shadow-[0_0_20px_rgba(6,182,212,0.6)] group transition-all", className)}>
               <span className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-950/90 z-0"></span>
               <span className="absolute inset-0 z-10 w-1/2 bg-gradient-to-r from-transparent via-cyan-300/40 to-transparent animate-led-sweep blur-[2px]"></span>

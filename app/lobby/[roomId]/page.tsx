@@ -7,6 +7,7 @@ import { RoomSettings } from '@/components/lobby/room-settings'
 import { PlayerRoster } from '@/components/lobby/player-roster'
 import { useLobby } from '@/lib/use-lobby'
 import { useLanguage } from '@/components/language-provider'
+import { PvpChat } from '@/components/pvp/pvp-chat'
 
 interface LobbyPageProps {
   params: Promise<{ roomId: string }>
@@ -129,6 +130,8 @@ export default function LobbyPage({ params }: LobbyPageProps) {
           </p>
         </div>
       </div>
+
+      <PvpChat matchId={roomId} />
     </main>
   )
 }

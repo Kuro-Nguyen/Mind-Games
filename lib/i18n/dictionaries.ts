@@ -349,7 +349,11 @@ export const dictionaries = {
       tsunami: 'Tsunami',
       tsunamiDesc: 'Cleared Depth 5 of Ocean Explorer.',
       leviatan: 'Leviathan',
-      leviatanDesc: 'Conquered Depth 10 of Ocean Explorer.'
+      leviatanDesc: 'Conquered Depth 10 of Ocean Explorer.',
+      kraken: 'Kraken',
+      krakenDesc: 'Conquered Depth 50 of Ocean Explorer Endless Mode.',
+      abyss_king: 'Abyss King',
+      abyss_kingDesc: 'Conquered Depth 100 of Ocean Explorer Endless Mode.'
     },
     event: {
       midAutumn: {
@@ -728,7 +732,11 @@ export const dictionaries = {
       tsunami: 'Sóng Thần',
       tsunamiDesc: 'Vượt qua Độ sâu 5 của Ocean Explorer.',
       leviatan: 'Leviathan',
-      leviatanDesc: 'Vượt qua Độ sâu 10 của Ocean Explorer.'
+      leviatanDesc: 'Vượt qua Độ sâu 10 của Ocean Explorer.',
+      kraken: 'Kraken',
+      krakenDesc: 'Chinh phục độ sâu 50 trong chế độ Endless.',
+      abyss_king: 'Vua Vực Thẳm',
+      abyss_kingDesc: 'Chinh phục độ sâu 100 trong chế độ Endless.'
     },
     event: {
       midAutumn: {

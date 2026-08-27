@@ -9,4 +9,5 @@ export interface PlayerTag {
   conditionType?: string; // Used later by the engine to check unlock conditions
   targetValue?: number; // The threshold needed to unlock
   isSecret?: boolean;
+  component?: any;
 }

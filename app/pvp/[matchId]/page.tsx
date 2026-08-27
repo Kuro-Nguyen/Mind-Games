@@ -33,7 +33,7 @@ import { checkTentsWin } from '@/lib/tents-and-trees'
 import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
 import { checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
 import { GlyphMatchBoard } from '@/components/games/glyph-match-board'
-
+import { PvpChat } from '@/components/pvp/pvp-chat'
 
 // ── Inline SVG icons ─────────────────────────────────────────────────────────
 
@@ -777,6 +777,8 @@ export default function PvPPage({ params }: PvPPageProps) {
           </div>
         </div>
       )}
+
+      <PvpChat matchId={matchId} />
     </div>
   )
 }

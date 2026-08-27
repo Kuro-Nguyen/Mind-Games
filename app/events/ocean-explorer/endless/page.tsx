@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { generateOceanLevel } from '@/lib/level-generator';
 import { OceanLevelConfig } from '@/lib/ocean-explorer-levels';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
-import { OceanBoard } from '@/components/events/ocean/ocean-board'; 
+import { OceanBoard } from '@/components/events/ocean/ocean-board';
+import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags'; 
 
 export default function EndlessOceanPage() {
   const router = useRouter();
@@ -30,7 +31,22 @@ export default function EndlessOceanPage() {
   }, [generateNewBoard]);
 
   const handleLevelComplete = useCallback(() => {
-    setEndlessScore(prev => prev + 1);
+    setEndlessScore(prev => {
+      const newScore = prev + 1;
+
+      if (newScore === 50) {
+        // Trigger logic to unlock Kraken Tag
+        console.log("Unlocked KRAKEN tag!");
+      }
+
+      if (newScore === 100) {
+        // Trigger logic to unlock Abyss King Tag
+        console.log("Unlocked ABYSS KING tag!");
+      }
+
+      return newScore;
+    });
+
     // Wait a moment for the user to see their victory before wiping the board
     setTimeout(() => {
       generateNewBoard();
@@ -49,11 +65,24 @@ export default function EndlessOceanPage() {
           <span>Retreat</span>
         </button>
         
-        <div className="flex flex-col items-end">
-           <span className="text-cyan-200/50 text-xs uppercase tracking-widest font-bold">Endless Depth</span>
-           <span className="text-2xl font-black text-fuchsia-400 drop-shadow-[0_0_10px_rgba(217,70,239,0.5)]">
-             {endlessScore}
-           </span>
+        <div className="flex flex-col items-end gap-2">
+           <div className="flex flex-col items-end">
+             <span className="text-cyan-200/50 text-xs uppercase tracking-widest font-bold">Endless Depth</span>
+             <span className="text-2xl font-black text-fuchsia-400 drop-shadow-[0_0_10px_rgba(217,70,239,0.5)]">
+               {endlessScore}
+             </span>
+           </div>
+           
+           {/* Render Earned Tags */}
+           <div className="flex gap-2 h-8">
+             {endlessScore >= 50 && endlessScore < 100 && <KrakenTag />}
+             {endlessScore >= 100 && (
+               <>
+                 <KrakenTag />
+                 <AbyssKingTag />
+               </>
+             )}
+           </div>
         </div>
       </div>
 

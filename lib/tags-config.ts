@@ -1,4 +1,5 @@
 import { PlayerTag } from '../types/tags';
+import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags';
 
 export const PLAYER_TAGS: Record<string, PlayerTag> = {
   // CATEGORY: DEDICATION
@@ -154,6 +155,28 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     conditionType: 'manual_grant',
     targetValue: 1,
     isSecret: true,
+  },
+  'kraken': {
+    id: 'kraken',
+    nameKey: 'tags.kraken',
+    descriptionKey: 'tags.krakenDesc',
+    icon: '',
+    rarity: 'mythic',
+    conditionType: 'manual_grant',
+    targetValue: 1,
+    isSecret: true,
+    component: KrakenTag,
+  },
+  'abyss_king': {
+    id: 'abyss_king',
+    nameKey: 'tags.abyss_king',
+    descriptionKey: 'tags.abyss_kingDesc',
+    icon: '',
+    rarity: 'mythic',
+    conditionType: 'manual_grant',
+    targetValue: 1,
+    isSecret: true,
+    component: AbyssKingTag,
   }
 };
 

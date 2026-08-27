@@ -324,3 +324,26 @@
     background-size: 16px 16px;
   }
 }
+
+/* Kraken Effects */
+@keyframes pulse-squeeze {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.04, 0.94); }
+}
+@keyframes color-wave-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes tentacle-wiggle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(2deg); }
+}
+
+/* Abyss King Effects */
+@keyframes lightning-strike {
+  0%, 90%, 100% { opacity: 0; transform: translateX(-100%) skewX(-20deg) scaleX(1); }
+  92% { opacity: 1; transform: translateX(20%) skewX(-20deg) scaleX(2); box-shadow: 0 0 20px 5px rgba(34, 211, 238, 0.8); }
+  94% { opacity: 0; transform: translateX(100%) skewX(-20deg) scaleX(1); }
+  96% { opacity: 1; transform: translateX(50%) skewX(-20deg) scaleX(3); }
+  98% { opacity: 0; transform: translateX(150%) skewX(-20deg) scaleX(1); }
+}
