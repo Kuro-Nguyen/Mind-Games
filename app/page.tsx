@@ -23,22 +23,37 @@ export default function HomePage() {
           </Link>
         </section>
 
-        <div className="mb-8 mt-4 flex flex-col items-center justify-between gap-4 rounded-xl border border-cyan-800/50 bg-[#0a192f] p-6 shadow-[0_0_20px_rgba(6,182,212,0.1)] sm:flex-row relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-950/20 to-transparent"></div>
-          
-          <div className="relative flex items-center gap-4">
-            <div className="flex size-10 items-center justify-center rounded-full bg-cyan-900/50 text-xl">
-              🌊
+        <div className="relative overflow-hidden rounded-xl border border-slate-800 shadow-lg group mb-8 mt-4">
+          {/* Background Image */}
+          <div 
+            className="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
+            style={{ backgroundImage: "url('/wave-banner.png')" }} 
+          />
+
+          {/* Dark Overlay for text readability (gradient from dark left to slightly transparent right) */}
+          <div className="absolute inset-0 z-10 bg-gradient-to-r from-slate-950/90 via-slate-900/70 to-slate-900/40" />
+
+          {/* Content Wrapper (Must have z-20 to sit above background and overlay) */}
+          <div className="relative z-20 flex flex-col sm:flex-row items-center justify-between p-6 gap-6">
+
+            {/* Left side: Icon and Text */}
+            <div className="flex items-center gap-4 text-center sm:text-left">
+              {/* Ocean Icon Container */}
+              <div className="hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-cyan-950/80 border border-cyan-500/50 shadow-[0_0_15px_rgba(34,211,238,0.3)] shrink-0">
+                <span className="text-2xl">🌊</span>
+              </div>
+
+              <div>
+                <h3 className="text-xl font-bold text-cyan-50">{t('events.ocean.title')}</h3>
+                <p className="text-sm text-cyan-200/80 mt-1">{t('events.ocean.subtitle')}</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-cyan-50">{t('events.ocean.title') || 'Event: Ocean Explorer'}</h2>
-              <p className="text-sm text-cyan-300/80">{t('events.ocean.subtitle') || 'Dive into the abyss and claim the Leviathan tag!'}</p>
-            </div>
+
+            {/* Right side: Button */}
+            <Link className="whitespace-nowrap px-6 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold transition-all shadow-[0_0_15px_rgba(8,145,178,0.5)]" href="/events/ocean-explorer">
+              Dive In
+            </Link>
           </div>
-          
-          <Link className="relative whitespace-nowrap rounded-md bg-cyan-600 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-cyan-500 hover:shadow-[0_0_15px_rgba(34,211,238,0.6)]" href="/events/ocean-explorer">
-            Dive In
-          </Link>
         </div>
       </div>
       <GameModes />

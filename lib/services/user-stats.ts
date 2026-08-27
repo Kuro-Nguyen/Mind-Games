@@ -182,3 +182,54 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
   return { newlyUnlockedTags }
 }
 
+export async function updateOceanProgress(userId: string, levelCleared: number) {
+  if (!userId) return;
+  const userDocRef = doc(firestore, 'users', userId)
+  const userDocSnap = await getDoc(userDocRef)
+  
+  if (userDocSnap.exists()) {
+    const data = userDocSnap.data() as UserStats;
+    const currentProgress = data.event_ocean_progress || 0;
+    
+    const unlockedTags = data.unlockedTags || [];
+    const newTagsUnlocked: string[] = [];
+    
+    if (levelCleared >= 5 && !unlockedTags.includes('tsunami')) {
+      newTagsUnlocked.push('tsunami');
+    }
+    if (levelCleared >= 10 && !unlockedTags.includes('leviatan')) {
+      newTagsUnlocked.push('leviatan');
+    }
+
+    const updates: any = {};
+    if (levelCleared >= currentProgress) {
+      updates.event_ocean_progress = levelCleared;
+    }
+    if (newTagsUnlocked.length > 0) {
+      updates.unlockedTags = arrayUnion(...newTagsUnlocked);
+    }
+
+    if (Object.keys(updates).length > 0) {
+      await updateDoc(userDocRef, updates);
+    }
+    
+    if (newTagsUnlocked.length > 0 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newTagsUnlocked }));
+    }
+  } else {
+    const newTagsUnlocked: string[] = [];
+    if (levelCleared >= 5) newTagsUnlocked.push('tsunami');
+    if (levelCleared >= 10) newTagsUnlocked.push('leviatan');
+
+    const data: any = { event_ocean_progress: levelCleared };
+    if (newTagsUnlocked.length > 0) {
+      data.unlockedTags = newTagsUnlocked;
+    }
+
+    await setDoc(userDocRef, data, { merge: true });
+    
+    if (newTagsUnlocked.length > 0 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newTagsUnlocked }));
+    }
+  }
+}

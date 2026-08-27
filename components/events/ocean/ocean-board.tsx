@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation'
 import { useOceanEngine } from '@/hooks/useOceanEngine'
 import { OceanLevelConfig } from '@/lib/ocean-explorer-levels'
 import { Fish, RotateCcw, Undo2, HelpCircle } from 'lucide-react'
-import { useRef } from 'react'
-
-export function OceanBoard({ levelConfig }: { levelConfig: OceanLevelConfig }) {
+import { useRef, useEffect, useState } from 'react'
+import { OceanTutorial } from '@/components/events/ocean/ocean-tutorial'
+import { useAuth } from '@/components/auth-provider'
+import { updateOceanProgress } from '@/lib/services/user-stats'
+export function OceanBoard({ levelConfig, onComplete, isEndless }: { levelConfig: OceanLevelConfig, onComplete?: () => void, isEndless?: boolean }) {
   const {
     board,
     history,
@@ -19,8 +21,19 @@ export function OceanBoard({ levelConfig }: { levelConfig: OceanLevelConfig }) {
   } = useOceanEngine({ levelConfig })
   
   const router = useRouter()
+  const { user } = useAuth()
+  const [showTutorial, setShowTutorial] = useState(false)
 
   const boardRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (isLevelComplete) {
+      if (onComplete) onComplete();
+      if (user && !isEndless) {
+        updateOceanProgress(user.uid, levelConfig.level).catch(console.error)
+      }
+    }
+  }, [isLevelComplete, levelConfig.level, user, isEndless, onComplete])
   
   if (!board || board.length === 0) {
     return <div className="text-cyan-500 flex justify-center p-8 animate-pulse">Loading abyss...</div>;
@@ -190,12 +203,28 @@ export function OceanBoard({ levelConfig }: { levelConfig: OceanLevelConfig }) {
           ))
         )}
         
-        {isLevelComplete && (
-          <div className="absolute inset-0 bg-slate-950/80 z-40 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-500">
+        {isLevelComplete && !isEndless && (
+          <div 
+            className="absolute inset-0 bg-slate-950/80 z-40 flex items-center justify-center backdrop-blur-sm animate-in fade-in duration-500"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
             <div className="bg-[#0f172a] border-2 border-cyan-500 rounded-2xl p-10 text-center shadow-[0_0_40px_rgba(34,211,238,0.4)]">
               <h2 className="text-4xl font-black text-cyan-400 mb-3 tracking-wide uppercase">Depth Cleared!</h2>
               <p className="text-slate-300 text-lg">Target path established.</p>
               
+              {levelConfig.level === 5 && (
+                <div className="mt-4 p-3 bg-blue-900/40 border border-blue-500/50 rounded-lg animate-pulse">
+                  <p className="text-blue-300 font-semibold text-sm uppercase tracking-wider">New Title Tag Unlocked!</p>
+                  <p className="text-blue-400 font-black text-xl drop-shadow-[0_0_10px_rgba(96,165,250,0.8)]">TSUNAMI</p>
+                </div>
+              )}
+              {levelConfig.level === 10 && (
+                <div className="mt-4 p-3 bg-yellow-900/40 border border-yellow-500/50 rounded-lg animate-pulse">
+                  <p className="text-yellow-300 font-semibold text-sm uppercase tracking-wider">Ultimate Title Tag Unlocked!</p>
+                  <p className="text-yellow-400 font-black text-xl drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]">LEVIATHAN</p>
+                </div>
+              )}
+
               <div className="mt-8 flex flex-col items-center gap-4">
                 {levelConfig.level < 10 ? (
                   <button 
@@ -242,12 +271,15 @@ export function OceanBoard({ levelConfig }: { levelConfig: OceanLevelConfig }) {
           Reset
         </button>
         <button 
+          onClick={() => setShowTutorial(true)}
           className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold bg-slate-900/50 border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-cyan-400 hover:border-cyan-500/50 transition-all"
         >
           <HelpCircle className="size-5" />
           Tutorial
         </button>
       </div>
+
+      {showTutorial && <OceanTutorial onClose={() => setShowTutorial(false)} />}
     </div>
   )
 }

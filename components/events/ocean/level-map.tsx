@@ -5,7 +5,7 @@ import { useAuth } from '@/components/auth-provider'
 import { doc, onSnapshot } from 'firebase/firestore'
 import { firestore } from '@/lib/firebase'
 import type { UserStats } from '@/lib/services/user-stats'
-import { Check, Lock, Play } from 'lucide-react'
+import { Check, Lock, Play, ArrowLeft, Infinity } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
@@ -31,8 +31,15 @@ export function LevelMap() {
   const levels = Array.from({ length: 10 }, (_, i) => i + 1)
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="flex flex-wrap justify-center gap-6 max-w-3xl relative p-8">
+    <div className="relative w-full flex flex-col items-center">
+      <div className="fixed top-6 left-6 z-50">
+        <Link className="flex items-center gap-2 text-cyan-500 hover:text-cyan-300 transition-colors font-medium" href="/">
+          <ArrowLeft className="w-5 h-5"/>
+          <span>Back to Home</span>
+        </Link>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-6 mt-16 max-w-2xl relative p-8">
         {levels.map((level) => {
           const isUnlocked = level <= progress + 1
           const isCompleted = level <= progress
@@ -63,6 +70,18 @@ export function LevelMap() {
             </div>
           )
         })}
+        {/* Endless Mode Node */}
+        {progress >= 10 ? (
+          <Link className="flex flex-col items-center justify-center w-24 h-24 rounded-full border-4 border-fuchsia-500 bg-[#0a192f] text-fuchsia-400 hover:bg-fuchsia-950/50 hover:shadow-[0_0_25px_rgba(217,70,239,0.6)] transition-all group" href="/events/ocean-explorer/endless">
+            <Infinity className="w-10 h-10 group-hover:scale-110 transition-transform"/>
+            <span className="text-[10px] uppercase mt-1 font-bold">Endless</span>
+          </Link>
+        ) : (
+          <div className="flex flex-col items-center justify-center w-24 h-24 rounded-full border-4 border-slate-700 bg-slate-900/50 text-slate-500 opacity-60 cursor-not-allowed">
+            <Lock className="w-6 h-6 mb-1"/>
+            <span className="text-[10px] uppercase font-bold">Locked</span>
+          </div>
+        )}
       </div>
     </div>
   )

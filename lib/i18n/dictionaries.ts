@@ -345,7 +345,11 @@ export const dictionaries = {
       veteran: { name: 'Veteran', desc: 'Achieve 100 total wins.' },
       flawless: { name: 'Flawless', desc: 'Win 10 games in a row without errors.' },
       pioneer: 'Pioneer',
-      pioneerDesc: 'Awarded to the legendary first explorers.'
+      pioneerDesc: 'Awarded to the legendary first explorers.',
+      tsunami: 'Tsunami',
+      tsunamiDesc: 'Cleared Depth 5 of Ocean Explorer.',
+      leviatan: 'Leviathan',
+      leviatanDesc: 'Conquered Depth 10 of Ocean Explorer.'
     },
     event: {
       midAutumn: {
@@ -361,6 +365,18 @@ export const dictionaries = {
         completedDesc: 'The Jade Rabbit has cleared the mooncakes!',
         newAchievement: 'New Achievement:',
         returnProfile: 'Return to Profile'
+      }
+    },
+    events: {
+      ocean: {
+        title: 'Event: Ocean Explorer',
+        subtitle: 'Dive into the abyss and solve the deep sea puzzle to discover the mystery treasure',
+        tutorial: {
+          step1: { title: "Ocean Currents", desc: "Start from a sea creature (Fish) and draw a continuous path to its corresponding Energy Port." },
+          step2: { title: "Precise Depth", desc: "The number on the port is the EXACT total number of cells your path must cover." },
+          step3: { title: "Absolute Space", desc: "Paths cannot cross each other. You must cover 100% of the board's area to unlock the next depth." },
+          button: "Dive In!"
+        }
       }
     }
   },
@@ -708,7 +724,11 @@ export const dictionaries = {
       veteran: { name: 'Lão Tướng', desc: 'Đạt tổng cộng 100 ván thắng.' },
       flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp không mắc lỗi.' },
       pioneer: 'Tiên Phong',
-      pioneerDesc: 'Dành tặng những người mở đường huyền thoại.'
+      pioneerDesc: 'Dành tặng những người mở đường huyền thoại.',
+      tsunami: 'Sóng Thần',
+      tsunamiDesc: 'Vượt qua Độ sâu 5 của Ocean Explorer.',
+      leviatan: 'Leviathan',
+      leviatanDesc: 'Vượt qua Độ sâu 10 của Ocean Explorer.'
     },
     event: {
       midAutumn: {
@@ -724,6 +744,18 @@ export const dictionaries = {
         completedDesc: 'Thỏ Ngọc đã dọn xong bánh!',
         newAchievement: 'Thành tựu mới:',
         returnProfile: 'Trở về Hồ Sơ'
+      }
+    },
+    events: {
+      ocean: {
+        title: 'Sự kiện: Khám phá Đại dương',
+        subtitle: 'Lặn sâu vào vực thẳm và giải mã các câu đố dưới đáy biển để khám phá kho báu bí ẩn.',
+        tutorial: {
+          step1: { title: "Dòng Chảy Đại Dương", desc: "Bắt đầu từ sinh vật biển (Cá) và kéo đường nối đến các Trạm năng lượng (Cổng) tương ứng." },
+          step2: { title: "Độ Sâu Chuẩn Xác", desc: "Con số hiển thị trên Cổng chính là TỔNG SỐ Ô (chiều dài) mà đường đi của bạn bắt buộc phải tạo ra." },
+          step3: { title: "Không Gian Tuyệt Đối", desc: "Các đường nối không được cắt ngang nhau. Bạn phải lấp kín 100% diện tích bản đồ để mở khóa độ sâu tiếp." },
+          button: "Lặn Xuống!"
+        }
       }
     }
   },

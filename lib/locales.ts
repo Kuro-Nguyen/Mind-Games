@@ -143,6 +143,12 @@ export const dictionaries = {
         newAchievement: 'New Achievement:',
         returnProfile: 'Return to Profile'
       }
+    },
+    events: {
+      ocean: {
+        title: 'Event: Ocean Explorer',
+        subtitle: 'Dive into the abyss and connect the deep sea circuits to claim the Leviathan tag!'
+      }
     }
   },
   vi: {
@@ -288,6 +294,12 @@ export const dictionaries = {
         completedDesc: 'Thỏ Ngọc đã dọn xong bánh!',
         newAchievement: 'Thành tựu mới:',
         returnProfile: 'Trở về Hồ Sơ'
+      }
+    },
+    events: {
+      ocean: {
+        title: 'Sự kiện: Khám phá Đại dương',
+        subtitle: 'Lặn xuống vực sâu và kết nối các mạch điện dưới biển sâu để nhận thẻ Leviathan!'
       }
     }
   }
