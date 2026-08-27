@@ -12,6 +12,7 @@ export interface MatchData {
 
 export interface UserStats {
   event_ocean_progress?: number; // Tracks levels 0 through 10
+  event_ocean_endless_progress?: number;
   totalMatches: number
   pvpWins: number
   totalPvpMatches: number
@@ -231,5 +232,32 @@ export async function updateOceanProgress(userId: string, levelCleared: number) 
     if (newTagsUnlocked.length > 0 && typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newTagsUnlocked }));
     }
+  }
+}
+
+export async function getEndlessProgress(userId: string): Promise<number> {
+  if (!userId) return 0;
+  const userDocRef = doc(firestore, 'users', userId);
+  const userDocSnap = await getDoc(userDocRef);
+  if (userDocSnap.exists()) {
+    const data = userDocSnap.data() as UserStats;
+    return data.event_ocean_endless_progress || 0;
+  }
+  return 0;
+}
+
+export async function updateEndlessProgress(userId: string, newScore: number) {
+  if (!userId) return;
+  const userDocRef = doc(firestore, 'users', userId);
+  const userDocSnap = await getDoc(userDocRef);
+  
+  if (userDocSnap.exists()) {
+    const data = userDocSnap.data() as UserStats;
+    const currentScore = data.event_ocean_endless_progress || 0;
+    if (newScore > currentScore) {
+      await updateDoc(userDocRef, { event_ocean_endless_progress: newScore });
+    }
+  } else {
+    await setDoc(userDocRef, { event_ocean_endless_progress: newScore }, { merge: true });
   }
 }

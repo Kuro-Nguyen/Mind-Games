@@ -7,6 +7,8 @@ import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { OceanBoard } from '@/components/events/ocean/ocean-board';
 import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags'; 
 import { useLanguage } from '@/components/language-provider';
+import { useAuth } from '@/components/auth-provider';
+import { getEndlessProgress, updateEndlessProgress } from '@/lib/services/user-stats';
 
 export default function EndlessOceanPage() {
   const router = useRouter();
@@ -15,6 +17,8 @@ export default function EndlessOceanPage() {
   const [endlessScore, setEndlessScore] = useState(0);
   const [boardId, setBoardId] = useState(0);
   const [unlockedTag, setUnlockedTag] = useState<'kraken' | 'abyss_king' | null>(null);
+  const { user } = useAuth();
+  const [isLoadingScore, setIsLoadingScore] = useState(true);
 
   const generateNewBoard = useCallback(() => {
     const nextLevelIndex = endlessScore % ENDLESS_LEVELS.length; 
@@ -27,12 +31,35 @@ export default function EndlessOceanPage() {
   }, [endlessScore]);
 
   useEffect(() => {
-    generateNewBoard();
-  }, [generateNewBoard]);
+    async function fetchScore() {
+      if (user) {
+        try {
+          const savedScore = await getEndlessProgress(user.uid);
+          if (savedScore) {
+            setEndlessScore(savedScore);
+          }
+        } catch (error) {
+          console.error("Failed to load endless score", error);
+        }
+      }
+      setIsLoadingScore(false);
+    }
+    fetchScore();
+  }, [user]);
+
+  useEffect(() => {
+    if (!isLoadingScore) {
+      generateNewBoard();
+    }
+  }, [generateNewBoard, isLoadingScore]);
 
   const handleLevelComplete = useCallback(() => {
     setEndlessScore(prev => {
       const newScore = prev + 1;
+
+      if (user) {
+        updateEndlessProgress(user.uid, newScore).catch(console.error);
+      }
 
       if (newScore === 25) {
         // Trigger logic to unlock Kraken Tag
@@ -51,9 +78,9 @@ export default function EndlessOceanPage() {
     setTimeout(() => {
       generateNewBoard();
     }, 2000);
-  }, [generateNewBoard]);
+  }, [generateNewBoard, user]);
 
-  if (!levelConfig) return <div className="min-h-screen bg-[#020617] flex items-center justify-center text-cyan-400">Diving into the abyss...</div>;
+  if (isLoadingScore || !levelConfig) return <div className="min-h-screen bg-[#020617] flex items-center justify-center text-cyan-400">Restoring dive logs...</div>;
 
   return (
     <div className="relative min-h-screen bg-[#020617] flex flex-col items-center py-8 overflow-hidden">

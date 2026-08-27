@@ -21,7 +21,13 @@ export interface OceanEngineOptions {
 
 export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
   const [board, setBoard] = useState<CellState[][]>([]);
+  const boardRef = useRef<CellState[][]>([]);
   const [history, setHistory] = useState<CellState[][][]>([]);
+  
+  const syncBoard = useCallback((newBoard: CellState[][]) => {
+    boardRef.current = newBoard;
+    setBoard(newBoard);
+  }, []);
   
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentPathId, setCurrentPathId] = useState<string | null>(null);
@@ -43,13 +49,13 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
       newBoard[port.row][port.col] = { type: 'port', portId: port.id };
     });
 
-    setBoard(newBoard);
+    syncBoard(newBoard);
     setHistory([newBoard]);
     setIsLevelComplete(false);
     setIsDrawing(false);
     setCurrentPathId(null);
     currentPathRef.current = [];
-  }, [levelConfig]);
+  }, [levelConfig, syncBoard]);
 
   useEffect(() => {
     initializeBoard();
@@ -64,13 +70,13 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
       if (prev.length <= 1) return prev;
       const newHistory = [...prev];
       newHistory.pop();
-      setBoard(newHistory[newHistory.length - 1]);
+      syncBoard(newHistory[newHistory.length - 1]);
       return newHistory;
     });
     setIsDrawing(false);
     setCurrentPathId(null);
     currentPathRef.current = [];
-  }, []);
+  }, [syncBoard]);
 
   const reset = useCallback(() => {
     initializeBoard();
@@ -116,14 +122,15 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
   const startDrawing = useCallback((row: number, col: number) => {
     if (isLevelComplete) return;
     
-    const cell = board[row]?.[col];
+    const currentBoard = boardRef.current;
+    const cell = currentBoard[row]?.[col];
     if (!cell) return;
 
     if (cell.fishId && (cell.type === 'fish' || cell.type === 'path')) {
       setIsDrawing(true);
       setCurrentPathId(cell.fishId);
       
-      const newBoard = board.map(r => r.map(c => ({...c})));
+      const newBoard = currentBoard.map(r => r.map(c => ({...c})));
       
       if (cell.type === 'fish') {
         currentPathRef.current = [{ row, col }];
@@ -140,7 +147,7 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
             }
           }
         }
-        if (changed) setBoard(newBoard);
+        if (changed) syncBoard(newBoard);
       } else if (cell.type === 'path') {
         // Trace path from fish to clicked cell
         const fishConfig = levelConfig.fishes.find(f => f.id === cell.fishId);
@@ -159,7 +166,7 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
             let foundNext = false;
             for (const n of neighbors) {
               if (n.r >= 0 && n.r < levelConfig.size && n.c >= 0 && n.c < levelConfig.size) {
-                const nCell = board[n.r][n.c];
+                const nCell = currentBoard[n.r][n.c];
                 if (nCell.fishId === cell.fishId && nCell.order === path.length) {
                   if (nCell.type === 'path' || nCell.type === 'port') {
                     currPos = { row: n.r, col: n.c };
@@ -192,11 +199,11 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
               }
             }
           }
-          if (changed) setBoard(newBoard);
+          if (changed) syncBoard(newBoard);
         }
       }
     }
-  }, [board, isLevelComplete, levelConfig]);
+  }, [isLevelComplete, levelConfig, syncBoard]);
 
   const continueDrawing = useCallback((row: number, col: number) => {
     if (!isDrawing || !currentPathId || isLevelComplete) return;
@@ -207,11 +214,13 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
     const path = currentPathRef.current;
     if (path.length === 0) return;
 
+    const currentBoard = boardRef.current;
+
     // Check if we dragged back over our own current path
     const existingIndex = path.findIndex(p => p.row === row && p.col === col);
     if (existingIndex !== -1) {
       // Truncate the path up to this index
-      const newBoard = board.map(r => r.map(c => ({...c})));
+      const newBoard = currentBoard.map(r => r.map(c => ({...c})));
       
       for (let i = existingIndex + 1; i < path.length; i++) {
         const removedPos = path[i];
@@ -224,7 +233,7 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
       }
       
       currentPathRef.current = path.slice(0, existingIndex + 1);
-      setBoard(newBoard);
+      syncBoard(newBoard);
       return;
     }
 
@@ -234,7 +243,7 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
     const isAdjacent = Math.abs(row - lastPos.row) + Math.abs(col - lastPos.col) === 1;
     if (!isAdjacent) return;
 
-    const cell = board[row][col];
+    const cell = currentBoard[row][col];
 
     // Must not intersect with itself or other paths
     if (cell.type === 'path' || (cell.type === 'fish' && cell.fishId !== currentPathId) || (cell.type === 'port' && cell.fishId)) {
@@ -242,16 +251,16 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
     }
 
     // Valid move
-    const newBoard = board.map(r => r.map(c => ({...c})));
+    const newBoard = currentBoard.map(r => r.map(c => ({...c})));
     
     if (cell.type === 'empty') {
       newBoard[row][col] = { type: 'path', fishId: currentPathId, order: path.length };
       path.push({ row, col });
-      setBoard(newBoard);
+      syncBoard(newBoard);
     } else if (cell.type === 'port') {
       newBoard[row][col] = { ...cell, fishId: currentPathId, order: path.length };
       path.push({ row, col });
-      setBoard(newBoard);
+      syncBoard(newBoard);
       
       // Stop drawing automatically when reaching a port
       setIsDrawing(false);
@@ -260,18 +269,19 @@ export function useOceanEngine({ levelConfig }: OceanEngineOptions) {
         setIsLevelComplete(true);
       }
     }
-  }, [board, isDrawing, currentPathId, isLevelComplete, levelConfig, checkWinCondition]);
+  }, [isDrawing, currentPathId, isLevelComplete, levelConfig, checkWinCondition, syncBoard]);
 
   const stopDrawing = useCallback(() => {
     if (isDrawing) {
       setIsDrawing(false);
+      const currentBoard = boardRef.current;
       // Save to history when a drawing interaction finishes, even if it didn't hit a port
-      saveHistory(board);
-      if (checkWinCondition(board)) {
+      saveHistory(currentBoard);
+      if (checkWinCondition(currentBoard)) {
         setIsLevelComplete(true);
       }
     }
-  }, [isDrawing, board, checkWinCondition]);
+  }, [isDrawing, checkWinCondition]);
 
   return {
     board,

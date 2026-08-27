@@ -26,9 +26,11 @@ export function OceanBoard({ levelConfig, onComplete, isEndless }: { levelConfig
 
   const boardRef = useRef<HTMLDivElement>(null)
   const lastCellRef = useRef<{r: number, c: number} | null>(null)
+  const hasCompletedRef = useRef(false)
 
   useEffect(() => {
-    if (isLevelComplete) {
+    if (isLevelComplete && !hasCompletedRef.current) {
+      hasCompletedRef.current = true;
       if (onComplete) onComplete();
       if (user && !isEndless) {
         updateOceanProgress(user.uid, levelConfig.level).catch(console.error)
@@ -163,10 +165,10 @@ export function OceanBoard({ levelConfig, onComplete, isEndless }: { levelConfig
     <div className="flex flex-col items-center gap-8 select-none w-full">
       <div 
         ref={boardRef}
-        className="relative bg-[#0a192f] border-2 border-slate-700/50 rounded-xl shadow-2xl touch-none"
+        className="relative bg-[#0a192f] border-2 border-slate-700/50 rounded-xl shadow-2xl touch-none shrink-0"
         style={{
-          width: `min(90vw, 550px)`,
-          height: `min(90vw, 550px)`,
+          width: `min(92vw, 60vh, 550px)`,
+          aspectRatio: '1 / 1',
           display: 'grid',
           gridTemplateColumns: `repeat(${levelConfig.size}, 1fr)`,
           gridTemplateRows: `repeat(${levelConfig.size}, 1fr)`
