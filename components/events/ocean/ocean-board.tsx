@@ -25,6 +25,7 @@ export function OceanBoard({ levelConfig, onComplete, isEndless }: { levelConfig
   const [showTutorial, setShowTutorial] = useState(false)
 
   const boardRef = useRef<HTMLDivElement>(null)
+  const lastCellRef = useRef<{r: number, c: number} | null>(null)
 
   useEffect(() => {
     if (isLevelComplete) {
@@ -103,6 +104,7 @@ export function OceanBoard({ levelConfig, onComplete, isEndless }: { levelConfig
     const { r, c } = getCellFromEvent(e)
     if (r !== -1 && c !== -1) {
       startDrawing(r, c)
+      lastCellRef.current = { r, c }
       e.currentTarget.setPointerCapture(e.pointerId)
     }
   }
@@ -110,13 +112,34 @@ export function OceanBoard({ levelConfig, onComplete, isEndless }: { levelConfig
   const handlePointerMove = (e: React.PointerEvent) => {
     if (e.buttons !== 1) return 
     const { r, c } = getCellFromEvent(e)
+
     if (r !== -1 && c !== -1) {
-      continueDrawing(r, c)
+      if (lastCellRef.current) {
+        let currR = lastCellRef.current.r;
+        let currC = lastCellRef.current.c;
+
+        // Auto-fill missing cells using Manhattan pathing
+        // Prevent infinite loops with a max step safeguard
+        let steps = 0;
+        while ((currR !== r || currC !== c) && steps < 20) {
+          if (Math.abs(r - currR) > Math.abs(c - currC)) {
+            currR += r > currR ? 1 : -1;
+          } else {
+            currC += c > currC ? 1 : -1;
+          }
+          continueDrawing(currR, currC);
+          steps++;
+        }
+      } else {
+        continueDrawing(r, c);
+      }
+      lastCellRef.current = { r, c }; // Update last seen cell
     }
   }
 
   const handlePointerUp = (e: React.PointerEvent) => {
     stopDrawing()
+    lastCellRef.current = null
     e.currentTarget.releasePointerCapture(e.pointerId)
   }
 

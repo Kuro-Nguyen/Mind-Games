@@ -1,7 +1,7 @@
 "use client"
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { generateOceanLevel } from '@/lib/level-generator';
+import { ENDLESS_LEVELS } from '@/lib/endless-levels';
 import { OceanLevelConfig } from '@/lib/ocean-explorer-levels';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { OceanBoard } from '@/components/events/ocean/ocean-board';
@@ -17,17 +17,14 @@ export default function EndlessOceanPage() {
   const [unlockedTag, setUnlockedTag] = useState<'kraken' | 'abyss_king' | null>(null);
 
   const generateNewBoard = useCallback(() => {
-    // Rule: Strictly 10x10 map
-    const size = 10;
-    // Rule: Random fishes between 4 and 6
-    const numFishes = Math.floor(Math.random() * 3) + 4; 
-    // Rule: Random seed for infinite variations
-    const randomSeed = Math.floor(Math.random() * 1000000); 
+    const nextLevelIndex = endlessScore % ENDLESS_LEVELS.length; 
+    const preCalculatedConfig = ENDLESS_LEVELS[nextLevelIndex];
 
-    const newConfig = generateOceanLevel(999, size, numFishes, randomSeed);
+    const newConfig = { ...preCalculatedConfig, level: endlessScore + 1 };
+
     setLevelConfig(newConfig);
     setBoardId(prev => prev + 1);
-  }, []);
+  }, [endlessScore]);
 
   useEffect(() => {
     generateNewBoard();
