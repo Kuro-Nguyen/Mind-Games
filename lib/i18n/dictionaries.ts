@@ -351,9 +351,9 @@ export const dictionaries = {
       leviatan: 'Leviathan',
       leviatanDesc: 'Conquered Depth 10 of Ocean Explorer.',
       kraken: 'Kraken',
-      krakenDesc: 'Conquered Depth 50 of Ocean Explorer Endless Mode.',
+      krakenDesc: 'Conquer depth 25 in Endless mode',
       abyss_king: 'Abyss King',
-      abyss_kingDesc: 'Conquered Depth 100 of Ocean Explorer Endless Mode.'
+      abyss_kingDesc: 'Conquer depth 50 in Endless mode'
     },
     event: {
       midAutumn: {
@@ -380,6 +380,12 @@ export const dictionaries = {
           step2: { title: "Precise Depth", desc: "The number on the port is the EXACT total number of cells your path must cover." },
           step3: { title: "Absolute Space", desc: "Paths cannot cross each other. You must cover 100% of the board's area to unlock the next depth." },
           button: "Dive In!"
+        },
+        endless: {
+          hint25: "Reach depth 25 to discover the ocean's secret...",
+          hint50: "Reach depth 50 to awaken the Abyss King...",
+          unlocked: "TAG UNLOCKED!",
+          depth: "Endless Depth"
         }
       }
     }
@@ -734,9 +740,9 @@ export const dictionaries = {
       leviatan: 'Leviathan',
       leviatanDesc: 'Vượt qua Độ sâu 10 của Ocean Explorer.',
       kraken: 'Kraken',
-      krakenDesc: 'Chinh phục độ sâu 50 trong chế độ Endless.',
-      abyss_king: 'Vua Vực Thẳm',
-      abyss_kingDesc: 'Chinh phục độ sâu 100 trong chế độ Endless.'
+      krakenDesc: 'Chinh phục độ sâu 25 trong chế độ Endless',
+      abyss_king: 'Abyss King',
+      abyss_kingDesc: 'Chinh phục độ sâu 50 trong chế độ Endless'
     },
     event: {
       midAutumn: {
@@ -763,6 +769,12 @@ export const dictionaries = {
           step2: { title: "Độ Sâu Chuẩn Xác", desc: "Con số hiển thị trên Cổng chính là TỔNG SỐ Ô (chiều dài) mà đường đi của bạn bắt buộc phải tạo ra." },
           step3: { title: "Không Gian Tuyệt Đối", desc: "Các đường nối không được cắt ngang nhau. Bạn phải lấp kín 100% diện tích bản đồ để mở khóa độ sâu tiếp." },
           button: "Lặn Xuống!"
+        },
+        endless: {
+          hint25: "Đạt độ sâu 25 để khám phá bí mật đại dương...",
+          hint50: "Đạt độ sâu 50 để đánh thức Chúa tể vực thẳm...",
+          unlocked: "ĐÃ MỞ KHÓA THẺ!",
+          depth: "Độ sâu vô tận"
         }
       }
     }

@@ -6,12 +6,15 @@ import { OceanLevelConfig } from '@/lib/ocean-explorer-levels';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { OceanBoard } from '@/components/events/ocean/ocean-board';
 import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags'; 
+import { useLanguage } from '@/components/language-provider';
 
 export default function EndlessOceanPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [levelConfig, setLevelConfig] = useState<OceanLevelConfig | null>(null);
   const [endlessScore, setEndlessScore] = useState(0);
   const [boardId, setBoardId] = useState(0);
+  const [unlockedTag, setUnlockedTag] = useState<'kraken' | 'abyss_king' | null>(null);
 
   const generateNewBoard = useCallback(() => {
     // Rule: Strictly 10x10 map
@@ -34,14 +37,14 @@ export default function EndlessOceanPage() {
     setEndlessScore(prev => {
       const newScore = prev + 1;
 
-      if (newScore === 50) {
+      if (newScore === 25) {
         // Trigger logic to unlock Kraken Tag
-        console.log("Unlocked KRAKEN tag!");
-      }
-
-      if (newScore === 100) {
+        setUnlockedTag('kraken');
+        setTimeout(() => setUnlockedTag(null), 4000);
+      } else if (newScore === 50) {
         // Trigger logic to unlock Abyss King Tag
-        console.log("Unlocked ABYSS KING tag!");
+        setUnlockedTag('abyss_king');
+        setTimeout(() => setUnlockedTag(null), 4000);
       }
 
       return newScore;
@@ -67,7 +70,7 @@ export default function EndlessOceanPage() {
         
         <div className="flex flex-col items-end gap-2">
            <div className="flex flex-col items-end">
-             <span className="text-cyan-200/50 text-xs uppercase tracking-widest font-bold">Endless Depth</span>
+             <span className="text-cyan-200/50 text-xs uppercase tracking-widest font-bold">{t('events.ocean.endless.depth')}</span>
              <span className="text-2xl font-black text-fuchsia-400 drop-shadow-[0_0_10px_rgba(217,70,239,0.5)]">
                {endlessScore}
              </span>
@@ -75,8 +78,8 @@ export default function EndlessOceanPage() {
            
            {/* Render Earned Tags */}
            <div className="flex gap-2 h-8">
-             {endlessScore >= 50 && endlessScore < 100 && <KrakenTag />}
-             {endlessScore >= 100 && (
+             {endlessScore >= 25 && endlessScore < 50 && <KrakenTag />}
+             {endlessScore >= 50 && (
                <>
                  <KrakenTag />
                  <AbyssKingTag />
@@ -104,6 +107,29 @@ export default function EndlessOceanPage() {
            <span>Reroll Board</span>
          </button>
       </div>
+
+      {/* RIGHT SIDE MYSTERY HINT */}
+      <div className="absolute right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-end text-right opacity-60 max-w-[200px]">
+        <span className="text-cyan-500/80 mb-2">
+          <svg className="w-6 h-6 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
+        </span>
+        <p className="text-sm font-medium text-cyan-200 uppercase tracking-wider">
+          {endlessScore < 25 ? t('events.ocean.endless.hint25') : 
+           endlessScore < 50 ? t('events.ocean.endless.hint50') : ''}
+        </p>
+      </div>
+
+      {/* UNLOCK NOTIFICATION OVERLAY */}
+      {unlockedTag && (
+        <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/80 backdrop-blur-md animate-in fade-in duration-500">
+          <h2 className="text-4xl font-black text-cyan-400 mb-8 tracking-[0.2em] drop-shadow-[0_0_15px_cyan] animate-pulse">
+            {t('events.ocean.endless.unlocked')}
+          </h2>
+          <div className="scale-150">
+            {unlockedTag === 'kraken' ? <KrakenTag/> : <AbyssKingTag/>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
