@@ -261,3 +261,21 @@ export async function updateEndlessProgress(userId: string, newScore: number) {
     await setDoc(userDocRef, { event_ocean_endless_progress: newScore }, { merge: true });
   }
 }
+
+export async function unlockUserTag(userId: string, tagId: string) {
+  if (!userId) return;
+  const userDocRef = doc(firestore, 'users', userId);
+  const snap = await getDoc(userDocRef);
+  if (snap.exists()) {
+    const data = snap.data() as UserStats;
+    const unlockedTags = data.unlockedTags || [];
+    if (!unlockedTags.includes(tagId)) {
+      await updateDoc(userDocRef, {
+        unlockedTags: arrayUnion(tagId)
+      });
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: [tagId] }));
+      }
+    }
+  }
+}

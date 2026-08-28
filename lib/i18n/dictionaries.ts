@@ -302,7 +302,7 @@ export const dictionaries = {
       },
       sudokuMind: {
         name: 'Sudoku Mind',
-        description: 'Beat Sudoku on Extreme.'
+        description: 'Win 10 Sudoku games.'
       },
       mooncakeArtisan: {
         name: 'Mooncake Artisan',
@@ -351,9 +351,9 @@ export const dictionaries = {
       leviatan: 'Leviathan',
       leviatanDesc: 'Conquered Depth 10 of Ocean Explorer.',
       kraken: 'Kraken',
-      krakenDesc: 'Conquer depth 25 in Endless mode',
+      krakenDesc: 'Conquer depth 15 in Endless mode',
       abyss_king: 'Abyss King',
-      abyss_kingDesc: 'Conquer depth 50 in Endless mode'
+      abyss_kingDesc: 'Conquer depth 30 in Endless mode'
     },
     event: {
       midAutumn: {
@@ -382,8 +382,8 @@ export const dictionaries = {
           button: "Dive In!"
         },
         endless: {
-          hint25: "Reach depth 25 to discover the ocean's secret...",
-          hint50: "Reach depth 50 to awaken the Abyss King...",
+          hint15: "Reach depth 15 to discover the ocean's secret...",
+          hint30: "Reach depth 30 to awaken the Abyss King...",
           unlocked: "TAG UNLOCKED!",
           depth: "Endless Depth"
         }
@@ -691,7 +691,7 @@ export const dictionaries = {
       },
       sudokuMind: {
         name: 'Bậc thầy Sudoku',
-        description: 'Chiến thắng Sudoku chế độ Cực khó.'
+        description: 'Thắng 10 ván Sudoku.'
       },
       mooncakeArtisan: {
         name: 'Nghệ Nhân Bánh',
@@ -740,9 +740,9 @@ export const dictionaries = {
       leviatan: 'Leviathan',
       leviatanDesc: 'Vượt qua Độ sâu 10 của Ocean Explorer.',
       kraken: 'Kraken',
-      krakenDesc: 'Chinh phục độ sâu 25 trong chế độ Endless',
+      krakenDesc: 'Chinh phục độ sâu 15 trong chế độ Endless',
       abyss_king: 'Abyss King',
-      abyss_kingDesc: 'Chinh phục độ sâu 50 trong chế độ Endless'
+      abyss_kingDesc: 'Chinh phục độ sâu 30 trong chế độ Endless'
     },
     event: {
       midAutumn: {
@@ -771,8 +771,8 @@ export const dictionaries = {
           button: "Lặn Xuống!"
         },
         endless: {
-          hint25: "Đạt độ sâu 25 để khám phá bí mật đại dương...",
-          hint50: "Đạt độ sâu 50 để đánh thức Chúa tể vực thẳm...",
+          hint15: "Đạt độ sâu 15 để khám phá bí mật đại dương...",
+          hint30: "Đạt độ sâu 30 để đánh thức Chúa tể vực thẳm...",
           unlocked: "ĐÃ MỞ KHÓA THẺ!",
           depth: "Độ sâu vô tận"
         }

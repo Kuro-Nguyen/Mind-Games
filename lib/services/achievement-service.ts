@@ -97,7 +97,8 @@ export async function processGameCompletion(params: CompletionParams) {
       'glyph-match': 'glyph_match_wins',
       'binairo': 'binairo_wins',
       'pipes': 'pipes_wins',
-      'fog-labyrinth': 'fog_labyrinth_wins'
+      'fog-labyrinth': 'fog_labyrinth_wins',
+      'sudoku': 'sudoku_wins'
     };
 
     const statKey = gameWinMap[gameId];

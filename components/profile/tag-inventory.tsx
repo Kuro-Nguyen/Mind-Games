@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { doc, updateDoc } from 'firebase/firestore'
 import { firestore } from '@/lib/firebase'
-import { PLAYER_TAGS, getAllTags } from '@/lib/tags-config'
+import { PLAYER_TAGS, getAllTags, getTagTier } from '@/lib/tags-config'
 import { PlayerTag } from '@/components/ui/player-tag'
 import type { UserStats } from '@/lib/services/user-stats'
 import { X, Loader2, Check } from 'lucide-react'
@@ -95,17 +95,22 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
             const tagId = localEquipped[index]
             return (
               <div key={index} className="flex h-10 min-w-[120px] items-center justify-center rounded-full border border-dashed border-border/60 bg-background/50">
-                {tagId ? (
-                  <div className="group relative flex items-center">
-                    <PlayerTag tagId={tagId} />
-                    <button
-                      onClick={() => handleUnequip(tagId)}
-                      className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
-                    >
-                      <X className="size-3" />
-                    </button>
-                  </div>
-                ) : (
+                {tagId ? (() => {
+                  const tag = PLAYER_TAGS[tagId]
+                  const currentValue = tag && tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0
+                  const currentTier = tag ? getTagTier(tag, currentValue) : 1
+                  return (
+                    <div className="group relative flex items-center">
+                      <PlayerTag tagId={tagId} currentValue={currentValue} currentTier={currentTier} />
+                      <button
+                        onClick={() => handleUnequip(tagId)}
+                        className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </div>
+                  )
+                })() : (
                   <span className="text-xs font-medium text-muted-foreground/60">{t('tags.emptySlot')}</span>
                 )}
               </div>
@@ -124,6 +129,7 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
             const isEquipped = localEquipped.includes(tag.id)
             
             const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;
+            const currentTier = getTagTier(tag, currentValue);
             
             return (
               <div 
@@ -135,7 +141,7 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
                   ${isEquipped ? 'ring-2 ring-primary ring-offset-2 ring-offset-background rounded-full' : ''}
                 `}
               >
-                <PlayerTag tagId={tag.id} isUnlocked={isUnlocked} currentValue={currentValue} />
+                <PlayerTag tagId={tag.id} isUnlocked={isUnlocked} currentValue={currentValue} currentTier={currentTier} />
               </div>
             )
           })}

@@ -8,7 +8,7 @@ import { OceanBoard } from '@/components/events/ocean/ocean-board';
 import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags'; 
 import { useLanguage } from '@/components/language-provider';
 import { useAuth } from '@/components/auth-provider';
-import { getEndlessProgress, updateEndlessProgress } from '@/lib/services/user-stats';
+import { getEndlessProgress, updateEndlessProgress, unlockUserTag } from '@/lib/services/user-stats';
 
 export default function EndlessOceanPage() {
   const router = useRouter();
@@ -37,6 +37,13 @@ export default function EndlessOceanPage() {
           const savedScore = await getEndlessProgress(user.uid);
           if (savedScore) {
             setEndlessScore(savedScore);
+            // Fallback: Ensure tags are unlocked if the score has already passed milestones
+            if (savedScore >= 15) {
+              unlockUserTag(user.uid, 'kraken').catch(console.error);
+            }
+            if (savedScore >= 30) {
+              unlockUserTag(user.uid, 'abyss_king').catch(console.error);
+            }
           }
         } catch (error) {
           console.error("Failed to load endless score", error);
@@ -61,14 +68,24 @@ export default function EndlessOceanPage() {
         updateEndlessProgress(user.uid, newScore).catch(console.error);
       }
 
-      if (newScore === 25) {
+      if (newScore === 15) {
         // Trigger logic to unlock Kraken Tag
         setUnlockedTag('kraken');
         setTimeout(() => setUnlockedTag(null), 4000);
-      } else if (newScore === 50) {
+        
+        // GRANT TAG IN DATABASE
+        if (user) {
+          unlockUserTag(user.uid, 'kraken').catch(console.error);
+        }
+      } else if (newScore === 30) {
         // Trigger logic to unlock Abyss King Tag
         setUnlockedTag('abyss_king');
         setTimeout(() => setUnlockedTag(null), 4000);
+        
+        // GRANT TAG IN DATABASE
+        if (user) {
+          unlockUserTag(user.uid, 'abyss_king').catch(console.error);
+        }
       }
 
       return newScore;
@@ -102,8 +119,8 @@ export default function EndlessOceanPage() {
            
            {/* Render Earned Tags */}
            <div className="flex gap-2 h-8">
-             {endlessScore >= 25 && endlessScore < 50 && <KrakenTag />}
-             {endlessScore >= 50 && (
+             {endlessScore >= 15 && endlessScore < 30 && <KrakenTag />}
+             {endlessScore >= 30 && (
                <>
                  <KrakenTag />
                  <AbyssKingTag />
@@ -138,8 +155,8 @@ export default function EndlessOceanPage() {
           <svg className="w-6 h-6 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
         </span>
         <p className="text-sm font-medium text-cyan-200 uppercase tracking-wider">
-          {endlessScore < 25 ? t('events.ocean.endless.hint25') : 
-           endlessScore < 50 ? t('events.ocean.endless.hint50') : ''}
+          {endlessScore < 15 ? t('events.ocean.endless.hint15') : 
+           endlessScore < 30 ? t('events.ocean.endless.hint30') : ''}
         </p>
       </div>
 

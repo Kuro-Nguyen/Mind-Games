@@ -9,6 +9,7 @@ interface PlayerTagProps {
   className?: string;
   isUnlocked?: boolean;
   currentValue?: number;
+  currentTier?: number;
 }
 
 const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current: number, target: number, size?: number, strokeWidth?: number }) => {
@@ -29,7 +30,22 @@ const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current
   );
 };
 
-export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 0 }: PlayerTagProps) {
+const TIER_2_STYLES: Record<string, string> = {
+  'architect': 'bg-background text-blue-400 border-2 border-dashed border-blue-400 shadow-[0_0_12px_rgba(96,165,250,0.6)]',
+  'hacker': 'bg-background text-green-500 border-2 border-green-500 shadow-[0_0_15px_rgba(34,197,94,0.6)] animate-pulse',
+  'chemistry': 'bg-background text-lime-400 border-2 border-lime-400 shadow-[0_0_15px_rgba(163,230,53,0.6)]',
+  'survivor': 'bg-background text-orange-500 border-2 border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.6)] animate-pulse',
+  'deminer': 'bg-background text-red-600 border-2 border-red-600 shadow-[0_0_20px_rgba(220,38,38,0.7)] animate-[pulse_1.5s_ease-in-out_infinite]',
+  'cryptographer': 'bg-background text-yellow-500 border-2 border-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.6)]',
+  'plumber': 'bg-background text-slate-400 border-2 border-slate-400 shadow-[0_0_12px_rgba(148,163,184,0.6)]',
+  'sudoku_mind': 'bg-background text-indigo-500 border-2 border-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.6)]',
+  'mathematician': 'bg-background text-cyan-500 border-2 border-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.6)]',
+  'equilibrium': 'bg-background text-fuchsia-500 border-2 border-fuchsia-500 shadow-[0_0_15px_rgba(217,70,239,0.6)]',
+  'nobility': 'bg-background text-rose-400 border-2 border-rose-400 shadow-[0_0_15px_rgba(251,113,133,0.6)]',
+  'scout_troop': 'bg-background text-emerald-500 border-2 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.6)]'
+};
+
+export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 0, currentTier = 1 }: PlayerTagProps) {
   const { t } = useLanguage();
   const tag = PLAYER_TAGS[tagId];
   if (!tag) return null;
@@ -51,7 +67,12 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
       break;
   }
 
-  const tagName = t(tag.nameKey);
+  if (currentTier >= 2 && TIER_2_STYLES[tagId]) {
+    rarityClasses = TIER_2_STYLES[tagId];
+  }
+
+  const getRomanNumeral = (t: number) => t === 2 ? ' II' : t === 3 ? ' III' : '';
+  const tagName = `${t(tag.nameKey)}${getRomanNumeral(currentTier)}`;
   const tagDescription = t(tag.descriptionKey);
   const TagComponent = tag.component;
 

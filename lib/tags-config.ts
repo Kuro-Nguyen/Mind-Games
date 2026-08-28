@@ -47,7 +47,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     descriptionKey: 'tags.sudokuMind.description',
     rarity: 'elite',
     icon: '🧠',
-    conditionType: 'sudoku_extreme_wins',
+    conditionType: 'sudoku_wins',
     targetValue: 10,
   },
   // CATEGORY: EVENT
@@ -77,6 +77,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '💣',
     conditionType: 'minesweeper_wins',
     targetValue: 15,
+    tiers: [{ level: 1, targetValue: 15 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }]
   },
   'light_up_illuminator': {
     id: 'light_up_illuminator',
@@ -86,6 +87,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '💡',
     conditionType: 'light_up_wins',
     targetValue: 20,
+    tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }]
   },
   'chemistry': {
     id: 'chemistry',
@@ -95,6 +97,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🧪',
     conditionType: 'water_sort_wins',
     targetValue: 20,
+    tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }]
   },
   'architect': {
     id: 'architect',
@@ -104,6 +107,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '📐',
     conditionType: 'bridge_shikaku_wins',
     targetValue: 20,
+    tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }]
   },
   'unstoppable': {
     id: 'unstoppable',
@@ -114,15 +118,15 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     conditionType: 'pvp_win_streak',
     targetValue: 10,
   },
-  'scout_troop': { id: 'scout_troop', nameKey: 'tags.scout_troop.name', descriptionKey: 'tags.scout_troop.desc', rarity: 'elite', icon: '🏕️', conditionType: 'tents_trees_wins', targetValue: 20 },
-  'nobility': { id: 'nobility', nameKey: 'tags.nobility.name', descriptionKey: 'tags.nobility.desc', rarity: 'elite', icon: '👸', conditionType: 'queens_wins', targetValue: 20 },
-  'mathematician': { id: 'mathematician', nameKey: 'tags.mathematician.name', descriptionKey: 'tags.mathematician.desc', rarity: 'elite', icon: '🧮', conditionType: 'kakuro_wins', targetValue: 20 },
-  'equilibrium': { id: 'equilibrium', nameKey: 'tags.equilibrium.name', descriptionKey: 'tags.equilibrium.desc', rarity: 'elite', icon: '⚖️', conditionType: 'futoshiki_wins', targetValue: 20 },
-  'pathfinder': { id: 'pathfinder', nameKey: 'tags.pathfinder.name', descriptionKey: 'tags.pathfinder.desc', rarity: 'elite', icon: '🧭', conditionType: 'shift_maze_wins', targetValue: 20 },
-  'cryptographer': { id: 'cryptographer', nameKey: 'tags.cryptographer.name', descriptionKey: 'tags.cryptographer.desc', rarity: 'elite', icon: '📜', conditionType: 'glyph_match_wins', targetValue: 20 },
-  'hacker': { id: 'hacker', nameKey: 'tags.hacker.name', descriptionKey: 'tags.hacker.desc', rarity: 'elite', icon: '💻', conditionType: 'binairo_wins', targetValue: 20 },
-  'plumber': { id: 'plumber', nameKey: 'tags.plumber.name', descriptionKey: 'tags.plumber.desc', rarity: 'elite', icon: '🔧', conditionType: 'pipes_wins', targetValue: 20 },
-  'survivor': { id: 'survivor', nameKey: 'tags.survivor.name', descriptionKey: 'tags.survivor.desc', rarity: 'elite', icon: '🔦', conditionType: 'fog_labyrinth_wins', targetValue: 20 },
+  'scout_troop': { id: 'scout_troop', nameKey: 'tags.scout_troop.name', descriptionKey: 'tags.scout_troop.desc', rarity: 'elite', icon: '🏕️', conditionType: 'tents_trees_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'nobility': { id: 'nobility', nameKey: 'tags.nobility.name', descriptionKey: 'tags.nobility.desc', rarity: 'elite', icon: '👸', conditionType: 'queens_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'mathematician': { id: 'mathematician', nameKey: 'tags.mathematician.name', descriptionKey: 'tags.mathematician.desc', rarity: 'elite', icon: '🧮', conditionType: 'kakuro_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'equilibrium': { id: 'equilibrium', nameKey: 'tags.equilibrium.name', descriptionKey: 'tags.equilibrium.desc', rarity: 'elite', icon: '⚖️', conditionType: 'futoshiki_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'pathfinder': { id: 'pathfinder', nameKey: 'tags.pathfinder.name', descriptionKey: 'tags.pathfinder.desc', rarity: 'elite', icon: '🧭', conditionType: 'shift_maze_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'cryptographer': { id: 'cryptographer', nameKey: 'tags.cryptographer.name', descriptionKey: 'tags.cryptographer.desc', rarity: 'elite', icon: '📜', conditionType: 'glyph_match_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'hacker': { id: 'hacker', nameKey: 'tags.hacker.name', descriptionKey: 'tags.hacker.desc', rarity: 'elite', icon: '💻', conditionType: 'binairo_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'plumber': { id: 'plumber', nameKey: 'tags.plumber.name', descriptionKey: 'tags.plumber.desc', rarity: 'elite', icon: '🔧', conditionType: 'pipes_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  'survivor': { id: 'survivor', nameKey: 'tags.survivor.name', descriptionKey: 'tags.survivor.desc', rarity: 'elite', icon: '🔦', conditionType: 'fog_labyrinth_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
   'polymath': { id: 'polymath', nameKey: 'tags.polymath.name', descriptionKey: 'tags.polymath.desc', rarity: 'elite', icon: '🧠', conditionType: 'all_games_played', targetValue: 1 },
   'veteran': { id: 'veteran', nameKey: 'tags.veteran.name', descriptionKey: 'tags.veteran.desc', rarity: 'elite', icon: '🏅', conditionType: 'total_wins', targetValue: 100 },
   'flawless': { id: 'flawless', nameKey: 'tags.flawless.name', descriptionKey: 'tags.flawless.desc', rarity: 'mythic', icon: '✨', conditionType: 'flawless_streak', targetValue: 10 },
@@ -182,3 +186,13 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
 
 // Helper function to easily get an array of tags for listing UI
 export const getAllTags = () => Object.values(PLAYER_TAGS);
+
+export const getTagTier = (tag: PlayerTag, currentValue: number): number => {
+  if (!tag.tiers || tag.tiers.length === 0) return 1; // Default to Tier 1
+
+  // Sort tiers descending to find the highest achieved tier
+  const sortedTiers = [...tag.tiers].sort((a, b) => b.targetValue - a.targetValue);
+  const achievedTier = sortedTiers.find(tier => currentValue >= tier.targetValue);
+
+  return achievedTier ? achievedTier.level : 1; // Return highest level or default to 1
+};
