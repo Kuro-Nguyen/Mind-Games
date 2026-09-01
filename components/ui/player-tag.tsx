@@ -73,7 +73,13 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
 
   const getRomanNumeral = (t: number) => t === 2 ? ' II' : t === 3 ? ' III' : '';
   const tagName = `${t(tag.nameKey)}${getRomanNumeral(currentTier)}`;
-  const tagDescription = t(tag.descriptionKey);
+  
+  const currentTierDef = tag.tiers?.find(t => t.level === currentTier);
+  const activeTarget = currentTierDef ? currentTierDef.targetValue : tag.targetValue;
+
+  const baseDescription = t(tag.descriptionKey);
+  const displayDescription = activeTarget ? baseDescription.replace(/\d+/, activeTarget.toString()) : baseDescription;
+
   const TagComponent = tag.component;
 
   return (
@@ -95,10 +101,30 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
             </span>
           ) : (
             <div 
-              className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs font-medium cursor-help transition-all", rarityClasses, tag.id === 'pioneer' && "animate-pulse bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-blue-100 shadow-[0_0_15px_rgba(30,58,138,0.7)] border border-blue-500/40", tag.id === 'tsunami' && "bg-gradient-to-r from-cyan-600 to-blue-700 text-white shadow-[0_0_10px_rgba(8,145,178,0.5)] border-none", className)}
+              className={cn(
+                "relative inline-flex items-center rounded-full border text-xs font-medium cursor-help transition-all overflow-hidden",
+                currentTier >= 3 
+                  ? "border-2 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.7)] text-white px-3 py-1" 
+                  : "px-2 py-0.5",
+                currentTier < 3 && rarityClasses,
+                tag.id === 'pioneer' && currentTier < 3 && "animate-pulse bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-blue-100 shadow-[0_0_15px_rgba(30,58,138,0.7)] border border-blue-500/40",
+                tag.id === 'tsunami' && currentTier < 3 && "bg-gradient-to-r from-cyan-600 to-blue-700 text-white shadow-[0_0_10px_rgba(8,145,178,0.5)] border-none",
+                className
+              )}
             >
-              <span>{tag.icon === 'Sparkles' ? <Sparkles className="w-3 h-3" /> : tag.icon === 'Waves' ? <Waves className="w-3 h-3" /> : tag.icon}</span>
-              <span>{tagName}</span>
+              {currentTier >= 3 && (
+                <>
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center opacity-80"
+                    style={{ backgroundImage: `url('/tagbg/${tagId}-bg.png')` }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+                </>
+              )}
+              <div className={cn("relative z-10 flex items-center", currentTier >= 3 ? "gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-bold" : "gap-1.5")}>
+                <span>{tag.icon === 'Sparkles' ? <Sparkles className="w-3 h-3" /> : tag.icon === 'Waves' ? <Waves className="w-3 h-3" /> : tag.icon}</span>
+                <span>{tagName}</span>
+              </div>
             </div>
           )}
         </TooltipTrigger>
@@ -106,13 +132,13 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
           <p className="font-semibold">{tagName}</p>
           <div className="flex items-center gap-4 mt-3 p-2.5 bg-muted/60 border border-border/50 rounded-lg">
             <div className="flex-1">
-              <p className="text-sm font-medium text-foreground/90">{tagDescription}</p>
+              <p className="text-sm font-medium text-foreground/90">{displayDescription}</p>
             </div>
-            {!isUnlocked && tag.targetValue && tag.targetValue > 1 && (
+            {!isUnlocked && activeTarget && activeTarget > 1 && (
               <div className="flex-shrink-0 flex flex-col items-center">
-                <ProgressRing current={currentValue} target={tag.targetValue} />
+                <ProgressRing current={currentValue} target={activeTarget} />
                 <span className="text-[9px] text-muted-foreground mt-1">
-                  {currentValue} / {tag.targetValue}
+                  {currentValue} / {activeTarget}
                 </span>
               </div>
             )}

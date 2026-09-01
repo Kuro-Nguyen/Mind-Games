@@ -24,7 +24,7 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
   const INITIAL_LIMIT = 8
 
   const unlockedTags = userStats.unlockedTags || []
-  
+
   const allTags = getAllTags()
   const sortedTags = [...allTags].sort((a, b) => {
     const aUnlocked = unlockedTags.includes(a.id) ? 1 : 0
@@ -70,15 +70,59 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
     }
   }
 
+  // const handleGodMode = async () => {
+  //   if (!confirm("Activate God Mode? This will max out stats.")) return;
+  //   setIsSaving(true);
+  //   try {
+  //     const userRef = doc(firestore, 'users', userId);
+
+  //     // 1. Get all tag IDs to unlock them
+  //     const allTagIds = Object.keys(PLAYER_TAGS);
+
+  //     // 2. Max out all stats to test Tier 3
+  //     const maxedStats: Record<string, number> = { ...userStats.stats };
+  //     Object.values(PLAYER_TAGS).forEach(tag => {
+  //       if (tag.conditionType && tag.conditionType !== 'manual_grant') {
+  //         maxedStats[tag.conditionType] = 105; // Set above Tier 3 requirement
+  //       }
+  //     });
+
+  //     // 3. Push to Firestore
+  //     await updateDoc(userRef, {
+  //       unlockedTags: allTagIds,
+  //       stats: maxedStats
+  //     });
+
+  //     alert("God Mode Activated! Please refresh the page.");
+  //   } catch (error) {
+  //     console.error(error);
+  //   } finally {
+  //     setIsSaving(false);
+  //   }
+  // };
+
   const hasChanges = JSON.stringify(localEquipped) !== JSON.stringify(userStats.equippedTags || [])
 
   return (
     <div className="flex flex-col gap-8 rounded-xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">{t('tags.inventory')}</h2>
+        <div className="flex items-center gap-4">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">{t('tags.inventory')}</h2>
+          {/*
+          {process.env.NODE_ENV === 'development' && (
+            <button
+              onClick={handleGodMode}
+              disabled={isSaving}
+              className="px-2 py-1 text-xs font-bold bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
+            >
+              DEV: God Mode
+            </button>
+          )}
+          */}
+        </div>
         {hasChanges && (
-          <button 
-            onClick={handleSave} 
+          <button
+            onClick={handleSave}
             disabled={isSaving}
             className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
@@ -127,12 +171,12 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
             const isUnlocked = unlockedTags.includes(tag.id)
             if (tag.isSecret && !isUnlocked) return null;
             const isEquipped = localEquipped.includes(tag.id)
-            
+
             const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;
             const currentTier = getTagTier(tag, currentValue);
-            
+
             return (
-              <div 
+              <div
                 key={tag.id}
                 onClick={() => handleEquip(tag.id)}
                 className={`
@@ -146,10 +190,10 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
             )
           })}
         </div>
-        
+
         {hasMoreTags && (
           <div className="flex justify-center mt-4">
-            <button 
+            <button
               onClick={() => setIsExpanded(!isExpanded)}
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-4 py-2 bg-secondary/30 hover:bg-secondary/50 rounded-full"
             >
