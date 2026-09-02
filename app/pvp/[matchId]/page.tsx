@@ -555,34 +555,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
       </div>
     )
-  } else if (gameState.gameType === 'lits') {
-    boardComponent = (
-      <div className="flex flex-col items-center gap-6">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="size-1.5 rounded-full bg-foreground" />
-          LITS · Blind Race
-        </div>
-        <LITSBoard
-          key={boardKey}
-          state={gameState}
-          disabled={disabled}
-          onStateChange={(newState) => {
-            if (disabled) return
-            setMoveHistory(h => [...h, structuredClone(gameState)])
-            updateState(newState)
-            if (checkLITSWin(newState)) {
-              submitWin()
-            }
-          }}
-        />
-        <PvpControls
-          canUndo={moveHistory.length > 0}
-          onUndo={handlePageUndo}
-          onReset={handleReset}
-          disabled={disabled}
-        />
-      </div>
-    )
+
   // ── Light Up ────────────────────────────────────────────────────────
   // Uses onUndoStateChange to surface the board's internal useGameHistory state.
   } else if (gameState.gameType === 'light-up') {

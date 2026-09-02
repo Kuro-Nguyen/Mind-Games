@@ -13,6 +13,7 @@ export interface MatchData {
 export interface UserStats {
   event_ocean_progress?: number; // Tracks levels 0 through 10
   event_ocean_endless_progress?: number;
+  hexa_hive_progress?: number;   // Tracks Bee Challenges campaign progress (1-30)
   totalMatches: number
   pvpWins: number
   totalPvpMatches: number
@@ -278,4 +279,40 @@ export async function unlockUserTag(userId: string, tagId: string) {
       }
     }
   }
+}
+
+// ── Bee Challenges Progress ─────────────────────────────────────────────────
+
+/**
+ * Persists Bee Challenges campaign progress to Firestore.
+ *
+ * Uses a high-water-mark pattern: the stored value only ever increases, so
+ * replaying an already-completed level does not overwrite a higher score.
+ *
+ * @param userId    Firebase user UID.
+ * @param level     The level number just completed (1-based, max 30).
+ * @returns         The new persisted progress value (may equal `level` or an
+ *                  existing higher value if already surpassed).
+ * @throws          Re-throws Firestore errors so the caller can handle them.
+ */
+export async function updateHexaHiveProgress(
+  userId: string,
+  level: number,
+): Promise<number> {
+  if (!userId) throw new Error('updateHexaHiveProgress: userId is required');
+
+  const userDocRef = doc(firestore, 'users', userId);
+  const snap = await getDoc(userDocRef);
+
+  const existingProgress: number = snap.exists()
+    ? (snap.data() as UserStats).hexa_hive_progress ?? 0
+    : 0;
+
+  // Only write if we have a new personal best.
+  if (level > existingProgress) {
+    await setDoc(userDocRef, { hexa_hive_progress: level }, { merge: true });
+    return level;
+  }
+
+  return existingProgress;
 }

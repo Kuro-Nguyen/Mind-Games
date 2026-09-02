@@ -103,16 +103,17 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
             <div 
               className={cn(
                 "relative inline-flex items-center rounded-full border text-xs font-medium cursor-help transition-all overflow-hidden",
-                currentTier >= 3 
+                currentTier >= 3 && !tag.className 
                   ? "border-2 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.7)] text-white px-3 py-1" 
                   : "px-2 py-0.5",
-                currentTier < 3 && rarityClasses,
+                currentTier < 3 && !tag.className && rarityClasses,
                 tag.id === 'pioneer' && currentTier < 3 && "animate-pulse bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-blue-100 shadow-[0_0_15px_rgba(30,58,138,0.7)] border border-blue-500/40",
                 tag.id === 'tsunami' && currentTier < 3 && "bg-gradient-to-r from-cyan-600 to-blue-700 text-white shadow-[0_0_10px_rgba(8,145,178,0.5)] border-none",
+                tag.className,
                 className
               )}
             >
-              {currentTier >= 3 && (
+              {currentTier >= 3 && !tag.className && (
                 <>
                   <div 
                     className="absolute inset-0 bg-cover bg-center opacity-80"
@@ -121,7 +122,7 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
                   <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
                 </>
               )}
-              <div className={cn("relative z-10 flex items-center", currentTier >= 3 ? "gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-bold" : "gap-1.5")}>
+              <div className={cn("relative z-10 flex items-center", currentTier >= 3 && !tag.className ? "gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-bold" : "gap-1.5")}>
                 <span>{tag.icon === 'Sparkles' ? <Sparkles className="w-3 h-3" /> : tag.icon === 'Waves' ? <Waves className="w-3 h-3" /> : tag.icon}</span>
                 <span>{tagName}</span>
               </div>

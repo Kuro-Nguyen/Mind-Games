@@ -821,9 +821,7 @@ export function useGameEngine<TState>({
     } else if (nextGame === 'futoshiki') {
       const state = generateFutoshiki(roomDifficulty)
       nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
-    } else if (nextGame === 'lits') {
-      const state = generateLITS(roomDifficulty)
-      nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }
+
     } else if (nextGame === 'light-up') {
       const state = generateLightUp(roomDifficulty)
       nextBoardState = { ...state, timeLimit: roomTimeLimit, gameType: nextGame }

@@ -11,4 +11,5 @@ export interface PlayerTag {
   tiers?: { level: number; targetValue: number }[];
   isSecret?: boolean;
   component?: any;
+  className?: string;
 }

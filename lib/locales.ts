@@ -73,6 +73,18 @@ export const dictionaries = {
       collection: 'Collection',
       emptySlot: '[ Empty Slot ]',
       saveChanges: 'Save Changes',
+      worker_bee: {
+        name: 'Worker Bee',
+        desc: 'Earned for completing Level 10 of Bee Challenges.'
+      },
+      nectar: {
+        name: 'Sweet Nectar',
+        desc: 'Earned for completing Level 20 of Bee Challenges.'
+      },
+      monarch: {
+        name: 'Hive Monarch',
+        desc: 'Earned for completing Level 30 of Bee Challenges.'
+      },
       initiate: {
         name: 'Initiate',
         description: 'Completed your first puzzle.'
@@ -151,6 +163,32 @@ export const dictionaries = {
       }
     },
     events: {
+      bee: {
+        map: {
+          progress: 'Progress',
+          hiveConquered: 'Hive Conquered!',
+          mastered: 'You have mastered all 30 levels.',
+          backToHome: 'Back to Home',
+          loginRequired: 'Please log in to enter the Hive.'
+        },
+        event: {
+          level: 'Level',
+          howToPlay: 'How to Play',
+          clearPath: 'Clear Path',
+          start: 'Start',
+          end: 'End',
+          nextLevel: 'Next Level',
+          replay: 'Replay',
+          tagUnlocked: 'Tag Unlocked',
+          notQuite: 'Not quite — check the clue numbers!'
+        },
+        tutorial: {
+          rule1: 'Draw a path from the green (S) vertex to the red (E) vertex.',
+          rule2: 'Tap & drag across vertices to draw. Re-enter a visited vertex to undo back to it.',
+          rule3: 'Numbers inside triangles tell you exactly how many edges of that triangle your path must cross.',
+          rule4: 'Your path must be continuous and never cross itself.'
+        }
+      },
       ocean: {
         title: 'Event: Ocean Explorer',
         subtitle: 'Dive into the abyss and connect the deep sea circuits to claim the Leviathan tag!'
@@ -231,6 +269,18 @@ export const dictionaries = {
       collection: 'Bộ Sưu Tập',
       emptySlot: '[ Trống ]',
       saveChanges: 'Lưu thay đổi',
+      worker_bee: {
+        name: 'Ong Thợ',
+        desc: 'Nhận được khi hoàn thành Màn 10 của Thử Thách Ong.'
+      },
+      nectar: {
+        name: 'Mật Ngọt',
+        desc: 'Nhận được khi hoàn thành Màn 20 của Thử Thách Ong.'
+      },
+      monarch: {
+        name: 'Vua Tổ Ong',
+        desc: 'Nhận được khi hoàn thành Màn 30 của Thử Thách Ong.'
+      },
       initiate: {
         name: 'Tân binh',
         description: 'Hoàn thành câu đố đầu tiên.'
@@ -309,6 +359,32 @@ export const dictionaries = {
       }
     },
     events: {
+      bee: {
+        map: {
+          progress: 'Tiến Độ',
+          hiveConquered: 'Đã Chinh Phục Tổ Ong!',
+          mastered: 'Bạn đã vượt qua toàn bộ 30 thử thách.',
+          backToHome: 'Về Trang Chủ',
+          loginRequired: 'Vui lòng đăng nhập để vào Tổ Ong.'
+        },
+        event: {
+          level: 'Màn Chơi',
+          howToPlay: 'Cách Chơi',
+          clearPath: 'Xóa Đường',
+          start: 'Bắt Đầu',
+          end: 'Kết Thúc',
+          nextLevel: 'Màn Tiếp Theo',
+          replay: 'Chơi Lại',
+          tagUnlocked: 'Đã Mở Khóa Danh Hiệu',
+          notQuite: 'Chưa đúng — hãy kiểm tra lại các con số!'
+        },
+        tutorial: {
+          rule1: 'Vẽ một đường từ đỉnh màu xanh (S) đến đỉnh màu đỏ (E).',
+          rule2: 'Chạm & kéo qua các đỉnh để vẽ. Đi lại vào một đỉnh đã đi qua để hoàn tác đường đi.',
+          rule3: 'Các con số bên trong hình tam giác cho biết chính xác số lượng cạnh của tam giác đó mà đường đi của bạn phải cắt qua.',
+          rule4: 'Đường đi của bạn phải liên tục và không bao giờ tự cắt chéo nhau.'
+        }
+      },
       ocean: {
         title: 'Sự kiện: Khám phá Đại dương',
         subtitle: 'Lặn xuống vực sâu và kết nối các mạch điện dưới biển sâu để nhận thẻ Leviathan!'

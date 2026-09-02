@@ -210,7 +210,7 @@ export function useLobby(roomCode: string): LobbyState {
           players: {
             [user.uid]: {
               displayName,
-              photoURL: user.photoURL || null,
+              photoURL: user.photoURL || undefined,
               equippedTags,
               isHost: true,
               isReady: false,
@@ -417,9 +417,7 @@ export function useLobby(roomCode: string): LobbyState {
     } else if (firstGame === 'futoshiki') {
       const state = generateFutoshiki(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'lits') {
-      const state = generateLITS(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
+
     } else if (firstGame === 'light-up') {
       const state = generateLightUp(difficulty.toLowerCase())
       board_state = { ...state, timeLimit, gameType: firstGame }

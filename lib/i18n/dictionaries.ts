@@ -284,6 +284,18 @@ export const dictionaries = {
       collection: 'Collection',
       emptySlot: '[ Empty Slot ]',
       saveChanges: 'Save Changes',
+      worker_bee: {
+        name: 'Worker Bee',
+        desc: 'Earned for completing Level 10 of Bee Challenges.'
+      },
+      nectar: {
+        name: 'Sweet Nectar',
+        desc: 'Earned for completing Level 20 of Bee Challenges.'
+      },
+      monarch: {
+        name: 'Hive Monarch',
+        desc: 'Earned for completing Level 30 of Bee Challenges.'
+      },
       initiate: {
         name: 'Initiate',
         description: 'Completed your first puzzle.'
@@ -372,6 +384,40 @@ export const dictionaries = {
       }
     },
     events: {
+      bee: {
+        map: {
+          backToHome: 'Back to Home',
+          progress: 'Progress',
+          hiveConquered: 'Hive Conquered!',
+          mastered: 'You have mastered all 30 levels.',
+          loginRequired: 'Log in to save your progress and earn tags!'
+        },
+        event: {
+          'level 10': 'Worker Bee',
+          'level 20': 'Sweet Nectar',
+          'level 30': 'Hive Monarch',
+          level: 'Level',
+          howToPlay: 'How to Play',
+          clearPath: 'Clear Path',
+          start: 'Start',
+          end: 'End',
+          tagUnlocked: 'Tag Unlocked',
+          replay: 'Replay',
+          nextLevel: 'Next Level',
+          errorHint: 'Not quite — check the clue numbers!'
+        },
+        tutorial: {
+          rule1: 'Start at the cell with the green dot and end at the red dot.',
+          rule2: 'Swipe across adjacent triangle cells to draw a continuous path.',
+          rule3: 'Numbered cells are obstacles. The number indicates exactly how many of its neighboring cells are part of the path.',
+          rule4: 'The path cannot intersect itself and cannot enter numbered cells.'
+        },
+        banner: {
+          title: 'Event: Bee Challenges',
+          description: 'Navigate the hexagonal maze and uncover the secrets of the hive.',
+          button: 'Buzz In'
+        }
+      },
       ocean: {
         title: 'Event: Ocean Explorer',
         subtitle: 'Dive into the abyss and solve the deep sea puzzle to discover the mystery treasure',
@@ -673,6 +719,18 @@ export const dictionaries = {
       collection: 'Bộ Sưu Tập',
       emptySlot: '[ Trống ]',
       saveChanges: 'Lưu thay đổi',
+      worker_bee: {
+        name: 'Ong Thợ',
+        desc: 'Nhận được khi hoàn thành Màn 10 của Thử Thách Ong.'
+      },
+      nectar: {
+        name: 'Mật Ngọt',
+        desc: 'Nhận được khi hoàn thành Màn 20 của Thử Thách Ong.'
+      },
+      monarch: {
+        name: 'Vua Tổ Ong',
+        desc: 'Nhận được khi hoàn thành Màn 30 của Thử Thách Ong.'
+      },
       initiate: {
         name: 'Tân binh',
         description: 'Hoàn thành câu đố đầu tiên.'
@@ -761,6 +819,40 @@ export const dictionaries = {
       }
     },
     events: {
+      bee: {
+        map: {
+          backToHome: 'Về Trang Chủ',
+          progress: 'Tiến Độ',
+          hiveConquered: 'Đã Chinh Phục Tổ Ong!',
+          mastered: 'Bạn đã vượt qua toàn bộ 30 thử thách.',
+          loginRequired: 'Vui lòng đăng nhập để lưu tiến độ và nhận thẻ!'
+        },
+        event: {
+          'level 10': 'Ong Thợ',
+          'level 20': 'Mật Ngọt',
+          'level 30': 'Vua Tổ Ong',
+          level: 'Cấp',
+          howToPlay: 'Cách Chơi',
+          clearPath: 'Xóa Đường',
+          start: 'Bắt Đầu',
+          end: 'Đích Đến',
+          tagUnlocked: 'Đã Mở Khóa Danh Hiệu',
+          replay: 'Chơi Lại',
+          nextLevel: 'Màn Tiếp Theo',
+          errorHint: 'Chưa đúng — hãy kiểm tra lại các con số!'
+        },
+        tutorial: {
+          rule1: 'Bắt đầu từ ô có dấu chấm màu xanh và kết thúc tại dấu chấm màu đỏ.',
+          rule2: 'Vuốt qua các ô tam giác liền kề để tạo thành một đường đi liên tục.',
+          rule3: 'Các ô có số là vật cản. Con số chỉ ra chính xác có bao nhiêu ô liền kề với nó nằm trên đường đi.',
+          rule4: 'Đường đi không được tự cắt chéo và không được đi vào ô chứa số.'
+        },
+        banner: {
+          title: 'Sự kiện: Thử Thách Tổ Ong',
+          description: 'Vượt qua mê cung lục giác và giải mã những bí ẩn của bầy ong.',
+          button: 'Tham Gia Ngay'
+        }
+      },
       ocean: {
         title: 'Sự kiện: Khám phá Đại dương',
         subtitle: 'Lặn sâu vào vực thẳm và giải mã các câu đố dưới đáy biển để khám phá kho báu bí ẩn.',

@@ -181,7 +181,42 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     targetValue: 1,
     isSecret: true,
     component: AbyssKingTag,
-  }
+  },
+
+  // ── CATEGORY: bee-challenges EVENT ────────────────────────────────────────────────
+  // Tags unlocked by reaching specific levels in the Bee Challenges event.
+  // conditionType: 'hexa_hive_level' — checked by the unlock engine against
+  // the player's hexa_hive_level stat.
+  'worker_bee': {
+    id: 'worker_bee',
+    nameKey: 'tags.worker_bee.name',
+    descriptionKey: 'tags.worker_bee.desc',
+    rarity: 'event',
+    icon: '🐝',
+    conditionType: 'hexa_hive_level',
+    targetValue: 10,
+    className: 'bg-amber-100/10 border border-amber-700/40 text-amber-700',
+  },
+  'nectar': {
+    id: 'nectar',
+    nameKey: 'tags.nectar.name',
+    descriptionKey: 'tags.nectar.desc',
+    rarity: 'event',
+    icon: '🍯',
+    conditionType: 'hexa_hive_level',
+    targetValue: 20,
+    className: 'bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-400 text-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.3)] font-bold',
+  },
+  'monarch': {
+    id: 'monarch',
+    nameKey: 'tags.monarch.name',
+    descriptionKey: 'tags.monarch.desc',
+    rarity: 'mythic',
+    icon: '👑',
+    conditionType: 'hexa_hive_level',
+    targetValue: 30,
+    className: 'bg-monarch-tag bg-cover bg-center border border-yellow-400 text-white uppercase tracking-widest shadow-[0_0_15px_rgba(250,204,21,0.5)] font-black font-sans',
+  },
 };
 
 // Helper function to easily get an array of tags for listing UI
