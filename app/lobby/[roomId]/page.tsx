@@ -87,7 +87,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
             format={format}
             setFormat={setFormat}
           />
-          <PlayerRoster host={host} guest={guest} />
+          <PlayerRoster host={host} guest={guest} roomId={roomId} />
         </div>
 
         {/* Start match CTA */}

@@ -4,7 +4,7 @@ import './globals.css'
 import { AuthProvider } from '@/components/auth-provider'
 import { ThemeProvider } from '@/components/theme-provider'
 import { LanguageProvider } from '@/components/language-provider'
-
+import { Toaster } from 'sonner'
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
@@ -32,6 +32,7 @@ export default function RootLayout({
             <AuthProvider>{children}</AuthProvider>
           </LanguageProvider>
         </ThemeProvider>
+        <Toaster />
       </body>
     </html>
   )

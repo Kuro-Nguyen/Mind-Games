@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/components/auth-provider'
-import { Brain, Trophy, Timer, Swords, ArrowLeft, Loader2, Edit3 } from 'lucide-react'
+import { Brain, Trophy, Timer, Swords, ArrowLeft, Loader2, Edit3, Copy } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { SiteNavbar } from '@/components/site-navbar'
@@ -15,6 +15,7 @@ import { SkillRadarChart } from '@/components/profile/skill-radar-chart'
 import { EditProfileModal } from '@/components/profile/edit-profile-modal'
 import { TagInventory } from '@/components/profile/tag-inventory'
 import { useLanguage } from '@/components/language-provider'
+import { toast } from 'sonner'
 
 export default function ProfilePage() {
   const { user, isLoading, reloadUser } = useAuth()
@@ -70,6 +71,13 @@ export default function ProfilePage() {
   
   const recentMatches = userStats?.recentMatches || []
 
+  const handleCopyCode = () => {
+    if (userStats?.friendCode) {
+      navigator.clipboard.writeText(userStats.friendCode)
+      toast.success("Friend code copied!")
+    }
+  }
+
   return (
     <main className="min-h-screen bg-background">
       <SiteNavbar />
@@ -94,8 +102,21 @@ export default function ProfilePage() {
           <div className="flex flex-1 flex-col sm:items-start">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">{displayName}</h1>
             <p className="text-sm text-muted-foreground mt-1">{user.email}</p>
+            {userStats?.friendCode && (
+              <div className="mt-2 flex items-center gap-2 bg-muted/50 px-2 py-1 rounded-md border border-border w-fit">
+                <span className="text-xs font-medium text-muted-foreground">ID:</span>
+                <span className="text-xs font-bold tracking-widest">{userStats.friendCode}</span>
+                <button 
+                  onClick={handleCopyCode}
+                  className="ml-1 p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+                  title="Copy ID"
+                >
+                  <Copy className="size-3" />
+                </button>
+              </div>
+            )}
             <button 
-              className="mt-4 flex items-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
+              className="mt-4 flex items-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80 w-fit"
               onClick={() => setEditModalOpen(true)}
             >
               <Edit3 className="size-4" />
@@ -168,6 +189,7 @@ export default function ProfilePage() {
           </div>
         </section>
 
+        {/* Friend Management Section Removed - Moved to Global Social Hub */}
       </div>
 
       <EditProfileModal 

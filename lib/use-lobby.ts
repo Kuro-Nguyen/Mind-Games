@@ -27,6 +27,7 @@ import {
   onDisconnect,
   off,
   serverTimestamp,
+  remove,
 } from 'firebase/database'
 import { firestore } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
@@ -129,6 +130,7 @@ export function useLobby(roomCode: string): LobbyState {
   const hasStartedRef = useRef(false)
   const myDisplayNameRef = useRef('')
   const guestUserIdRef = useRef<string | null>(null)
+  const isNavigatingToGameRef = useRef(false)
 
   const CODE = roomCode.toUpperCase()
 
@@ -210,7 +212,7 @@ export function useLobby(roomCode: string): LobbyState {
           players: {
             [user.uid]: {
               displayName,
-              photoURL: user.photoURL || undefined,
+              photoURL: user.photoURL || null,
               equippedTags,
               isHost: true,
               isReady: false,
@@ -231,6 +233,7 @@ export function useLobby(roomCode: string): LobbyState {
 
         // If match already started, redirect directly
         if (metadata.status === 'playing' || metadata.status === 'finished') {
+          isNavigatingToGameRef.current = true
           router.push(`/pvp/${CODE}`)
           return
         }
@@ -295,6 +298,7 @@ export function useLobby(roomCode: string): LobbyState {
 
         // If status changed to 'playing', navigate to PvP
         if (meta.status === 'playing') {
+          isNavigatingToGameRef.current = true
           router.push(`/pvp/${CODE}`)
           return
         }
@@ -317,6 +321,9 @@ export function useLobby(roomCode: string): LobbyState {
     return () => {
       cancelled = true
       unsubs.forEach((fn) => fn())
+      if (user && !isNavigatingToGameRef.current) {
+        remove(playerRef(user.uid)).catch(console.error)
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid, user?.displayName, user?.photoURL, CODE, isAuthLoading])
@@ -473,6 +480,7 @@ export function useLobby(roomCode: string): LobbyState {
 
     // Navigation happens via the metadata listener (status → 'playing')
     // but we also push explicitly for the host as a safety net
+    isNavigatingToGameRef.current = true
     router.push(`/pvp/${CODE}`)
   }
 

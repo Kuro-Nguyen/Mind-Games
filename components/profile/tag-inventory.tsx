@@ -12,9 +12,10 @@ import { useLanguage } from '@/components/language-provider'
 interface TagInventoryProps {
   userId: string
   userStats: UserStats
+  isPublicView?: boolean
 }
 
-export function TagInventory({ userId, userStats }: TagInventoryProps) {
+export function TagInventory({ userId, userStats, isPublicView = false }: TagInventoryProps) {
   const { t } = useLanguage()
   const [localEquipped, setLocalEquipped] = useState<string[]>(userStats.equippedTags || [])
   const [isSaving, setIsSaving] = useState(false)
@@ -120,7 +121,7 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
           )}
           */}
         </div>
-        {hasChanges && (
+        {!isPublicView && hasChanges && (
           <button
             onClick={handleSave}
             disabled={isSaving}
@@ -146,12 +147,14 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
                   return (
                     <div className="group relative flex items-center">
                       <PlayerTag tagId={tagId} currentValue={currentValue} currentTier={currentTier} />
-                      <button
-                        onClick={() => handleUnequip(tagId)}
-                        className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
-                      >
-                        <X className="size-3" />
-                      </button>
+                      {!isPublicView && (
+                        <button
+                          onClick={() => handleUnequip(tagId)}
+                          className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+                        >
+                          <X className="size-3" />
+                        </button>
+                      )}
                     </div>
                   )
                 })() : (
@@ -164,44 +167,46 @@ export function TagInventory({ userId, userStats }: TagInventoryProps) {
       </div>
 
       {/* SECTION 2: THE COLLECTION */}
-      <div className="space-y-4">
-        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.collection')}</h3>
-        <div className="flex flex-wrap gap-3">
-          {displayedTags.map(tag => {
-            const isUnlocked = unlockedTags.includes(tag.id)
-            if (tag.isSecret && !isUnlocked) return null;
-            const isEquipped = localEquipped.includes(tag.id)
+      {!isPublicView && (
+        <div className="space-y-4">
+          <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.collection')}</h3>
+          <div className="flex flex-wrap gap-3">
+            {displayedTags.map(tag => {
+              const isUnlocked = unlockedTags.includes(tag.id)
+              if (tag.isSecret && !isUnlocked) return null;
+              const isEquipped = localEquipped.includes(tag.id)
 
-            const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;
-            const currentTier = getTagTier(tag, currentValue);
+              const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;
+              const currentTier = getTagTier(tag, currentValue);
 
-            return (
-              <div
-                key={tag.id}
-                onClick={() => handleEquip(tag.id)}
-                className={`
-                  transition-all
-                  ${!isUnlocked ? 'opacity-50 grayscale cursor-not-allowed' : 'cursor-pointer hover:scale-105'}
-                  ${isEquipped ? 'ring-2 ring-primary ring-offset-2 ring-offset-background rounded-full' : ''}
-                `}
-              >
-                <PlayerTag tagId={tag.id} isUnlocked={isUnlocked} currentValue={currentValue} currentTier={currentTier} />
-              </div>
-            )
-          })}
-        </div>
-
-        {hasMoreTags && (
-          <div className="flex justify-center mt-4">
-            <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-4 py-2 bg-secondary/30 hover:bg-secondary/50 rounded-full"
-            >
-              {isExpanded ? t('profile.showLess') : t('profile.showMore')}
-            </button>
+              return (
+                <div
+                  key={tag.id}
+                  onClick={() => handleEquip(tag.id)}
+                  className={`
+                    transition-all
+                    ${!isUnlocked ? 'opacity-50 grayscale cursor-not-allowed' : 'cursor-pointer hover:scale-105'}
+                    ${isEquipped ? 'ring-2 ring-primary ring-offset-2 ring-offset-background rounded-full' : ''}
+                  `}
+                >
+                  <PlayerTag tagId={tag.id} isUnlocked={isUnlocked} currentValue={currentValue} currentTier={currentTier} />
+                </div>
+              )
+            })}
           </div>
-        )}
-      </div>
+
+          {hasMoreTags && (
+            <div className="flex justify-center mt-4">
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 px-4 py-2 bg-secondary/30 hover:bg-secondary/50 rounded-full"
+              >
+                {isExpanded ? t('profile.showLess') : t('profile.showMore')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

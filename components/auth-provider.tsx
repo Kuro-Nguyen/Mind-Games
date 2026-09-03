@@ -8,7 +8,10 @@ import {
   useCallback,
 } from 'react'
 import { User, onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth'
-import { auth } from '@/lib/firebase'
+import { auth, firestore } from '@/lib/firebase'
+import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore'
+import { usePresence } from '@/hooks/usePresence'
+import { useGlobalNotifications } from '@/hooks/useGlobalNotifications'
 
 interface AuthContextValue {
   user: User | null
@@ -36,6 +39,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => unsubscribe()
   }, [])
+
+  usePresence(user?.uid)
+  useGlobalNotifications(user)
+
+  useEffect(() => {
+    async function checkAndGenerateFriendCode(firebaseUser: User) {
+      try {
+        const userRef = doc(firestore, 'users', firebaseUser.uid)
+        const snap = await getDoc(userRef)
+        const data = snap.data()
+        
+        if (!data?.friendCode) {
+          let code = ''
+          let isUnique = false
+          
+          while (!isUnique) {
+            // Generate a 6 character uppercase alphanumeric code
+            code = Math.random().toString(36).substring(2, 8).toUpperCase()
+            
+            // Check for collisions
+            const q = query(collection(firestore, 'users'), where('friendCode', '==', code))
+            const querySnapshot = await getDocs(q)
+            if (querySnapshot.empty) {
+              isUnique = true
+            }
+          }
+          
+          // Set or update the user document with the new friend code
+          await setDoc(userRef, { 
+            friendCode: code,
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL 
+          }, { merge: true })
+        } else {
+          // If they already have a friend code, still sync their latest auth profile details
+          await setDoc(userRef, {
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL
+          }, { merge: true })
+        }
+      } catch (error) {
+        console.error("Failed to generate friend code:", error)
+      }
+    }
+
+    if (user) {
+      checkAndGenerateFriendCode(user)
+    }
+  }, [user])
 
   const signOut = useCallback(async () => {
     await firebaseSignOut(auth)

@@ -31,6 +31,9 @@ export interface UserStats {
     opponent: string
     date: string
   }>
+  friendCode?: string
+  displayName?: string
+  photoURL?: string
   unlockedTags?: string[]
   equippedTags?: string[]
   stats?: {

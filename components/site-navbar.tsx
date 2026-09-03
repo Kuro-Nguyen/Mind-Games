@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes'
 import { useAuth } from '@/components/auth-provider'
 import { AuthModal } from '@/components/auth-modal'
 import { LanguageToggle } from '@/components/language-toggle'
+import { SocialHub } from '@/components/social/social-hub'
 import Image from 'next/image'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
@@ -139,9 +140,10 @@ export function SiteNavbar() {
             </div>
           </Link>
 
-          {/* Right: language toggle + theme toggle + auth */}
+          {/* Right: language toggle + social hub + theme toggle + auth */}
           <div className="flex items-center gap-2">
             <LanguageToggle />
+            <SocialHub />
             <ThemeToggle />
 
             {isLoading ? (
