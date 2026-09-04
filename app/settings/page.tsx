@@ -5,7 +5,7 @@ import { useAuth } from '@/components/auth-provider'
 import { useUserSettings } from '@/hooks/useUserSettings'
 import { useTheme } from 'next-themes'
 import { updatePassword, deleteUser, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth'
-import { AlertCircle, LogOut, Check, Moon, Sun, Settings2, ShieldAlert, ArrowLeft } from 'lucide-react'
+import { AlertCircle, LogOut, Check, Moon, Sun, Settings2, ShieldAlert, ArrowLeft, Shield, FileText, Scale } from 'lucide-react'
 import Link from 'next/link'
 import { dictionaries } from '@/lib/locales'
 
@@ -228,7 +228,39 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Section D: Feedback */}
+        {/* Section D: Legal & About */}
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div className="mb-4 flex items-center gap-2 border-b border-border pb-4">
+            <Scale className="h-5 w-5 text-primary" />
+            <h2 className="text-xl font-semibold">{dict.legal.sectionTitle}</h2>
+          </div>
+
+          <div className="space-y-4">
+            <Link href="/privacy" className="flex items-center justify-between group">
+              <div className="flex items-center gap-3">
+                <Shield className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div>
+                  <h3 className="font-medium text-foreground group-hover:text-primary transition-colors">{dict.legal.privacyTitle}</h3>
+                  <p className="text-sm text-muted-foreground">{dict.legal.privacyDesc}</p>
+                </div>
+              </div>
+            </Link>
+
+            <div className="h-px bg-border my-2" />
+
+            <Link href="/terms" className="flex items-center justify-between group">
+              <div className="flex items-center gap-3">
+                <FileText className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                <div>
+                  <h3 className="font-medium text-foreground group-hover:text-primary transition-colors">{dict.legal.termsTitle}</h3>
+                  <p className="text-sm text-muted-foreground">{dict.legal.termsDesc}</p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        {/* Section E: Feedback */}
         <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="mb-4 flex items-center gap-2 border-b border-border pb-4">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="m8 2 1.88 1.88" /><path d="M14.12 3.88 16 2" /><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" /><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" /><path d="M12 20v-9" /><path d="M6.53 9C4.6 8.8 3 7.1 3 5" /><path d="M6 13H2" /><path d="M3 21c0-2.1 1.7-3.9 3.8-4" /><path d="M20.97 5c-2 1.8-3.6 3.5-5.5 4" /><path d="M22 13h-4" /><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4" /></svg>

@@ -56,7 +56,7 @@ export interface PlayerInfo {
   userId: string
   displayName: string
   avatarInitial: string
-  photoURL?: string
+  photoURL?: string | null
   equippedTags?: string[]
   isReady: boolean
 }
@@ -64,7 +64,7 @@ export interface PlayerInfo {
 /** Shape of a player node in RTDB */
 interface PlayerNode {
   displayName: string
-  photoURL?: string
+  photoURL?: string | null
   equippedTags?: string[]
   isHost: boolean
   isReady: boolean

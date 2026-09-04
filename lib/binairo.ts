@@ -27,7 +27,7 @@ export function generateBinairo(difficulty: string): BinairoState {
   // 1. Generate full valid grid
   const generateFull = (g: number[][], r: number, c: number, attempts: {count: number}): boolean => {
     attempts.count++
-    if (attempts.count > 5000) return false // Early exit on deep recursion
+    if (attempts.count > 50000) return false // Early exit on deep recursion
 
     if (r === size) return true
     
@@ -93,20 +93,10 @@ export function generateBinairo(difficulty: string): BinairoState {
 
   let success = false
   let outerAttempts = 0
-  while (!success && outerAttempts < 100) {
+  while (!success && outerAttempts < 500) {
     outerAttempts++
     grid = Array(size).fill(0).map(() => Array(size).fill(-1))
     success = generateFull(grid, 0, 0, {count: 0})
-  }
-
-  if (!success) {
-    // Fallback: A generic valid pattern if random generation gets consistently unlucky
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const shift = (r * 2 + Math.floor(r / 2)) % size
-        grid[r][c] = Math.floor((c + shift) % 4 / 2)
-      }
-    }
   }
 
   // 2. Initialize clues and puzzle cells

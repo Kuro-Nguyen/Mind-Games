@@ -227,16 +227,25 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="relative flex flex-col items-center w-full select-none">
+    <div className="relative flex flex-col items-center w-full select-none touch-none">
 
       {/* SVG Board */}
       <svg
         ref={svgRef}
         viewBox={viewBox}
-        className="w-full max-w-[600px] cursor-crosshair"
+        className="w-full max-w-[600px] cursor-crosshair touch-none"
         style={{ touchAction: 'none' }}
+        onPointerMove={(e) => {
+          if (!isDrawing) return
+          if (e.pointerType === 'mouse' && e.buttons === 0) return
+          
+          const target = document.elementFromPoint(e.clientX, e.clientY)
+          const cellId = target?.getAttribute('data-cell-id')
+          if (cellId) extendPath(cellId)
+        }}
         onPointerLeave={() => stopDrawing()}
         onPointerUp={() => stopDrawing()}
+        onPointerCancel={() => stopDrawing()}
       >
         <defs>
           <filter id="path-glow" x="-50%" y="-50%" width="200%" height="200%">
@@ -257,6 +266,7 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
             return (
               <polygon
                 key={cell.id}
+                data-cell-id={cell.id}
                 points={pts}
                 fill={isPath ? COLORS.cellActive : COLORS.cellDefault}
                 stroke={COLORS.cellStroke}
@@ -264,6 +274,16 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
                 strokeLinejoin="round"
                 pointerEvents="auto"
                 onPointerDown={(e) => {
+                  if (!isDrawing && drawnPath.length > 0 && !drawnPath.includes(cell.id)) {
+                     const lastCellId = drawnPath[drawnPath.length - 1]
+                     const lastCell = cellMap.get(lastCellId)
+                     if (lastCell && lastCell.neighborCellIds.includes(cell.id)) {
+                        setIsDrawing(true)
+                        extendPath(cell.id)
+                        return
+                     }
+                  }
+
                   if (drawnPath.includes(cell.id)) {
                     setIsDrawing(true)
                     setDrawnPath(prev => {
@@ -275,7 +295,7 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
                   }
                 }}
                 onPointerEnter={(e) => {
-                  if (e.buttons > 0) extendPath(cell.id)
+                  if (e.pointerType === 'mouse' && e.buttons > 0) extendPath(cell.id)
                 }}
                 onPointerUp={stopDrawing}
                 style={{ cursor: cell.clueNumber !== null || disabled || isSolved ? 'default' : 'pointer' }}

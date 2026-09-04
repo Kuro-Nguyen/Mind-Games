@@ -26,6 +26,13 @@ export const dictionaries = {
       deleteConfirmTitle: 'Are you absolutely sure?',
       deleteConfirmDesc: 'This action cannot be undone. This will permanently delete your account, wipe all game statistics, and remove your data from our servers.',
       deleteYes: 'Yes, delete my account',
+      legal: {
+        sectionTitle: 'Legal & About',
+        privacyTitle: 'Privacy Policy',
+        privacyDesc: 'How we handle and protect your data.',
+        termsTitle: 'Terms of Service',
+        termsDesc: 'Rules and guidelines for using the app.'
+      },
       feedback: {
         sectionTitle: 'Feedback & Support',
         itemTitle: 'Report Bug / Feedback',
@@ -222,6 +229,13 @@ export const dictionaries = {
       deleteConfirmTitle: 'Bạn có chắc chắn không?',
       deleteConfirmDesc: 'Hành động này không thể hoàn tác. Nó sẽ xóa vĩnh viễn tài khoản của bạn, xóa tất cả thống kê trò chơi và xóa dữ liệu khỏi máy chủ.',
       deleteYes: 'Có, xóa tài khoản của tôi',
+      legal: {
+        sectionTitle: 'Pháp lý & Thông tin',
+        privacyTitle: 'Chính sách bảo mật',
+        privacyDesc: 'Cách chúng tôi xử lý và bảo vệ dữ liệu của bạn.',
+        termsTitle: 'Điều khoản dịch vụ',
+        termsDesc: 'Quy định và hướng dẫn khi sử dụng ứng dụng.'
+      },
       feedback: {
         sectionTitle: 'Phản hồi & Hỗ trợ',
         itemTitle: 'Báo cáo lỗi / Góp ý',
