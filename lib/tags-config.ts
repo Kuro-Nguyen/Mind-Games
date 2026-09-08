@@ -69,8 +69,8 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     rarity: 'elite',
     icon: '♟️',
     conditionType: 'logicXP',
-    targetValue: 1000,
-    tiers: [{ level: 1, targetValue: 1000 }, { level: 2, targetValue: 5000 }, { level: 3, targetValue: 15000 }]
+    targetValue: 1200,
+    tiers: [{ level: 1, targetValue: 1200 }, { level: 2, targetValue: 5000 }, { level: 3, targetValue: 10000 }]
   },
   'speed_demon': {
     id: 'speed_demon',
@@ -80,7 +80,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '⚡',
     conditionType: 'speedXP',
     targetValue: 1000,
-    tiers: [{ level: 1, targetValue: 1000 }, { level: 2, targetValue: 5000 }, { level: 3, targetValue: 15000 }]
+    tiers: [{ level: 1, targetValue: 1000 }, { level: 2, targetValue: 3500 }, { level: 3, targetValue: 8000 }]
   },
   'visionary': {
     id: 'visionary',
@@ -89,8 +89,8 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     rarity: 'elite',
     icon: '👁️',
     conditionType: 'observationXP',
-    targetValue: 800,
-    tiers: [{ level: 1, targetValue: 800 }, { level: 2, targetValue: 3500 }, { level: 3, targetValue: 10000 }]
+    targetValue: 500,
+    tiers: [{ level: 1, targetValue: 500 }, { level: 2, targetValue: 2500 }, { level: 3, targetValue: 5000 }]
   },
   'navigator': {
     id: 'navigator',
@@ -99,8 +99,8 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     rarity: 'elite',
     icon: '🧭',
     conditionType: 'spatialXP',
-    targetValue: 800,
-    tiers: [{ level: 1, targetValue: 800 }, { level: 2, targetValue: 3500 }, { level: 3, targetValue: 10000 }]
+    targetValue: 700,
+    tiers: [{ level: 1, targetValue: 700 }, { level: 2, targetValue: 3000 }, { level: 3, targetValue: 6000 }]
   },
   'algorithm': {
     id: 'algorithm',
@@ -109,8 +109,8 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     rarity: 'elite',
     icon: '∑',
     conditionType: 'mathXP',
-    targetValue: 500,
-    tiers: [{ level: 1, targetValue: 500 }, { level: 2, targetValue: 2000 }, { level: 3, targetValue: 6000 }]
+    targetValue: 400,
+    tiers: [{ level: 1, targetValue: 400 }, { level: 2, targetValue: 2000 }, { level: 3, targetValue: 4000 }]
   },
   'databank': {
     id: 'databank',
@@ -119,8 +119,8 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     rarity: 'elite',
     icon: '💾',
     conditionType: 'memoryXP',
-    targetValue: 500,
-    tiers: [{ level: 1, targetValue: 500 }, { level: 2, targetValue: 2000 }, { level: 3, targetValue: 6000 }]
+    targetValue: 150,
+    tiers: [{ level: 1, targetValue: 150 }, { level: 2, targetValue: 800 }, { level: 3, targetValue: 1600 }]
   },
   'deminer': {
     id: 'deminer',
@@ -185,11 +185,11 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
   'flawless': { id: 'flawless', nameKey: 'tags.flawless.name', descriptionKey: 'tags.flawless.desc', rarity: 'mythic', icon: '✨', conditionType: 'flawless_streak', targetValue: 10 },
   'pioneer': {
     id: 'pioneer',
-    nameKey: 'tags.pioneer', 
-    descriptionKey: 'tags.pioneerDesc', 
-    icon: 'Sparkles', 
-    rarity: 'mythic', 
-    conditionType: 'manual_grant', 
+    nameKey: 'tags.pioneer',
+    descriptionKey: 'tags.pioneerDesc',
+    icon: 'Sparkles',
+    rarity: 'mythic',
+    conditionType: 'manual_grant',
     targetValue: 1,
     isSecret: true,
   },
