@@ -25,11 +25,23 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
   const INITIAL_LIMIT = 8
 
   const unlockedTags = userStats.unlockedTags || []
-
+  
   const allTags = getAllTags()
+  
+  // Calculate dynamically unlocked tags based on XP fields
+  const dynamicallyUnlockedTags = allTags.filter(tag => {
+    const currentValue = tag.conditionType ? (
+      (userStats.stats as Record<string, number>)?.[tag.conditionType] || 
+      (userStats as any)[tag.conditionType] || 0
+    ) : 0;
+    return tag.targetValue !== undefined && currentValue >= tag.targetValue;
+  }).map(t => t.id);
+  
+  const allUnlockedTags = new Set([...unlockedTags, ...dynamicallyUnlockedTags]);
+
   const sortedTags = [...allTags].sort((a, b) => {
-    const aUnlocked = unlockedTags.includes(a.id) ? 1 : 0
-    const bUnlocked = unlockedTags.includes(b.id) ? 1 : 0
+    const aUnlocked = allUnlockedTags.has(a.id) ? 1 : 0
+    const bUnlocked = allUnlockedTags.has(b.id) ? 1 : 0
     // Unlocked first
     if (aUnlocked !== bUnlocked) return bUnlocked - aUnlocked
     // Then sort by rarity or name (placeholder logic)
@@ -42,7 +54,7 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
   const hasMoreTags = sortedTags.length > INITIAL_LIMIT
 
   const handleEquip = (tagId: string) => {
-    if (!unlockedTags.includes(tagId)) return
+    if (!allUnlockedTags.has(tagId)) return
     if (localEquipped.includes(tagId)) return
     if (localEquipped.length >= 3) return // Max 3 tags
     setLocalEquipped([...localEquipped, tagId])
@@ -142,7 +154,10 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
               <div key={index} className="flex h-10 min-w-[120px] items-center justify-center rounded-full border border-dashed border-border/60 bg-background/50">
                 {tagId ? (() => {
                   const tag = PLAYER_TAGS[tagId]
-                  const currentValue = tag && tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0
+                  const currentValue = tag && tag.conditionType ? (
+                    (userStats.stats as Record<string, number>)?.[tag.conditionType] || 
+                    (userStats as any)[tag.conditionType] || 0
+                  ) : 0;
                   const currentTier = tag ? getTagTier(tag, currentValue) : 1
                   return (
                     <div className="group relative flex items-center">
@@ -172,11 +187,14 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
           <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.collection')}</h3>
           <div className="flex flex-wrap gap-3">
             {displayedTags.map(tag => {
-              const isUnlocked = unlockedTags.includes(tag.id)
+              const isUnlocked = allUnlockedTags.has(tag.id)
               if (tag.isSecret && !isUnlocked) return null;
               const isEquipped = localEquipped.includes(tag.id)
 
-              const currentValue = tag.conditionType ? ((userStats.stats as Record<string, number>)?.[tag.conditionType] || 0) : 0;
+              const currentValue = tag.conditionType ? (
+                (userStats.stats as Record<string, number>)?.[tag.conditionType] || 
+                (userStats as any)[tag.conditionType] || 0
+              ) : 0;
               const currentTier = getTagTier(tag, currentValue);
 
               return (

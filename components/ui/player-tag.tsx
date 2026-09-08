@@ -38,11 +38,38 @@ const TIER_2_STYLES: Record<string, string> = {
   'deminer': 'bg-background text-red-600 border-2 border-red-600 shadow-[0_0_20px_rgba(220,38,38,0.7)] animate-[pulse_1.5s_ease-in-out_infinite]',
   'cryptographer': 'bg-background text-yellow-500 border-2 border-yellow-500 shadow-[0_0_15px_rgba(234,179,8,0.6)]',
   'plumber': 'bg-background text-slate-400 border-2 border-slate-400 shadow-[0_0_12px_rgba(148,163,184,0.6)]',
-  'sudoku_mind': 'bg-background text-indigo-500 border-2 border-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.6)]',
+  'sudoku_mind': 'bg-background text-indigo-500 border-2 border-indigo-500 shadow-[0_0_15px_rgba(99,102,241,0.6)] animate-pulse',
   'mathematician': 'bg-background text-cyan-500 border-2 border-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.6)]',
   'equilibrium': 'bg-background text-fuchsia-500 border-2 border-fuchsia-500 shadow-[0_0_15px_rgba(217,70,239,0.6)]',
   'nobility': 'bg-background text-rose-400 border-2 border-rose-400 shadow-[0_0_15px_rgba(251,113,133,0.6)]',
   'scout_troop': 'bg-background text-emerald-500 border-2 border-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.6)]'
+};
+
+const COGNITIVE_TIER_1_STYLES: Record<string, string> = {
+  'tactician': 'bg-transparent border-2 border-slate-700 text-slate-800 dark:text-slate-300',
+  'speed_demon': 'bg-transparent border-2 border-orange-600 text-orange-600 dark:text-orange-400',
+  'visionary': 'bg-transparent border-2 border-emerald-600 text-emerald-700 dark:text-emerald-400',
+  'navigator': 'bg-transparent border-2 border-purple-600 text-purple-700 dark:text-purple-400',
+  'algorithm': 'bg-transparent border-2 border-cyan-600 text-cyan-700 dark:text-cyan-400',
+  'databank': 'bg-transparent border-2 border-zinc-500 text-zinc-700 dark:text-zinc-300'
+};
+
+const COGNITIVE_TIER_2_STYLES: Record<string, string> = {
+  'tactician': 'bg-transparent border-2 border-slate-700 text-slate-800 dark:text-slate-300 ring-2 ring-offset-2 ring-offset-background ring-slate-400 animate-pulse font-bold',
+  'speed_demon': 'bg-transparent border-2 border-orange-600 text-orange-600 dark:text-orange-400 ring-2 ring-offset-2 ring-offset-background ring-orange-500 animate-pulse font-bold',
+  'visionary': 'bg-transparent border-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 ring-2 ring-offset-2 ring-offset-background ring-emerald-400 animate-pulse font-bold',
+  'navigator': 'bg-transparent border-2 border-purple-600 text-purple-700 dark:text-purple-400 ring-2 ring-offset-2 ring-offset-background ring-purple-500 animate-pulse font-bold',
+  'algorithm': 'bg-transparent border-2 border-cyan-600 text-cyan-700 dark:text-cyan-400 ring-2 ring-offset-2 ring-offset-background ring-cyan-500 animate-pulse font-bold',
+  'databank': 'bg-transparent border-2 border-zinc-500 text-zinc-700 dark:text-zinc-300 ring-2 ring-offset-2 ring-offset-background ring-zinc-500 animate-pulse font-bold'
+};
+
+const COGNITIVE_TIER_3_BG_MAP: Record<string, string> = {
+  'tactician': '/tagbg/tactician-bg.png',
+  'speed_demon': '/tagbg/speeddemon-bg.png',
+  'visionary': '/tagbg/visionary-bg.png',
+  'navigator': '/tagbg/navigator-bg.png',
+  'algorithm': '/tagbg/algorithm-bg.png',
+  'databank': '/tagbg/databank-bg.png'
 };
 
 export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 0, currentTier = 1 }: PlayerTagProps) {
@@ -67,8 +94,14 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
       break;
   }
 
-  if (currentTier >= 2 && TIER_2_STYLES[tagId]) {
-    rarityClasses = TIER_2_STYLES[tagId];
+  if (currentTier === 1 && COGNITIVE_TIER_1_STYLES[tagId]) {
+    rarityClasses = COGNITIVE_TIER_1_STYLES[tagId];
+  } else if (currentTier >= 2) {
+    if (COGNITIVE_TIER_2_STYLES[tagId]) {
+      rarityClasses = COGNITIVE_TIER_2_STYLES[tagId];
+    } else if (TIER_2_STYLES[tagId]) {
+      rarityClasses = TIER_2_STYLES[tagId];
+    }
   }
 
   const getRomanNumeral = (t: number) => t === 2 ? ' II' : t === 3 ? ' III' : '';
@@ -81,6 +114,19 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
   const displayDescription = activeTarget ? baseDescription.replace(/\d+/, activeTarget.toString()) : baseDescription;
 
   const TagComponent = tag.component;
+
+  let progressTarget = 0;
+  if (tag.tiers && tag.tiers.length > 0) {
+    const sortedTiers = [...tag.tiers].sort((a, b) => a.targetValue - b.targetValue);
+    const nextTier = sortedTiers.find(tier => currentValue < tier.targetValue);
+    if (nextTier) {
+      progressTarget = nextTier.targetValue;
+    }
+  } else {
+    if (!isUnlocked && tag.targetValue && tag.targetValue > 1) {
+      progressTarget = tag.targetValue;
+    }
+  }
 
   return (
     <TooltipProvider>
@@ -116,10 +162,10 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
               {currentTier >= 3 && !tag.className && (
                 <>
                   <div 
-                    className="absolute inset-0 bg-cover bg-center opacity-80"
-                    style={{ backgroundImage: `url('/tagbg/${tagId}-bg.png')` }}
+                    className="absolute inset-0 bg-cover bg-center opacity-80 z-0"
+                    style={{ backgroundImage: `url('${COGNITIVE_TIER_3_BG_MAP[tagId] || `/tagbg/${tagId}-bg.png`}')` }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+                  <div className="absolute inset-0 bg-black/50 z-0" />
                 </>
               )}
               <div className={cn("relative z-10 flex items-center", currentTier >= 3 && !tag.className ? "gap-2 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] font-bold" : "gap-1.5")}>
@@ -135,11 +181,11 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
             <div className="flex-1">
               <p className="text-sm font-medium text-foreground/90">{displayDescription}</p>
             </div>
-            {!isUnlocked && activeTarget && activeTarget > 1 && (
+            {progressTarget > 0 && (
               <div className="flex-shrink-0 flex flex-col items-center">
-                <ProgressRing current={currentValue} target={activeTarget} />
+                <ProgressRing current={currentValue} target={progressTarget} />
                 <span className="text-[9px] text-muted-foreground mt-1">
-                  {currentValue} / {activeTarget}
+                  {currentValue} / {progressTarget}
                 </span>
               </div>
             )}

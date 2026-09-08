@@ -1,7 +1,7 @@
 'use client'
 
 import { Crown, Check, UserPlus, Swords } from 'lucide-react'
-import type { PlayerInfo } from '@/lib/use-lobby'
+import type { PlayerInfo } from '@/hooks/useLobby'
 import { useLanguage } from '@/components/language-provider'
 import Image from 'next/image'
 import { PlayerTag } from '@/components/ui/player-tag'

@@ -13,6 +13,7 @@ export const dictionaries = {
       cognitiveProfile: 'Cognitive Profile',
       gamesPlayed: 'Games Played',
       pvpWinRate: 'PvP Win Rate',
+      pvpWins: 'PvP Wins',
       bestTime: 'Best Time',
       recentMatches: 'Recent Matches',
       backToHome: 'Back to Home',
@@ -320,9 +321,29 @@ export const dictionaries = {
         name: 'Mooncake Artisan',
         description: 'Completed the Mid-Autumn Event.'
       },
+      tactician: {
+        name: 'Tactician',
+        desc: 'Reach 0 Logic XP.'
+      },
       speed_demon: {
         name: 'Speed Demon',
-        desc: 'Win 10 games in under 1 minute.'
+        desc: 'Reach 0 Speed XP.'
+      },
+      visionary: {
+        name: 'Visionary',
+        desc: 'Reach 0 Observation XP.'
+      },
+      navigator: {
+        name: 'Navigator',
+        desc: 'Reach 0 Spatial XP.'
+      },
+      algorithm: {
+        name: 'Algorithm',
+        desc: 'Reach 0 Math XP.'
+      },
+      databank: {
+        name: 'Databank',
+        desc: 'Reach 0 Memory XP.'
       },
       deminer: {
         name: 'Deminer',
@@ -448,6 +469,7 @@ export const dictionaries = {
       cognitiveProfile: 'Hồ sơ nhận thức',
       gamesPlayed: 'Số trận đã chơi',
       pvpWinRate: 'Tỉ lệ thắng PvP',
+      pvpWins: 'Số trận thắng PvP',
       bestTime: 'Thời gian tốt nhất',
       recentMatches: 'Các trận gần đây',
       backToHome: 'Trở về Trang chủ',
@@ -755,9 +777,29 @@ export const dictionaries = {
         name: 'Nghệ Nhân Bánh',
         description: 'Hoàn thành sự kiện Trung Thu.'
       },
+      tactician: {
+        name: 'Chiến Gia',
+        desc: 'Đạt 0 Điểm Logic.'
+      },
       speed_demon: {
-        name: 'Tốc Chiến',
-        desc: 'Thắng 10 ván chơi bất kỳ dưới 1 phút.'
+        name: 'Quỷ Tốc Độ',
+        desc: 'Đạt 0 Điểm Tốc Độ.'
+      },
+      visionary: {
+        name: 'Thấu Thị',
+        desc: 'Đạt 0 Điểm Quan Sát.'
+      },
+      navigator: {
+        name: 'Hoa Tiêu',
+        desc: 'Đạt 0 Điểm Không Gian.'
+      },
+      algorithm: {
+        name: 'Thuật Toán',
+        desc: 'Đạt 0 Điểm Tính Toán.'
+      },
+      databank: {
+        name: 'Kho Dữ Liệu',
+        desc: 'Đạt 0 Điểm Trí Nhớ.'
       },
       deminer: {
         name: 'Gỡ Mìn',

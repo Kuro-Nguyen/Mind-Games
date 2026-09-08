@@ -27,8 +27,8 @@ export function SkillRadarChart({ stats }: SkillRadarChartProps) {
   const { resolvedTheme } = useTheme()
   const { t } = useLanguage()
   
-  // Calculate 0-100 score based on XP (e.g. 500 XP = 100 score)
-  const calcScore = (xp: number = 0) => Math.min(100, Math.floor(Math.sqrt(xp) * 10))
+  // Calculate 0-100 score based on highest Tier 3 requirement (15,000 XP)
+  const calcScore = (xp: number = 0) => Math.min(100, Math.floor((xp / 15000) * 100))
 
   const chartData = [
     { subject: t('profile.radar.logic'), A: calcScore(stats?.logicXP), fullMark: 100 },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/components/auth-provider'
-import { ArrowLeft, Loader2, Copy, Swords, UserPlus, Clock, Trophy } from 'lucide-react'
+import { ArrowLeft, Loader2, Copy, Swords, UserPlus, Clock, Trophy, Brain } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { SiteNavbar } from '@/components/site-navbar'
@@ -308,9 +308,10 @@ export default function PublicProfilePage() {
               <SkillRadarChart stats={profileUser} />
             </div>
             <div className="md:col-span-2 flex flex-col gap-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <StatCard icon={<Trophy className="size-5 text-yellow-500" />} title="Matches Played" value={(profileUser.totalMatches || 0).toString()} />
-                <StatCard icon={<Swords className="size-5 text-blue-500" />} title="PvP Wins" value={(profileUser.pvpWins || 0).toString()} />
+              <div className="grid gap-4 sm:grid-cols-3">
+                <StatCard icon={<Trophy className="size-5 text-yellow-500" />} title={t('profile.matchesPlayed')} value={(profileUser.totalMatches || 0).toString()} />
+                <StatCard icon={<Swords className="size-5 text-blue-500" />} title={t('profile.pvpWins')} value={(profileUser.pvpWins || 0).toString()} />
+                <StatCard icon={<Brain className="size-5 text-purple-500" />} title={t('profile.pvpWinRate')} value={`${profileUser.totalPvpMatches ? Math.round(((profileUser.pvpWins || 0) / profileUser.totalPvpMatches) * 100) : 0}%`} />
               </div>
             </div>
           </div>

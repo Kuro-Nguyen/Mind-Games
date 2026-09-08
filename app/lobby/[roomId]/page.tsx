@@ -5,7 +5,7 @@ import { Lock, Play } from 'lucide-react'
 import { LobbyHeader } from '@/components/lobby/lobby-header'
 import { RoomSettings } from '@/components/lobby/room-settings'
 import { PlayerRoster } from '@/components/lobby/player-roster'
-import { useLobby } from '@/lib/use-lobby'
+import { useLobby } from '@/hooks/useLobby'
 import { useLanguage } from '@/components/language-provider'
 import { PvpChat } from '@/components/pvp/pvp-chat'
 

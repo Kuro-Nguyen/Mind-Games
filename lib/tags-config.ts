@@ -49,6 +49,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🧠',
     conditionType: 'sudoku_wins',
     targetValue: 10,
+    tiers: [{ level: 1, targetValue: 10 }, { level: 2, targetValue: 25 }, { level: 3, targetValue: 50 }]
   },
   // CATEGORY: EVENT
   'mooncake_artisan': {
@@ -60,14 +61,66 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     conditionType: 'event_mid_autumn',
     targetValue: 1,
   },
+  // CATEGORY: COGNITIVE
+  'tactician': {
+    id: 'tactician',
+    nameKey: 'tags.tactician.name',
+    descriptionKey: 'tags.tactician.desc',
+    rarity: 'elite',
+    icon: '♟️',
+    conditionType: 'logicXP',
+    targetValue: 1000,
+    tiers: [{ level: 1, targetValue: 1000 }, { level: 2, targetValue: 5000 }, { level: 3, targetValue: 15000 }]
+  },
   'speed_demon': {
     id: 'speed_demon',
     nameKey: 'tags.speed_demon.name',
     descriptionKey: 'tags.speed_demon.desc',
     rarity: 'elite',
     icon: '⚡',
-    conditionType: 'fast_wins',
-    targetValue: 10,
+    conditionType: 'speedXP',
+    targetValue: 1000,
+    tiers: [{ level: 1, targetValue: 1000 }, { level: 2, targetValue: 5000 }, { level: 3, targetValue: 15000 }]
+  },
+  'visionary': {
+    id: 'visionary',
+    nameKey: 'tags.visionary.name',
+    descriptionKey: 'tags.visionary.desc',
+    rarity: 'elite',
+    icon: '👁️',
+    conditionType: 'observationXP',
+    targetValue: 800,
+    tiers: [{ level: 1, targetValue: 800 }, { level: 2, targetValue: 3500 }, { level: 3, targetValue: 10000 }]
+  },
+  'navigator': {
+    id: 'navigator',
+    nameKey: 'tags.navigator.name',
+    descriptionKey: 'tags.navigator.desc',
+    rarity: 'elite',
+    icon: '🧭',
+    conditionType: 'spatialXP',
+    targetValue: 800,
+    tiers: [{ level: 1, targetValue: 800 }, { level: 2, targetValue: 3500 }, { level: 3, targetValue: 10000 }]
+  },
+  'algorithm': {
+    id: 'algorithm',
+    nameKey: 'tags.algorithm.name',
+    descriptionKey: 'tags.algorithm.desc',
+    rarity: 'elite',
+    icon: '∑',
+    conditionType: 'mathXP',
+    targetValue: 500,
+    tiers: [{ level: 1, targetValue: 500 }, { level: 2, targetValue: 2000 }, { level: 3, targetValue: 6000 }]
+  },
+  'databank': {
+    id: 'databank',
+    nameKey: 'tags.databank.name',
+    descriptionKey: 'tags.databank.desc',
+    rarity: 'elite',
+    icon: '💾',
+    conditionType: 'memoryXP',
+    targetValue: 500,
+    tiers: [{ level: 1, targetValue: 500 }, { level: 2, targetValue: 2000 }, { level: 3, targetValue: 6000 }]
   },
   'deminer': {
     id: 'deminer',

@@ -25,9 +25,10 @@ export async function processGameCompletion(params: CompletionParams) {
 
   let currentStats: Record<string, number> = {}
   let currentUnlockedTags: string[] = []
+  let userData: UserStats | null = null
 
   if (userSnap.exists()) {
-    const userData = userSnap.data() as UserStats
+    userData = userSnap.data() as UserStats
     currentStats = userData.stats || {}
     currentUnlockedTags = userData.unlockedTags || []
   }
@@ -120,7 +121,8 @@ export async function processGameCompletion(params: CompletionParams) {
   for (const tag of Object.values(PLAYER_TAGS)) {
     if (!currentUnlockedTags.includes(tag.id)) {
       if (tag.conditionType && tag.targetValue !== undefined) {
-        if ((newStats[tag.conditionType] || 0) >= tag.targetValue) {
+        const statValue = newStats[tag.conditionType] || (userData ? (userData as any)[tag.conditionType] : 0) || 0;
+        if (statValue >= tag.targetValue) {
           newlyUnlockedTags.push(tag.id)
         }
       }

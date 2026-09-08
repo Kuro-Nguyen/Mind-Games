@@ -139,9 +139,9 @@ export default function ProfilePage() {
             </div>
             <div className="md:col-span-2 flex flex-col gap-4">
               <div className="grid gap-4 sm:grid-cols-3">
-                <StatCard icon={<Swords className="size-5 text-blue-500" />} title={t('profile.matchesPlayed')} value={matchesPlayed.toString()} />
-                <StatCard icon={<Trophy className="size-5 text-yellow-500" />} title={t('profile.pvpWinRate')} value={`${pvpWinRate}%`} />
-                <StatCard icon={<Timer className="size-5 text-green-500" />} title={t('profile.bestTime')} value={t('profile.na')} />
+                <StatCard icon={<Trophy className="size-5 text-yellow-500" />} title={t('profile.matchesPlayed')} value={matchesPlayed.toString()} />
+                <StatCard icon={<Swords className="size-5 text-blue-500" />} title={t('profile.pvpWins')} value={(userStats?.pvpWins || 0).toString()} />
+                <StatCard icon={<Brain className="size-5 text-purple-500" />} title={t('profile.pvpWinRate')} value={`${pvpWinRate}%`} />
               </div>
             </div>
           </div>

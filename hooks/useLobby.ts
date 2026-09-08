@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * lib/use-lobby.ts
+ * hooks/useLobby.ts
  * ─────────────────────────────────────────────────────────
  * Manages the entire Custom Room lobby lifecycle via Firebase RTDB:
  *   • Creates / finds the room node at rooms/{roomCode}
