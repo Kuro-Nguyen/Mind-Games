@@ -206,10 +206,8 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue = 
   if (mounted && isMobile) {
     return (
       <Dialog>
-        <DialogTrigger asChild>
-          <button className="border-none bg-transparent p-0 text-left outline-none">
-            {triggerElement}
-          </button>
+        <DialogTrigger render={<button className="border-none bg-transparent p-0 text-left outline-none" />}>
+          {triggerElement}
         </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>

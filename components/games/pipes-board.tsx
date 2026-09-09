@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { cn } from '@/lib/utils'
 import type { PipesState, PipeCell } from '@/lib/pipes'
 import { rotatePipe, getPipesConflicts, getCurrentConnections } from '@/lib/pipes'
+import { useUserSettings } from '@/hooks/useUserSettings'
 
 interface PipesBoardProps {
   state: PipesState
@@ -12,6 +13,7 @@ interface PipesBoardProps {
 }
 
 export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoardProps) {
+  const { settings } = useUserSettings()
   if (!state?.grid) return null
   const conflicts = getPipesConflicts(state)
 
@@ -84,11 +86,12 @@ export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoar
       >
         {state.grid.map((row, r) => (
           row.map((cell, c) => {
-            const hasConflict = 
+            const hasConflict = !settings?.minimalistPipesUi && (
               conflicts.has(`${r},${c}-top`) ||
               conflicts.has(`${r},${c}-right`) ||
               conflicts.has(`${r},${c}-bottom`) ||
               conflicts.has(`${r},${c}-left`)
+            )
               
             const isEmpty = !cell.baseTop && !cell.baseRight && !cell.baseBottom && !cell.baseLeft
             const isSource = r === sourceR && c === sourceC

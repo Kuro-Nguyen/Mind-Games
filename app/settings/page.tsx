@@ -190,6 +190,17 @@ export default function SettingsPage() {
               onCheckedChange={handleAutoValidateChange}
             />
           </div>
+
+          <div className="mt-6 flex items-center justify-between">
+            <div>
+              <h3 className="font-medium text-foreground">{dict.minimalistPipesUiTitle}</h3>
+              <p className="text-sm text-muted-foreground">{dict.minimalistPipesUiDesc}</p>
+            </div>
+            <Switch
+              checked={settings.minimalistPipesUi}
+              onCheckedChange={(checked) => updateSettings({ minimalistPipesUi: checked })}
+            />
+          </div>
         </section>
 
         {/* Section C: Account (Danger Zone) */}

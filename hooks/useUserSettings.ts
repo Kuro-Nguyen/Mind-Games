@@ -7,12 +7,14 @@ export interface UserSettings {
   theme: 'system' | 'light' | 'dark'
   language: 'en' | 'vi'
   autoValidate: boolean
+  minimalistPipesUi: boolean
 }
 
 const defaultSettings: UserSettings = {
   theme: 'system',
   language: 'vi',
   autoValidate: true,
+  minimalistPipesUi: false,
 }
 
 export function useUserSettings() {
