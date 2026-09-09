@@ -118,7 +118,7 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
   }, [islands, connections])
 
   return (
-    <div className="inline-block rounded-lg border border-border bg-card overflow-hidden select-none">
+    <div className="max-w-full overflow-x-auto rounded-lg border border-border bg-card select-none">
       <svg
         width={svgWidth}
         height={svgHeight}

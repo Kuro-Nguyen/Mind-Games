@@ -154,11 +154,12 @@ export function ShikakuBoard({
   if (!grid) return null
 
   return (
-    <div
-      className="inline-grid overflow-hidden rounded-lg border border-border bg-card select-none touch-none"
-      style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
-      onTouchMove={handleTouchMove}
-    >
+    <div className="max-w-full overflow-x-auto pb-4 scrollbar-hide">
+      <div
+        className="inline-grid min-w-max rounded-lg border border-border bg-card select-none touch-none"
+        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+        onTouchMove={handleTouchMove}
+      >
       {grid.map((rowCells, row) =>
         rowCells.map((clue, col) => {
           const key = `${row}-${col}`
@@ -233,6 +234,7 @@ export function ShikakuBoard({
           )
         }),
       )}
+      </div>
     </div>
   )
 }
