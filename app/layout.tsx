@@ -5,6 +5,8 @@ import { AuthProvider } from '@/components/auth-provider'
 import { ThemeProvider } from '@/components/theme-provider'
 import { LanguageProvider } from '@/components/language-provider'
 import { Toaster } from 'sonner'
+import { TagUnlockNotifier } from '@/components/tag-unlock-notifier'
+
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
@@ -29,7 +31,10 @@ export default function RootLayout({
       <body className="font-sans antialiased text-foreground bg-background" suppressHydrationWarning>
         <ThemeProvider>
           <LanguageProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              {children}
+              <TagUnlockNotifier />
+            </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>
         <Toaster />
