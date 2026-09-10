@@ -6,15 +6,15 @@ import { useAuth } from '@/components/auth-provider'
 export interface UserSettings {
   theme: 'system' | 'light' | 'dark'
   language: 'en' | 'vi'
-  autoValidate: boolean
   minimalistPipesUi: boolean
+  hideTimer: boolean
 }
 
 const defaultSettings: UserSettings = {
   theme: 'system',
   language: 'vi',
-  autoValidate: true,
   minimalistPipesUi: false,
+  hideTimer: false,
 }
 
 export function useUserSettings() {

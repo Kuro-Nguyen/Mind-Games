@@ -10,6 +10,7 @@ import { ToolButton } from '@/components/solo/tool-button'
 import { NumPad } from '@/components/solo/num-pad'
 import { useAuth } from '@/components/auth-provider'
 import { useLanguage } from '@/components/language-provider'
+import { useUserSettings } from '@/hooks/useUserSettings'
 import { useGameEngine } from '@/hooks/useGameEngine'
 import {
   generatePuzzle,
@@ -183,6 +184,7 @@ const ALL_SOLO_GAME_IDS = [
 // ── Main Component ─────────────────────────────────────────────────────────────
 export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   const { t } = useLanguage()
+  const { settings } = useUserSettings()
   const searchParams = useSearchParams()
   const urlDifficulty = searchParams.get('difficulty') as 'Easy' | 'Medium' | 'Hard' | 'Extreme' | null
   const difficulty = urlDifficulty || 'Medium'
@@ -214,6 +216,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   const [gameReady, setGameReady] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [gameSessionId, setGameSessionId] = useState(Date.now())
   const [completed, setCompleted] = useState(false)
 
   // ── Modal state ────────────────────────────────────────────────────────────
@@ -317,6 +320,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     setPaused(false)
     setNotes({})
     setNotesMode(false)
+    setGameSessionId(Date.now())
   }, [effectiveGameId, user, createSession, updateState, difficulty])
 
   const handleNextRandomGame = useCallback(() => {
@@ -1190,7 +1194,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           {/* Timer */}
           <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-sm tabular-nums text-foreground">
             <IconClock className="h-4 w-4 text-muted-foreground" />
-            {formatTime(seconds)}
+            {settings.hideTimer ? '∞' : formatTime(seconds)}
           </div>
         </div>
       </header>
@@ -1198,7 +1202,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       <main className="flex flex-1 items-center justify-center px-6 py-10 select-none">
         <div className="flex flex-col xl:flex-row gap-6 xl:gap-12 items-center xl:items-start max-w-full">
           <div className="relative max-w-full">
-            <div className="max-w-full overflow-x-auto pb-4">
+            <div key={gameSessionId} className="max-w-full overflow-x-auto pb-4">
               {boardComponent}
             </div>
 

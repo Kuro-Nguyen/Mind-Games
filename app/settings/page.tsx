@@ -59,10 +59,6 @@ export default function SettingsPage() {
     updateSettings({ language: e.target.value as 'en' | 'vi' })
   }
 
-  const handleAutoValidateChange = (checked: boolean) => {
-    updateSettings({ autoValidate: checked })
-  }
-
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user || passwordLoading || !newPassword) return
@@ -182,23 +178,23 @@ export default function SettingsPage() {
 
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-foreground">{dict.autoValidateTitle}</h3>
-              <p className="text-sm text-muted-foreground">{dict.autoValidateDesc}</p>
-            </div>
-            <Switch
-              checked={settings.autoValidate}
-              onCheckedChange={handleAutoValidateChange}
-            />
-          </div>
-
-          <div className="mt-6 flex items-center justify-between">
-            <div>
               <h3 className="font-medium text-foreground">{dict.minimalistPipesUiTitle}</h3>
               <p className="text-sm text-muted-foreground">{dict.minimalistPipesUiDesc}</p>
             </div>
             <Switch
               checked={settings.minimalistPipesUi}
               onCheckedChange={(checked) => updateSettings({ minimalistPipesUi: checked })}
+            />
+          </div>
+
+          <div className="mt-6 flex items-center justify-between">
+            <div>
+              <h3 className="font-medium text-foreground">{dict.zenModeTitle}</h3>
+              <p className="text-sm text-muted-foreground">{dict.zenModeDesc}</p>
+            </div>
+            <Switch
+              checked={settings.hideTimer}
+              onCheckedChange={(checked) => updateSettings({ hideTimer: checked })}
             />
           </div>
         </section>

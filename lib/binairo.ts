@@ -12,10 +12,10 @@ export type BinairoState = {
 }
 
 export const DIFFICULTIES = {
-  easy: { size: 6, targetClues: 15 },
-  medium: { size: 8, targetClues: 25 },
-  hard: { size: 10, targetClues: 35 },
-  extreme: { size: 12, targetClues: 50 },
+  easy: { size: 6, targetClues: 8 },
+  medium: { size: 8, targetClues: 15 },
+  hard: { size: 10, targetClues: 22 },
+  extreme: { size: 12, targetClues: 30 },
 }
 
 export function generateBinairo(difficulty: string): BinairoState {
@@ -119,7 +119,7 @@ export function generateBinairo(difficulty: string): BinairoState {
   )
   
   // Keep more initial cells to make it easier
-  const initialCellsCount = Math.floor(size * 1.5)
+  const initialCellsCount = Math.floor(size * 1.6)
   let cellsKept = 0
   while (cellsKept < initialCellsCount) {
     const r = Math.floor(Math.random() * size)
@@ -361,55 +361,6 @@ export function getBinairoConflicts(state: BinairoState): Set<string> {
     }
   }
 
-  const rowMap = new Map<string, number[]>()
-  for (let r = 0; r < size; r++) {
-    let complete = true
-    const rowValues = []
-    for (let c = 0; c < size; c++) {
-      if (g[r][c].value === null) {
-        complete = false
-        break
-      }
-      rowValues.push(g[r][c].value)
-    }
-    if (complete) {
-      const str = rowValues.join(',')
-      if (!rowMap.has(str)) rowMap.set(str, [])
-      rowMap.get(str)!.push(r)
-    }
-  }
-  for (const [, rows] of rowMap) {
-    if (rows.length > 1) {
-      for (const r of rows) {
-        for (let c = 0; c < size; c++) conflicts.add(`${r},${c}`)
-      }
-    }
-  }
-
-  const colMap = new Map<string, number[]>()
-  for (let c = 0; c < size; c++) {
-    let complete = true
-    const colValues = []
-    for (let r = 0; r < size; r++) {
-      if (g[r][c].value === null) {
-        complete = false
-        break
-      }
-      colValues.push(g[r][c].value)
-    }
-    if (complete) {
-      const str = colValues.join(',')
-      if (!colMap.has(str)) colMap.set(str, [])
-      colMap.get(str)!.push(c)
-    }
-  }
-  for (const [, cols] of colMap) {
-    if (cols.length > 1) {
-      for (const c of cols) {
-        for (let r = 0; r < size; r++) conflicts.add(`${r},${c}`)
-      }
-    }
-  }
 
   return conflicts
 }
