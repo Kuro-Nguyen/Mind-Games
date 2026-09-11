@@ -21,10 +21,10 @@ export interface FutoshikiState {
 }
 
 export const DIFFICULTIES = {
-  easy:    { size: 4, givenRatio: 0.45, inequalityRatio: 0.30 },
-  medium:  { size: 6, givenRatio: 0.30, inequalityRatio: 0.25 },
-  hard:    { size: 7, givenRatio: 0.20, inequalityRatio: 0.25 },
-  extreme: { size: 9, givenRatio: 0.12, inequalityRatio: 0.25 },
+  easy:    { size: 4, givenRatio: 0.40, inequalityRatio: 0.30 },
+  medium:  { size: 5, givenRatio: 0.30, inequalityRatio: 0.25 },
+  hard:    { size: 6, givenRatio: 0.25, inequalityRatio: 0.25 },
+  extreme: { size: 8, givenRatio: 0.15, inequalityRatio: 0.25 },
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ function shuffle<T>(arr: T[]): T[] {
   const a = [...arr]
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
+      ;[a[i], a[j]] = [a[j], a[i]]
   }
   return a
 }

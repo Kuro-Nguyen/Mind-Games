@@ -311,25 +311,27 @@ export default function PvPPage({ params }: PvPPageProps) {
   // Page-level history: push full state before each rectangle change.
   } else if (gameState.gameType === 'shikaku') {
     boardComponent = (
-      <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-col items-center gap-6 w-full max-w-full">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
           <span className="size-1.5 rounded-full bg-foreground" />
           Shikaku · Blind Race
         </div>
-        <ShikakuBoard
-          key={boardKey}
-          grid={gameState.grid}
-          rectangles={gameState.rectangles || []}
-          disabled={disabled}
-          onRectanglesChange={(newRects) => {
-            if (disabled) return
-            setMoveHistory(h => [...h, structuredClone(gameState)])
-            updateState({ ...gameState, rectangles: newRects })
-            if (validateRectangles(gameState.grid, newRects)) {
-              submitWin()
-            }
-          }}
-        />
+        <div className="w-full max-w-[100vw] overflow-x-auto flex justify-start sm:justify-center px-4 pb-4 hide-scrollbar">
+          <ShikakuBoard
+            key={boardKey}
+            grid={gameState.grid}
+            rectangles={gameState.rectangles || []}
+            disabled={disabled}
+            onRectanglesChange={(newRects) => {
+              if (disabled) return
+              setMoveHistory(h => [...h, structuredClone(gameState)])
+              updateState({ ...gameState, rectangles: newRects })
+              if (validateRectangles(gameState.grid, newRects)) {
+                submitWin()
+              }
+            }}
+          />
+        </div>
         <PvpControls
           canUndo={moveHistory.length > 0}
           onUndo={handlePageUndo}
@@ -504,24 +506,26 @@ export default function PvPPage({ params }: PvPPageProps) {
   // Page-level history: push full state before each connection change.
   } else if (gameState.gameType === 'bridges') {
     boardComponent = (
-      <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-col items-center gap-6 w-full max-w-full">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
           <span className="size-1.5 rounded-full bg-foreground" />
           Bridges · Blind Race
         </div>
-        <BridgesBoard
-          key={boardKey}
-          state={gameState}
-          disabled={disabled}
-          onStateChange={(newState) => {
-            if (disabled) return
-            setMoveHistory(h => [...h, structuredClone(gameState)])
-            updateState(newState)
-            if (checkBridgesWin(newState)) {
-              submitWin()
-            }
-          }}
-        />
+        <div className="w-full max-w-[100vw] overflow-x-auto flex justify-start sm:justify-center px-4 pb-4 hide-scrollbar">
+          <BridgesBoard
+            key={boardKey}
+            state={gameState}
+            disabled={disabled}
+            onStateChange={(newState) => {
+              if (disabled) return
+              setMoveHistory(h => [...h, structuredClone(gameState)])
+              updateState(newState)
+              if (checkBridgesWin(newState)) {
+                submitWin()
+              }
+            }}
+          />
+        </div>
         <PvpControls
           canUndo={moveHistory.length > 0}
           onUndo={handlePageUndo}
@@ -535,24 +539,26 @@ export default function PvPPage({ params }: PvPPageProps) {
   // internally via useGameHistory and does not need external Reset either.
   } else if (gameState.gameType === 'futoshiki') {
     boardComponent = (
-      <div className="flex flex-col items-center gap-6">
+      <div className="flex flex-col items-center gap-6 w-full max-w-full">
         <div className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">
           <span className="size-1.5 rounded-full bg-foreground" />
           Futoshiki · Blind Race
         </div>
-        <FutoshikiBoard
-          key={boardKey}
-          state={gameState}
-          disabled={disabled}
-          onStateChange={(newState) => {
-            if (disabled) return
-            updateState(newState)
-            if (checkFutoshikiWin(newState)) {
-              submitWin()
-            }
-          }}
-          onUndoStateChange={handleUndoStateChange}
-        />
+        <div className="w-full max-w-[100vw] overflow-x-auto flex justify-start sm:justify-center px-4 pb-4 hide-scrollbar">
+          <FutoshikiBoard
+            key={boardKey}
+            state={gameState}
+            disabled={disabled}
+            onStateChange={(newState) => {
+              if (disabled) return
+              updateState(newState)
+              if (checkFutoshikiWin(newState)) {
+                submitWin()
+              }
+            }}
+            onUndoStateChange={handleUndoStateChange}
+          />
+        </div>
       </div>
     )
 
@@ -716,7 +722,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         isUnlimited={gameState?.timeLimit === 0}
       />
 
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14 relative">
+      <main className="flex flex-1 flex-col items-center justify-start sm:justify-center w-full max-w-[100vw] overflow-x-hidden py-10 sm:py-14 relative">
         {boardComponent}
         {countdownOverlay}
       </main>

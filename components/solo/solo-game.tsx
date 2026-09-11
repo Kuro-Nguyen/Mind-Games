@@ -341,8 +341,25 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     }
   }, [isPracticeMode, gameId, handleNextRandomGame])
 
+  const [resumeTimeout, setResumeTimeout] = useState(false)
+
   useEffect(() => {
+    if (isLoading && !gameState) {
+      const timer = setTimeout(() => {
+        console.warn("Session resume timed out, forcing new game...")
+        setResumeTimeout(true)
+      }, 2500)
+      return () => clearTimeout(timer)
+    }
+  }, [isLoading, gameState])
+
+  useEffect(() => {
+    if (resumeTimeout) {
+      handleNewGame()
+      return
+    }
     if (isLoading) return
+
     if (gameState) {
       initialStateRef.current = gameState  // Capture restored state for Reset
       setGameReady(true)
@@ -350,7 +367,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     } else {
       handleNewGame()
     }
-  }, [isLoading]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isLoading, gameState, resumeTimeout, handleNewGame, restoredTime]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (paused || completed || !gameReady) return
