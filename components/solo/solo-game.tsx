@@ -355,6 +355,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
 
   useEffect(() => {
     if (resumeTimeout) {
+      setResumeTimeout(false) // <--- CRITICAL FIX: Break the infinite loop
       handleNewGame()
       return
     }
