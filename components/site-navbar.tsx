@@ -134,9 +134,6 @@ export function SiteNavbar() {
               <span className="text-xs font-semibold tracking-widest text-foreground">
                 MIND GAMES
               </span>
-              <span className="text-xs text-muted-foreground font-mono ml-2 opacity-80">
-                by Kuro
-              </span>
             </div>
           </Link>
 

@@ -186,7 +186,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
       {/* Difficulty */}
       <div className="mt-8">
         <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-          Difficulty
+          {t('room.difficulty')}
         </h3>
         <div className="mt-3 grid grid-cols-4 gap-2">
           {DIFFICULTIES.map((d) => {
@@ -223,7 +223,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
             {t('room.selected').replace('{n}', selectedGames.length.toString())}
           </span>
         </div>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-2 gap-2">
           {GAMES.map((game) => {
             const active = selectedGames.includes(game.id)
             const Icon = game.icon

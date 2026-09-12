@@ -31,6 +31,7 @@ import {
 } from 'firebase/database'
 import { firestore } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
+import { PLAYER_TAGS, getTagTier } from '@/lib/tags-config'
 
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
@@ -57,7 +58,7 @@ export interface PlayerInfo {
   displayName: string
   avatarInitial: string
   photoURL?: string | null
-  equippedTags?: string[]
+  equippedTags?: { id: string, tier: number }[]
   isReady: boolean
 }
 
@@ -65,7 +66,7 @@ export interface PlayerInfo {
 interface PlayerNode {
   displayName: string
   photoURL?: string | null
-  equippedTags?: string[]
+  equippedTags?: { id: string, tier: number }[]
   isHost: boolean
   isReady: boolean
   online: boolean
@@ -178,11 +179,22 @@ export function useLobby(roomCode: string): LobbyState {
         'Player'
       myDisplayNameRef.current = displayName
       
-      let equippedTags: string[] = []
+      let equippedTags: { id: string, tier: number }[] = []
       try {
         const userDocSnap = await getDoc(doc(firestore, 'users', user.uid))
         if (userDocSnap.exists()) {
-          equippedTags = userDocSnap.data().equippedTags || []
+          const data = userDocSnap.data()
+          const rawTags: string[] = data.equippedTags || []
+          
+          equippedTags = rawTags.map(tagId => {
+            const tag = PLAYER_TAGS[tagId]
+            const currentValue = tag && tag.conditionType ? (
+              (data.stats as Record<string, number>)?.[tag.conditionType] || 
+              (data as any)[tag.conditionType] || 0
+            ) : 0;
+            const currentTier = tag ? getTagTier(tag, currentValue) : 1
+            return { id: tagId, tier: currentTier }
+          })
         }
       } catch (e) {
         console.error("Failed to fetch equippedTags", e)

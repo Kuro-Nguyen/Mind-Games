@@ -138,9 +138,11 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
               <p className="mt-4 text-base font-bold text-foreground">{host.displayName}</p>
               {host.equippedTags && host.equippedTags.length > 0 && (
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-2 mb-1">
-                  {host.equippedTags.map((tagId) => (
-                    <PlayerTag key={tagId} tagId={tagId} />
-                  ))}
+                  {host.equippedTags.map((tag: any) => {
+                    const tagId = typeof tag === 'string' ? tag : tag.id;
+                    const tier = typeof tag === 'string' ? 1 : tag.tier;
+                    return <PlayerTag currentTier={tier} key={tagId} tagId={tagId} />
+                  })}
                 </div>
               )}
               {host.isReady ? (
@@ -195,9 +197,11 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
               <p className="mt-4 text-base font-bold text-foreground">{guest.displayName}</p>
               {guest.equippedTags && guest.equippedTags.length > 0 && (
                 <div className="flex flex-wrap items-center justify-center gap-2 mt-2 mb-1">
-                  {guest.equippedTags.map((tagId) => (
-                    <PlayerTag key={tagId} tagId={tagId} />
-                  ))}
+                  {guest.equippedTags.map((tag: any) => {
+                    const tagId = typeof tag === 'string' ? tag : tag.id;
+                    const tier = typeof tag === 'string' ? 1 : tag.tier;
+                    return <PlayerTag currentTier={tier} key={tagId} tagId={tagId} />
+                  })}
                 </div>
               )}
               {guest.isReady ? (
