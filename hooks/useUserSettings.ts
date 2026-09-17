@@ -8,6 +8,7 @@ export interface UserSettings {
   language: 'en' | 'vi'
   minimalistPipesUi: boolean
   hideTimer: boolean
+  bridgesSwipeMode: boolean
 }
 
 const defaultSettings: UserSettings = {
@@ -15,6 +16,7 @@ const defaultSettings: UserSettings = {
   language: 'vi',
   minimalistPipesUi: false,
   hideTimer: false,
+  bridgesSwipeMode: false,
 }
 
 export function useUserSettings() {

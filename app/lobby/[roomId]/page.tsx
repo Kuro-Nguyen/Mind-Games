@@ -48,7 +48,9 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
-          <p className="text-destructive mb-4">{error}</p>
+          <div className="mb-6 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive-foreground">
+            {error}
+          </div>
           <a href="/" className="text-muted-foreground hover:text-foreground hover:underline">{t('pvp.returnHome')}</a>
         </div>
       </main>

@@ -215,7 +215,9 @@ export default function PvPPage({ params }: PvPPageProps) {
   if (error || !gameState) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
-        <p className="text-destructive mb-4">{error || 'Failed to load game state.'}</p>
+        <div className="mb-6 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive-foreground">
+          {error || 'Failed to load game state.'}
+        </div>
         <a href="/" className="text-muted-foreground hover:text-foreground hover:underline">Return Home</a>
       </main>
     )

@@ -197,6 +197,17 @@ export default function SettingsPage() {
               onCheckedChange={(checked) => updateSettings({ hideTimer: checked })}
             />
           </div>
+
+          <div className="mt-6 flex items-center justify-between">
+            <div>
+              <h3 className="font-medium text-foreground">{dict.bridgesSwipeModeTitle}</h3>
+              <p className="text-sm text-muted-foreground">{dict.bridgesSwipeModeDesc}</p>
+            </div>
+            <Switch
+              checked={settings.bridgesSwipeMode}
+              onCheckedChange={(checked) => updateSettings({ bridgesSwipeMode: checked })}
+            />
+          </div>
         </section>
 
         {/* Section C: Account (Danger Zone) */}
@@ -349,7 +360,7 @@ export default function SettingsPage() {
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-xl animate-in zoom-in-95">
-            <h3 className="mb-2 text-xl font-semibold text-destructive flex items-center gap-2">
+            <h3 className="mb-2 text-xl font-semibold text-destructive-foreground flex items-center gap-2">
               <AlertCircle className="h-5 w-5" /> {dict.deleteConfirmTitle}
             </h3>
             <p className="mb-6 text-sm text-muted-foreground">

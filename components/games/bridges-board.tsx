@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import type { BridgesState } from '@/lib/bridges'
 import { areDirectNeighbors, findConnection, getBridgesConflicts, doBridgesIntersect } from '@/lib/bridges'
+import { useUserSettings } from '@/hooks/useUserSettings'
 
 type BridgesBoardProps = {
   state: BridgesState
@@ -16,6 +17,18 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
   const { islands, connections, gridWidth, gridHeight } = state
   const [selectedIsland, setSelectedIsland] = useState<number | null>(null)
   const conflicts = useMemo(() => getBridgesConflicts(state), [state])
+  const { settings } = useUserSettings()
+  const [dragStart, setDragStart] = useState<number | null>(null)
+
+  useEffect(() => {
+    const handleMouseUp = () => setDragStart(null)
+    window.addEventListener('mouseup', handleMouseUp)
+    window.addEventListener('touchend', handleMouseUp)
+    return () => {
+      window.removeEventListener('mouseup', handleMouseUp)
+      window.removeEventListener('touchend', handleMouseUp)
+    }
+  }, [])
 
   // Cell size calculation
   const baseCellSize = gridWidth > 13 ? 32 : gridWidth > 9 ? 40 : 48
@@ -25,6 +38,66 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
   const toX = (col: number) => col * baseCellSize + baseCellSize / 2
   const toY = (row: number) => row * baseCellSize + baseCellSize / 2
   const islandRadius = baseCellSize * 0.35
+
+  const toggleBridge = useCallback((islandA: number, islandB: number) => {
+    if (disabled || islandA === islandB) return false
+
+    if (!areDirectNeighbors(state, islandA, islandB)) {
+      return false
+    }
+
+    const connIdx = findConnection(state, islandA, islandB)
+    const isCreatingBridge = connIdx === -1 || connections[connIdx].count === 0
+    
+    if (isCreatingBridge) {
+      const aIsland = islands[islandA]
+      const bIsland = islands[islandB]
+      const newBridge = {
+        r1: aIsland.row,
+        c1: aIsland.col,
+        r2: bIsland.row,
+        c2: bIsland.col,
+      }
+
+      let crosses = false
+      for (const conn of connections) {
+        if (conn.count > 0) {
+          const existingBridge = {
+            r1: islands[conn.fromIdx].row,
+            c1: islands[conn.fromIdx].col,
+            r2: islands[conn.toIdx].row,
+            c2: islands[conn.toIdx].col,
+          }
+          if (doBridgesIntersect(newBridge, existingBridge)) {
+            crosses = true
+            break
+          }
+        }
+      }
+
+      if (crosses) {
+        return false
+      }
+    }
+
+    if (connIdx !== -1) {
+      const newConnections = [...connections]
+      const current = newConnections[connIdx].count
+      newConnections[connIdx] = {
+        ...newConnections[connIdx],
+        count: ((current + 1) % 3) as 0 | 1 | 2,
+      }
+      onStateChange({ ...state, connections: newConnections })
+    } else {
+      const a = Math.min(islandA, islandB)
+      const b = Math.max(islandA, islandB)
+      onStateChange({
+        ...state,
+        connections: [...connections, { fromIdx: a, toIdx: b, count: 1 }],
+      })
+    }
+    return true
+  }, [disabled, state, connections, islands, onStateChange])
 
   const handleIslandClick = useCallback(
     (idx: number) => {
@@ -40,70 +113,39 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
         return
       }
 
-      // Try to toggle bridge between selectedIsland and idx
       if (!areDirectNeighbors(state, selectedIsland, idx)) {
         setSelectedIsland(idx)
         return
       }
 
-      const connIdx = findConnection(state, selectedIsland, idx)
-
-      const isCreatingBridge = connIdx === -1 || connections[connIdx].count === 0
-      if (isCreatingBridge) {
-        const aIsland = islands[selectedIsland]
-        const bIsland = islands[idx]
-        const newBridge = {
-          r1: aIsland.row,
-          c1: aIsland.col,
-          r2: bIsland.row,
-          c2: bIsland.col,
-        }
-
-        let crosses = false
-        for (const conn of connections) {
-          if (conn.count > 0) {
-            const existingBridge = {
-              r1: islands[conn.fromIdx].row,
-              c1: islands[conn.fromIdx].col,
-              r2: islands[conn.toIdx].row,
-              c2: islands[conn.toIdx].col,
-            }
-            if (doBridgesIntersect(newBridge, existingBridge)) {
-              crosses = true
-              break
-            }
-          }
-        }
-
-        if (crosses) {
-          setSelectedIsland(null)
-          return
-        }
-      }
-
-      if (connIdx !== -1) {
-        // Cycle: 0 → 1 → 2 → 0
-        const newConnections = [...connections]
-        const current = newConnections[connIdx].count
-        newConnections[connIdx] = {
-          ...newConnections[connIdx],
-          count: ((current + 1) % 3) as 0 | 1 | 2,
-        }
-        onStateChange({ ...state, connections: newConnections })
-      } else {
-        // Add new connection
-        const a = Math.min(selectedIsland, idx)
-        const b = Math.max(selectedIsland, idx)
-        onStateChange({
-          ...state,
-          connections: [...connections, { fromIdx: a, toIdx: b, count: 1 }],
-        })
-      }
-
+      toggleBridge(selectedIsland, idx)
       setSelectedIsland(null)
     },
-    [disabled, selectedIsland, state, connections, onStateChange],
+    [disabled, selectedIsland, state, toggleBridge],
   )
+
+  const handlePointerEnter = useCallback((idx: number) => {
+    if (!settings.bridgesSwipeMode || dragStart === null || disabled) return
+    if (dragStart !== idx) {
+      const success = toggleBridge(dragStart, idx)
+      if (success) {
+        setDragStart(idx)
+      }
+    }
+  }, [settings.bridgesSwipeMode, dragStart, disabled, toggleBridge])
+
+  const handleTouchMove = useCallback((e: React.TouchEvent<SVGSVGElement>) => {
+    if (!settings.bridgesSwipeMode || dragStart === null || disabled) return
+    const touch = e.touches[0]
+    const element = document.elementFromPoint(touch.clientX, touch.clientY)
+    if (element) {
+      const idxStr = element.getAttribute('data-island-idx')
+      if (idxStr !== null) {
+        const idx = parseInt(idxStr, 10)
+        handlePointerEnter(idx)
+      }
+    }
+  }, [settings.bridgesSwipeMode, dragStart, disabled, handlePointerEnter])
 
   // Compute degree per island for display
   const degrees = useMemo(() => {
@@ -123,7 +165,8 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
         width={svgWidth}
         height={svgHeight}
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className="block"
+        className="block touch-none"
+        onTouchMove={handleTouchMove}
       >
         {/* Grid dots for reference */}
         {Array.from({ length: gridHeight }, (_, r) =>
@@ -203,6 +246,13 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
             <g
               key={`island-${idx}`}
               onClick={() => handleIslandClick(idx)}
+              onPointerDown={() => {
+                if (settings.bridgesSwipeMode && !disabled) {
+                  setDragStart(idx)
+                }
+              }}
+              onPointerEnter={() => handlePointerEnter(idx)}
+              data-island-idx={idx}
               className="cursor-pointer"
             >
               {/* Selection ring */}
