@@ -24,6 +24,7 @@ export function EditProfileModal({
   const [displayName, setDisplayName] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [avatarUrl, setAvatarUrl] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,6 +35,7 @@ export function EditProfileModal({
       setDisplayName(user.displayName || '')
       setFile(null)
       setPreviewUrl(user.photoURL)
+      setAvatarUrl('')
       setError(null)
     }
   }, [open, user])
@@ -54,6 +56,7 @@ export function EditProfileModal({
     if (selected) {
       setFile(selected)
       setPreviewUrl(URL.createObjectURL(selected))
+      setAvatarUrl('')
     }
   }
 
@@ -67,10 +70,19 @@ export function EditProfileModal({
       let newPhotoUrl = user.photoURL
 
       // Upload new avatar if selected
-      if (file) {
-        const fileRef = ref(storage, `avatars/${user.uid}`)
-        await uploadBytes(fileRef, file)
-        newPhotoUrl = await getDownloadURL(fileRef)
+      if (avatarUrl) {
+        newPhotoUrl = avatarUrl
+      } else if (file) {
+        try {
+          const fileRef = ref(storage, `avatars/${user.uid}`)
+          await uploadBytes(fileRef, file)
+          newPhotoUrl = await getDownloadURL(fileRef)
+        } catch (uploadErr: any) {
+          if (uploadErr.code === 'storage/quota-exceeded') {
+            throw new Error('Storage limit reached. Please use a direct image URL instead.')
+          }
+          throw uploadErr
+        }
       }
 
       // Update Firebase Auth profile
@@ -188,6 +200,27 @@ export function EditProfileModal({
             >
               Upload new picture
             </button>
+
+            <div className="flex flex-col gap-2 w-full mt-2">
+              <label htmlFor="avatarUrl" className="text-xs font-medium text-foreground text-center">
+                Or enter direct image URL (Hotlink)
+              </label>
+              <input
+                id="avatarUrl"
+                type="url"
+                value={avatarUrl}
+                onChange={(e) => {
+                  setAvatarUrl(e.target.value)
+                  if (e.target.value) {
+                    setPreviewUrl(e.target.value)
+                    setFile(null)
+                  }
+                }}
+                className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                placeholder="https://example.com/image.png"
+                disabled={isLoading}
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-2">

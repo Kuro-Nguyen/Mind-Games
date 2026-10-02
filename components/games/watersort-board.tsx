@@ -14,6 +14,14 @@ function IconUndo({ className }: { className?: string }) {
   )
 }
 
+function getTopBlockStartIndex(tube: string[]): number {
+  if (!tube || tube.length === 0) return 0;
+  const topColor = tube[tube.length - 1];
+  let i = tube.length - 1;
+  while (i >= 0 && tube[i] === topColor) i--;
+  return i + 1;
+}
+
 interface WaterSortBoardProps {
   state: WaterSortState
   onStateChange: (state: WaterSortState) => void
@@ -23,7 +31,10 @@ interface WaterSortBoardProps {
 
 export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }: WaterSortBoardProps) {
   const [selectedTube, setSelectedTube] = useState<number | null>(null)
-  const [history, setHistory] = useState<WaterSortState[]>([])
+  const [depths, setDepths] = useState<number[]>(() => 
+    (state?.tubes || []).map(t => getTopBlockStartIndex(t || []))
+  )
+  const [history, setHistory] = useState<{state: WaterSortState, depths: number[]}[]>([])
 
   if (!state?.tubes) return null
 
@@ -47,13 +58,20 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
         if (canPour(source, dest, state.capacity)) {
           const { newSource, newDest } = pour(source, dest, state.capacity)
 
+          const newDepths = [...depths]
+          newDepths[selectedTube] = Math.min(
+            newDepths[selectedTube], 
+            getTopBlockStartIndex(newSource)
+          )
+
           const newTubes = [...safeTubes]
           newTubes[selectedTube] = newSource
           newTubes[index] = newDest
 
           const nextState = { ...state, tubes: newTubes }
 
-          setHistory((h) => [...h, state])
+          setHistory((h) => [...h, { state, depths }])
+          setDepths(newDepths)
           onStateChange(nextState)
           setSelectedTube(null)
 
@@ -75,7 +93,8 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
     if (history.length === 0 || disabled) return
     const prev = history[history.length - 1]
     setHistory((h) => h.slice(0, -1))
-    onStateChange(prev)
+    setDepths(prev.depths)
+    onStateChange(prev.state)
     setSelectedTube(null)
   }
 
@@ -104,25 +123,32 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
               <div
                 className={cn(
                   "absolute inset-x-0 bottom-0 rounded-b-2xl border-[3px] border-t-0 bg-foreground/[0.06] backdrop-blur-md transition-colors",
-                  isSelected ? "border-primary" : "border-border hover:border-foreground/20"
+                  isSelected 
+                    ? (state.isSpooky ? "border-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)]" : "border-primary")
+                    : (state.isSpooky ? "border-purple-900/50 hover:border-purple-500/50" : "border-border hover:border-foreground/20")
                 )}
                 style={{ height: '100%' }}
               />
 
               {/* Liquids */}
               <div className="relative z-10 flex w-full flex-col-reverse justify-start overflow-hidden rounded-b-[13px] px-[2px] pb-[2px]">
-                {tube.map((color, liquidIdx) => (
-                  <div
-                    key={liquidIdx}
-                    className="w-full transition-all duration-300"
-                    style={{
-                      height: '2.5rem',
-                      backgroundColor: color,
-                      boxShadow: 'inset 0 0 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.3)',
-                      borderRadius: liquidIdx === tube.length - 1 ? '4px 4px 0 0' : '0'
-                    }}
-                  />
-                ))}
+                {tube.map((color, liquidIdx) => {
+                  const isHidden = state.isSpooky && liquidIdx < depths[i]
+                  const displayColor = isHidden ? '#737373' : color
+                  const isTop = liquidIdx === tube.length - 1
+                  return (
+                    <div
+                      key={liquidIdx}
+                      className="w-full transition-all duration-300"
+                      style={{
+                        height: '2.5rem',
+                        backgroundColor: displayColor,
+                        boxShadow: 'inset 0 0 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.3)',
+                        borderRadius: isTop ? '4px 4px 0 0' : '0'
+                      }}
+                    />
+                  )
+                })}
               </div>
             </button>
           )

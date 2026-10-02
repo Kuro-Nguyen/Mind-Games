@@ -2,11 +2,14 @@ import { SoloGame } from '@/components/solo/solo-game'
 
 interface SoloPageProps {
   params: Promise<{ gameId: string }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-export default async function SoloPage({ params }: SoloPageProps) {
+export default async function SoloPage({ params, searchParams }: SoloPageProps) {
   const { gameId } = await params
-  return <SoloGame gameId={gameId} />
+  const sp = await searchParams
+  const isSpooky = sp.mode === 'spooky'
+  return <SoloGame gameId={gameId} isSpooky={isSpooky} />
 }
 
 export async function generateMetadata({ params }: SoloPageProps) {

@@ -1,16 +1,28 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { Brain, Calculator, Eye, Box, Database, Zap } from 'lucide-react'
+import { Brain, Calculator, Eye, Box, Database, Zap, Ghost } from 'lucide-react'
 
 import { GameCard } from '@/components/game-card'
 import { GAMES, DIFFICULTIES, type Difficulty } from '@/lib/games'
 import { useLanguage } from '@/components/language-provider'
 
+const SPOOKY_CONFIG: Record<string, string> = {
+  'light-up': 'Zombie',
+  'water-sort': 'Witch',
+  'tents-and-trees': 'Werewolf',
+  'glyph-match': 'Trick-or-Treat',
+  'queens': 'Dracula',
+  'bridges': 'Mummy'
+}
+
 export function GameCatalog() {
   const { t } = useLanguage()
   const [expandedGameId, setExpandedGameId] = useState<string | null>(null)
   const [mobileDifficulty, setMobileDifficulty] = useState<Difficulty>('Medium')
+  const [spookyMode, setSpookyMode] = useState(false)
+
+  const displayedGames = spookyMode ? GAMES.filter(g => SPOOKY_CONFIG[g.id]) : GAMES;
 
   return (
     <section className="mx-auto max-w-5xl px-6 py-16">
@@ -23,36 +35,45 @@ export function GameCatalog() {
             {t('lobby.catalogSubtitle')}
           </p>
         </div>
+        <button
+          onClick={() => setSpookyMode(p => !p)}
+          className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-all ${spookyMode ? 'bg-orange-600 text-white shadow-[0_0_15px_rgba(249,115,22,0.5)] border border-orange-400' : 'bg-muted text-muted-foreground border border-transparent hover:bg-accent'}`}
+        >
+          <Ghost className="size-4" />
+          <span className="hidden sm:inline">{spookyMode ? 'Spooky Mode ON' : 'Spooky Mode'}</span>
+        </button>
       </div>
 
       {/* --- MOBILE GLOBAL DIFFICULTY SELECTOR --- */}
-      <div className="block sm:hidden w-full mt-6 mb-4">
-        <div className="flex rounded-xl bg-muted/80 p-1">
-          {DIFFICULTIES.map((level) => (
-            <button
-              key={level}
-              onClick={() => setMobileDifficulty(level)}
-              className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition-all ${
-                mobileDifficulty === level
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t(`lobby.difficulty.${level.toLowerCase()}` as any)}
-            </button>
-          ))}
+      {!spookyMode && (
+        <div className="block sm:hidden w-full mt-6 mb-4">
+          <div className="flex rounded-xl bg-muted/80 p-1">
+            {DIFFICULTIES.map((level) => (
+              <button
+                key={level}
+                onClick={() => setMobileDifficulty(level)}
+                className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition-all ${
+                  mobileDifficulty === level
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t(`lobby.difficulty.${level.toLowerCase()}` as any)}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* --- MOBILE APP LAUNCHER GRID --- */}
       <div className="grid grid-cols-2 gap-3 sm:hidden">
-        {GAMES.map((game, i) => {
+        {displayedGames.map((game, i) => {
           const Icon = game.icon
           return (
             <Link
               key={game.id}
-              href={`/solo/${game.id}?difficulty=${mobileDifficulty}`}
-              className="group relative flex flex-col items-center justify-center p-4 bg-card border border-border rounded-2xl active:scale-95 transition-transform animate-fade-in-up"
+              href={spookyMode ? `/solo/${game.id}?difficulty=Hard&mode=spooky` : `/solo/${game.id}?difficulty=${mobileDifficulty}`}
+              className={`group relative flex flex-col items-center justify-center p-4 bg-card border rounded-2xl active:scale-95 transition-transform animate-fade-in-up ${spookyMode ? 'border-orange-500/50 shadow-[0_0_15px_rgba(249,115,22,0.1)]' : 'border-border'}`}
               style={{ animationDelay: `${i * 40}ms`, animationFillMode: 'both', opacity: 0 }}
             >
               {/* Cognitive Tags (Icons) */}
@@ -82,6 +103,9 @@ export function GameCatalog() {
                 <Icon className="size-7" />
               </div>
               <h3 className="text-sm font-bold text-foreground text-center line-clamp-1">{game.title}</h3>
+              {spookyMode && SPOOKY_CONFIG[game.id] && (
+                <span className="mt-1 text-[10px] font-bold text-orange-500">Reward: {SPOOKY_CONFIG[game.id]}</span>
+              )}
             </Link>
           )
         })}
@@ -89,7 +113,7 @@ export function GameCatalog() {
 
       {/* --- DESKTOP GRID --- */}
       <div className="hidden sm:grid mt-8 grid-cols-2 md:grid-cols-3 gap-5">
-        {GAMES.map((game, i) => (
+        {displayedGames.map((game, i) => (
           <div
             key={game.id}
             className="animate-fade-in-up h-full flex flex-col"
@@ -99,6 +123,8 @@ export function GameCatalog() {
               game={game} 
               isExpanded={expandedGameId === game.id}
               onToggle={() => setExpandedGameId(expandedGameId === game.id ? null : game.id)}
+              spookyMode={spookyMode}
+              rewardTag={SPOOKY_CONFIG[game.id]}
             />
           </div>
         ))}

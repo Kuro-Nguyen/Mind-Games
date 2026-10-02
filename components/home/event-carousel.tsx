@@ -31,15 +31,22 @@ export function EventCarousel() {
         className="flex transition-transform duration-500 ease-in-out h-full"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
       >
-        {/* Banner 1: Mid-Autumn */}
+        {/* Banner 1: Spooky Mode */}
         <div className="w-full shrink-0 h-full relative">
-          <section className="absolute inset-0 bg-gradient-to-r from-amber-100 to-orange-100 border border-amber-200 p-6 flex flex-col sm:flex-row items-center justify-between shadow-sm h-full">
-            <div className="mb-4 sm:mb-0 text-center sm:text-left flex-1 flex flex-col justify-center">
-              <h2 className="text-2xl font-bold text-amber-900 mb-1">{t('event.midAutumn.bannerTitle')}</h2>
-              <p className="text-amber-800/80">{t('event.midAutumn.bannerDesc')}</p>
+          <section className="absolute inset-0 bg-gradient-to-r from-orange-600 to-purple-900 border border-orange-500/30 p-6 flex flex-col sm:flex-row items-center justify-between shadow-sm overflow-hidden group h-full">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-black/20 via-transparent to-black/60 pointer-events-none" />
+            
+            <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 mb-4 sm:mb-0 text-center sm:text-left flex-1">
+              <div className="flex items-center justify-center w-12 h-12 rounded-full bg-orange-900/40 shrink-0 shadow-[0_0_15px_rgba(249,115,22,0.5)] border border-orange-500/50">
+                <span className="text-2xl">🎃</span>
+              </div>
+              <div className="flex flex-col justify-center">
+                <h2 className="text-2xl font-bold text-orange-50 mb-1">Spooky Mode Event</h2>
+                <p className="text-purple-100/90 text-sm">Play 6 classic games with a Halloween twist and earn exclusive tags!</p>
+              </div>
             </div>
-            <Link className="inline-flex h-11 items-center justify-center rounded-lg bg-amber-600 px-8 text-sm font-semibold text-white shadow hover:bg-amber-700 transition-colors shrink-0 mb-4 sm:mb-0" href="/event/mid-autumn">
-              {t('event.midAutumn.playNow')}
+            <Link className="relative z-10 inline-flex h-11 items-center justify-center rounded-lg bg-orange-600 hover:bg-orange-500 px-8 text-sm font-semibold text-white shadow-[0_0_15px_rgba(249,115,22,0.4)] transition-all hover:scale-105 shrink-0 mb-4 sm:mb-0" href="/events/halloween">
+              Play Now
             </Link>
           </section>
         </div>

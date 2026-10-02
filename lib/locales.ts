@@ -177,7 +177,15 @@ export const dictionaries = {
       survivor: { name: 'Survivor', desc: 'Win 20 Fog Labyrinth games.' },
       polymath: { name: 'Polymath', desc: 'Win at least 1 game in all modes.' },
       veteran: { name: 'Veteran', desc: 'Achieve 100 total wins.' },
-      flawless: { name: 'Flawless', desc: 'Win 10 games in a row without errors.' }
+      flawless: { name: 'Flawless', desc: 'Win 10 games in a row without errors.' },
+      zombie: { name: 'Zombie', desc: 'Earned by surviving the zombie outbreak in puzzles.' },
+      witch: { name: 'Witch', desc: 'Earned by mastering magical logic challenges.' },
+      werewolf: { name: 'Werewolf', desc: 'Earned by completing the Tents & Trees Spooky challenges.' },
+      trick_or_treat: { name: 'Trick or Treat', desc: 'Earned by unlocking the secrets of Glyph Match.' },
+      dracula: { name: 'Dracula', desc: 'Earned by conquering the Queens vampire challenge.' },
+      mummy: { name: 'Mummy', desc: 'Earned by unraveling the mysteries of Bridges.' },
+      frankenstein: { name: 'Frankenstein', desc: 'Earned by experimenting with Light Up logic.' },
+      jack_o_lantern: { name: "Jack-O'-Lantern", desc: 'The ultimate mythic reward for completing all Spooky event trials.' },
     },
     event: {
       midAutumn: {
@@ -406,7 +414,15 @@ export const dictionaries = {
       survivor: { name: 'Kẻ Sinh Tồn', desc: 'Thắng 20 ván Fog Labyrinth.' },
       polymath: { name: 'Học Giả', desc: 'Thắng ít nhất 1 ván ở tất cả các trò chơi.' },
       veteran: { name: 'Lão Tướng', desc: 'Đạt tổng cộng 100 ván thắng.' },
-      flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp không mắc lỗi.' }
+      flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp không mắc lỗi.' },
+      zombie: { name: 'Xác Sống', desc: 'Nhận được khi sống sót qua đại dịch thây ma trong các câu đố.' },
+      witch: { name: 'Phù Thủy', desc: 'Nhận được khi làm chủ các thử thách logic ma thuật.' },
+      werewolf: { name: 'Người Sói', desc: 'Nhận được khi hoàn thành thử thách Tents & Trees chế độ Spooky.' },
+      trick_or_treat: { name: 'Cho Kẹo Hay Bị Ghẹo', desc: 'Nhận được khi khám phá các bí ẩn trong Glyph Match.' },
+      dracula: { name: 'Dracula', desc: 'Nhận được khi chinh phục thử thách ma cà rồng Queens.' },
+      mummy: { name: 'Xác Ướp', desc: 'Nhận được khi giải mã các bí ẩn của Bridges.' },
+      frankenstein: { name: 'Frankenstein', desc: 'Nhận được khi thử nghiệm logic với Light Up.' },
+      jack_o_lantern: { name: 'Lồng Đèn Bí Ngô', desc: 'Phần thưởng thần thoại tối thượng khi hoàn thành toàn bộ sự kiện Spooky.' },
     },
     event: {
       midAutumn: {

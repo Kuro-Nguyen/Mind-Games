@@ -3,7 +3,7 @@
 export interface BridgesIsland {
   row: number
   col: number
-  value: number // required total bridge count
+  value: number | '?' // required total bridge count or obscured
 }
 
 export interface BridgeConnection {
@@ -120,7 +120,7 @@ function getImmediateNeighbors(island: BridgesIsland, islands: BridgesIsland[]):
 
 // ── Generation ──────────────────────────────────────────────────────────────
 
-export function generateBridges(difficulty: string): BridgesState {
+export function generateBridges(difficulty: string, isSpooky?: boolean): BridgesState {
   const diffLower = difficulty.toLowerCase() as keyof typeof DIFFICULTIES
   const config = DIFFICULTIES[diffLower] || DIFFICULTIES.medium
   const { width, height, islandCount } = config
@@ -138,6 +138,14 @@ export function generateBridges(difficulty: string): BridgesState {
   if (!bestResult) {
     // Fallback: generate a simpler puzzle
     bestResult = generateFallback(width, height)
+  }
+
+  if (isSpooky) {
+    const numToObscure = Math.max(1, Math.floor(bestResult.islands.length * (Math.random() * 0.05 + 0.15)))
+    const indices = shuffle(Array.from({length: bestResult.islands.length}, (_, i) => i)).slice(0, numToObscure)
+    for (const idx of indices) {
+      bestResult.islands[idx].value = '?'
+    }
   }
 
   return bestResult
@@ -380,7 +388,7 @@ function tryGenerate(
     }
     
     // Validate physical constraints explicitly
-    if (island.value > maxPossibleBridges || island.value > 8) {
+    if (typeof island.value === 'number' && (island.value > maxPossibleBridges || island.value > 8)) {
       return null // Validation failed, retry generation
     }
   }
@@ -464,7 +472,7 @@ export function checkBridgesWin(state: BridgesState): boolean {
   }
 
   for (let i = 0; i < islands.length; i++) {
-    if (degree[i] !== islands[i].value) return false
+    if (islands[i].value !== '?' && degree[i] !== islands[i].value) return false
   }
 
   // 3. Check no bridges cross
@@ -530,7 +538,7 @@ export function getBridgesConflicts(state: BridgesState): Set<number> {
   }
 
   for (let i = 0; i < state.islands.length; i++) {
-    if (degree[i] > state.islands[i].value) {
+    if (state.islands[i].value !== '?' && degree[i] > (state.islands[i].value as number)) {
       conflicts.add(i)
     }
   }

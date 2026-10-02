@@ -36,9 +36,12 @@ function GlyphIcon({
 
 // ── Card face / back ──────────────────────────────────────────────────────────
 
-function CardBack() {
+function CardBack({ isSpooky }: { isSpooky?: boolean }) {
   return (
-    <div className="absolute inset-0 [backface-visibility:hidden] flex items-center justify-center rounded-xl bg-slate-700 dark:bg-slate-800 shadow-md border border-white/10">
+    <div className={cn(
+      "absolute inset-0 [backface-visibility:hidden] flex items-center justify-center rounded-xl shadow-md border border-white/10",
+      isSpooky ? "bg-purple-950 dark:bg-purple-900" : "bg-slate-700 dark:bg-slate-800"
+    )}>
       {/* Pattern grid overlay */}
       <div
         className="absolute inset-0 w-full h-full rounded-xl opacity-20 pointer-events-none"
@@ -48,31 +51,41 @@ function CardBack() {
           backgroundSize: '8px 8px',
         }}
       />
-      <HelpCircle className="w-8 h-8 text-white/30" />
+      <HelpCircle className={cn("w-8 h-8", isSpooky ? "text-purple-300/40" : "text-white/30")} />
     </div>
   )
 }
 
-function CardFace({ glyphs, isMatched }: { glyphs: Glyph[]; isMatched: boolean }) {
+function CardFace({ card, isSpooky }: { card: Card; isSpooky?: boolean }) {
+  const { isMatched, specialType } = card;
+  const glyphs = card.glyphs || [];
   return (
     <div
       className={cn(
         'absolute inset-0 [backface-visibility:hidden] rounded-xl border flex items-center justify-center p-2',
         isMatched
           ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-500 shadow-[0_0_15px_-3px_theme(colors.emerald.400)] opacity-70'
-          : 'bg-white dark:bg-slate-200 border-border shadow-md',
+          : isSpooky
+            ? 'bg-purple-900/20 dark:bg-purple-950/40 border-purple-500/50 shadow-md'
+            : 'bg-white dark:bg-slate-200 border-border shadow-md',
       )}
       style={{ transform: 'rotateY(180deg)' }}
     >
       <div
         className={cn(
-          'grid place-items-center w-full h-full gap-1',
-          glyphs.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+          'grid place-items-center w-full h-full gap-1 text-3xl sm:text-4xl',
+          glyphs.length === 1 || specialType ? 'grid-cols-1' : 'grid-cols-2'
         )}
       >
-        {glyphs.map((g, i) => (
-          <GlyphIcon key={i} glyph={g} className="w-6 h-6 sm:w-8 sm:h-8" />
-        ))}
+        {specialType === 'trick' ? (
+          <div>🎃</div>
+        ) : specialType === 'treat' ? (
+          <div>🍬</div>
+        ) : (
+          glyphs.map((g, i) => (
+            <GlyphIcon key={i} glyph={g} className="w-6 h-6 sm:w-8 sm:h-8" />
+          ))
+        )}
       </div>
     </div>
   )
@@ -84,18 +97,22 @@ interface FlipCardProps {
   card: Card
   onClick: () => void
   disabled: boolean
+  isSpooky?: boolean
 }
 
-function FlipCard({ card, onClick, disabled }: FlipCardProps) {
+function FlipCard({ card, onClick, disabled, isSpooky }: FlipCardProps) {
   const { isFlipped, isMatched } = card
   const showFace = isFlipped || isMatched
+  
+  // ADDED: Fallback to prevent crashes from Firebase dropping empty arrays
+  const safeGlyphs = card.glyphs || []
 
   return (
     <motion.button
       type="button"
       onClick={onClick}
       disabled={disabled || isMatched}
-      aria-label={`Card ${card.id}: ${isFlipped ? card.glyphs.map((g) => `${g.color} ${g.shape}`).join(', ') : 'face down'}`}
+      aria-label={`Card ${card.id}: ${isFlipped ? safeGlyphs.map((g) => `${g.color} ${g.shape}`).join(', ') : 'face down'}`}
       className={cn(
         'relative w-16 h-24 sm:w-24 sm:h-32 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl',
         'transition-transform duration-150',
@@ -112,8 +129,8 @@ function FlipCard({ card, onClick, disabled }: FlipCardProps) {
         transition={{ duration: 0.4, type: 'spring', stiffness: 200, damping: 20 }}
         style={{ transformStyle: 'preserve-3d' }}
       >
-        <CardBack />
-        <CardFace glyphs={card.glyphs} isMatched={isMatched} />
+        <CardBack isSpooky={isSpooky} />
+        <CardFace card={card} isSpooky={isSpooky} />
       </motion.div>
     </motion.button>
   )
@@ -200,6 +217,43 @@ export function GlyphMatchBoard({
       if (card.isMatched || card.isFlipped) return
       if (flippedIndices.includes(index)) return
 
+      // Handle Action Cards (Trick / Treat) immediately
+      if (card.specialType) {
+        let nextCards = [...state.cards]
+
+        // If a normal card was already flipped, hide it immediately
+        if (flippedIndices.length === 1) {
+          nextCards[flippedIndices[0]] = { ...nextCards[flippedIndices[0]], isFlipped: false }
+        }
+
+        // Reveal and lock the action card
+        nextCards[index] = { ...nextCards[index], isFlipped: true, isMatched: true }
+
+        if (card.specialType === 'trick') {
+          // Find all cards that are currently face down
+          const faceDownIndices = nextCards
+            .map((c, i) => i)
+            .filter(i => !nextCards[i].isFlipped && !nextCards[i].isMatched)
+
+          const faceDownCards = faceDownIndices.map(i => nextCards[i])
+          
+          // Inline Fisher-Yates shuffle for face-down cards
+          for (let i = faceDownCards.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [faceDownCards[i], faceDownCards[j]] = [faceDownCards[j], faceDownCards[i]]
+          }
+
+          // Re-insert shuffled cards into their original positions
+          faceDownIndices.forEach((origIdx, tempIdx) => {
+            nextCards[origIdx] = faceDownCards[tempIdx]
+          })
+        }
+
+        onStateChange({ ...state, cards: nextCards })
+        setFlippedIndices([])
+        return
+      }
+
       if (flippedIndices.length === 0) {
         // First flip — reveal the card in state
         const newCards = state.cards.map((c, i) =>
@@ -268,6 +322,7 @@ export function GlyphMatchBoard({
                 card={card}
                 onClick={() => handleCardClick(i)}
                 disabled={disabled || blocked}
+                isSpooky={state.isSpooky}
               />
             </div>
           ))}

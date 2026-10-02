@@ -1,6 +1,7 @@
 export type WaterSortState = {
   tubes: string[][]
   capacity: number
+  isSpooky?: boolean
 }
 
 const COLORS = [
@@ -18,7 +19,7 @@ const COLORS = [
   '#f43f5e', // rose
 ]
 
-export function generateWaterSort(difficulty: string): WaterSortState {
+export function generateWaterSort(difficulty: string, isSpooky?: boolean): WaterSortState {
   const normalizedDiff = (difficulty || '').toLowerCase()
   let numColors = 3
   let numEmpty = 2
@@ -85,6 +86,7 @@ export function generateWaterSort(difficulty: string): WaterSortState {
   return {
     tubes,
     capacity,
+    isSpooky,
   }
 }
 

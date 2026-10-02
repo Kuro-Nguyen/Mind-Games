@@ -10,7 +10,7 @@ import { useEffect } from 'react'
 
 // ── Bulb SVG ─────────────────────────────────────────────────────────────────
 
-function BulbIcon({ conflicted }: { conflicted?: boolean }) {
+function BulbIcon({ conflicted, isSpooky }: { conflicted?: boolean; isSpooky?: boolean }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -23,21 +23,21 @@ function BulbIcon({ conflicted }: { conflicted?: boolean }) {
         cx="12"
         cy="10"
         r="5.5"
-        fill={conflicted ? 'var(--destructive-foreground, #FCA5A5)' : '#FFD700'}
+        fill={conflicted ? 'var(--destructive-foreground, #FCA5A5)' : isSpooky ? '#F97316' : '#FFD700'}
         opacity={0.85}
       />
       {/* Filament */}
       <path
         d="M10.5 17.5h3M11.25 19.5h1.5"
-        stroke={conflicted ? '#991B1B' : '#B8860B'}
+        stroke={conflicted ? '#991B1B' : isSpooky ? '#C2410C' : '#B8860B'}
         strokeWidth="1.5"
         strokeLinecap="round"
       />
       {/* Base of bulb */}
       <path
         d="M9.5 15.5c0 0-1-1.5-1-3.5a3.5 3.5 0 0 1 7 0c0 2-1 3.5-1 3.5H9.5Z"
-        fill={conflicted ? 'var(--destructive-foreground, #FCA5A5)' : '#FFF176'}
-        stroke={conflicted ? '#991B1B' : '#B8860B'}
+        fill={conflicted ? 'var(--destructive-foreground, #FCA5A5)' : isSpooky ? '#FDBA74' : '#FFF176'}
+        stroke={conflicted ? '#991B1B' : isSpooky ? '#C2410C' : '#B8860B'}
         strokeWidth="1"
       />
     </svg>
@@ -89,7 +89,7 @@ export function LightUpBoard({ state, onStateChange, disabled, onUndoStateChange
     (r: number, c: number) => {
       if (disabled) return
       const cell = state.grid[r][c]
-      if (cell.type === 'black') return  // cannot interact with walls
+      if (cell.type === 'black' || cell.isGrave) return  // cannot interact with walls or graves
 
       pushState(structuredClone(state))
 
@@ -109,7 +109,7 @@ export function LightUpBoard({ state, onStateChange, disabled, onUndoStateChange
     (r: number, c: number) => {
       if (disabled) return
       const cell = state.grid[r][c]
-      if (cell.type === 'black') return
+      if (cell.type === 'black' || cell.isGrave) return
 
       pushState(structuredClone(state))
 
@@ -203,22 +203,23 @@ export function LightUpBoard({ state, onStateChange, disabled, onUndoStateChange
                 row === rows - 1 && 'border-b-0',
                 cellSize,
                 // Conflict takes priority
-                cell.hasBulb && isConflict && 'bg-[var(--pastel-red)]/70',
+                (cell.hasBulb || cell.isGrave) && isConflict && 'bg-[var(--pastel-red)]/70 ring-1 ring-inset ring-[var(--pastel-red-fg)]/50',
                 // Illuminated (not conflicted)
-                !isConflict && isLit && !cell.hasBulb && 'bg-amber-200/60 dark:bg-amber-400/20',
+                !isConflict && isLit && !cell.hasBulb && (state.isSpooky ? 'bg-orange-500/20 dark:bg-orange-500/10' : 'bg-amber-200/60 dark:bg-amber-400/20'),
                 // Bulb cell (not conflicted)
-                !isConflict && cell.hasBulb && 'bg-yellow-100 dark:bg-yellow-900/30',
+                !isConflict && cell.hasBulb && !cell.isGrave && (state.isSpooky ? 'bg-orange-200/50 dark:bg-orange-900/30' : 'bg-yellow-100 dark:bg-yellow-900/30'),
                 // Plain white cell
                 !isConflict && !isLit && !cell.hasBulb && 'bg-card hover:bg-muted/50',
                 disabled && 'cursor-default',
               )}
             >
-              {cell.hasBulb && <BulbIcon conflicted={isConflict} />}
+              {cell.isGrave && <span className="text-xl sm:text-2xl drop-shadow-md z-10 select-none flex items-center justify-center">🪦</span>}
+              {cell.hasBulb && <BulbIcon conflicted={isConflict} isSpooky={state.isSpooky} />}
 
               {/* Subtle illumination indicator dot for empty lit cells */}
               {!cell.hasBulb && !cell.hasX && isLit && !isConflict && (
                 <div
-                  className="h-1.5 w-1.5 rounded-full bg-amber-400/70 dark:bg-amber-300/50"
+                  className={cn("h-1.5 w-1.5 rounded-full", state.isSpooky ? "bg-orange-500/70" : "bg-amber-400/70 dark:bg-amber-300/50")}
                   aria-hidden="true"
                 />
               )}

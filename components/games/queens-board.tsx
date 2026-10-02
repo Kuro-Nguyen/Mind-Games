@@ -43,9 +43,10 @@ interface QueensBoardProps {
   onStateChange: (state: QueensState) => void
   disabled?: boolean
   onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
+  isSpooky?: boolean
 }
 
-export function QueensBoard({ state, onStateChange, disabled = false, onUndoStateChange }: QueensBoardProps) {
+export function QueensBoard({ state, onStateChange, disabled = false, onUndoStateChange, isSpooky }: QueensBoardProps) {
   const { pushState, undo, canUndo } = useGameHistory<QueensState>(state)
 
   useEffect(() => {
@@ -65,6 +66,7 @@ export function QueensBoard({ state, onStateChange, disabled = false, onUndoStat
     const nextGrid = state.grid.map((row, i) =>
       row.map((cell, j) => {
         if (i === r && j === c) {
+          if (cell.isDark) return cell
           if (!cell.hasQueen && !cell.isCrossed) return { ...cell, isCrossed: true }
           if (cell.isCrossed) return { ...cell, isCrossed: false, hasQueen: true }
           return { ...cell, hasQueen: false }
@@ -99,8 +101,9 @@ export function QueensBoard({ state, onStateChange, disabled = false, onUndoStat
                 key={`${r}-${c}`}
                 onClick={() => handleCellClick(r, c)}
                 className={cn(
-                  "flex aspect-square cursor-pointer items-center justify-center transition-colors relative",
-                  "hover:brightness-110",
+                  "flex aspect-square items-center justify-center transition-colors relative",
+                  !cell.isDark && "cursor-pointer hover:brightness-110",
+                  cell.isDark && "bg-black/40 border border-purple-500/20 backdrop-blur-sm",
                   borderRight && "border-r-2 border-r-foreground/25",
                   borderBottom && "border-b-2 border-b-foreground/25",
                   !borderRight && c < state.width - 1 && "border-r border-r-border/30",
@@ -108,18 +111,32 @@ export function QueensBoard({ state, onStateChange, disabled = false, onUndoStat
                   isConflicted && "ring-inset ring-1 ring-[var(--pastel-red-fg)]/50 z-10"
                 )}
                 style={{
-                  backgroundColor: isConflicted
+                  backgroundColor: cell.isDark
+                    ? undefined
+                    : isConflicted
                     ? 'var(--pastel-red)'
                     : getRegionBg(cell.regionId),
                 }}
               >
                 {cell.hasQueen && (
-                  <IconCrown
-                    className={cn(
-                      "h-1/2 w-1/2 transition-transform",
-                      isConflicted ? "text-[var(--pastel-red-fg)]" : "text-primary"
-                    )}
-                  />
+                  isSpooky ? (
+                    <span className={cn(
+                      "text-2xl sm:text-3xl transition-transform select-none drop-shadow-lg",
+                      isConflicted ? "opacity-50 grayscale contrast-150" : "opacity-100"
+                    )}>
+                      🧛
+                    </span>
+                  ) : (
+                    <IconCrown
+                      className={cn(
+                        "h-1/2 w-1/2 transition-transform",
+                        isConflicted ? "text-[var(--pastel-red-fg)]" : "text-primary"
+                      )}
+                    />
+                  )
+                )}
+                {cell.isDark && (
+                  <span className="text-xl sm:text-2xl opacity-90 drop-shadow-md select-none flex items-center justify-center">🧄</span>
                 )}
                 {cell.isCrossed && (
                   <IconX className="h-1/3 w-1/3 text-foreground/40" />

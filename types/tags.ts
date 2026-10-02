@@ -12,4 +12,5 @@ export interface PlayerTag {
   isSecret?: boolean;
   component?: any;
   className?: string;
+  isSpooky?: boolean;
 }

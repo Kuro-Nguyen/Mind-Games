@@ -72,6 +72,7 @@ export interface UseGameEngineOptions<TState> {
   difficulty?: 'Easy' | 'Medium' | 'Hard' | 'Extreme'
   /** For solo mode auto-save */
   debounceMs?: number
+  isSpooky?: boolean
 }
 
 export interface UseGameEngineReturn<TState> {
@@ -124,6 +125,7 @@ export function useGameEngine<TState>({
   matchId,
   difficulty = 'Easy',
   debounceMs = DEBOUNCE_MS,
+  isSpooky = false,
 }: UseGameEngineOptions<TState>): UseGameEngineReturn<TState> {
   const { user, isLoading: isAuthLoading } = useAuth()
   const router = useRouter()
@@ -293,6 +295,7 @@ export function useGameEngine<TState>({
       isWin: true,
       timeElapsed: 60,
       errorsMade: 0,
+      isSpooky,
     }).then((res) => {
       if (res && res.newlyUnlockedTags?.length > 0) {
         window.dispatchEvent(
@@ -381,7 +384,8 @@ export function useGameEngine<TState>({
             if (
               session.gameType === gameType &&
               session.difficulty === difficulty &&
-              !session.isCompleted
+              !session.isCompleted &&
+              !!session.isSpooky === !!isSpooky
             ) {
               if (!latestSession || session.updatedAt > latestSession.updatedAt) {
                 latestSessionId = sid
@@ -652,6 +656,7 @@ export function useGameEngine<TState>({
                 mode: 'pvp',
                 difficulty: difficulty || 'Medium',
                 isWin: false,
+                isSpooky,
               }).catch(console.error)
               // -------------------------------------
             }
@@ -931,6 +936,7 @@ export function useGameEngine<TState>({
       await set(newSessionRef, {
         gameType: actualGameType, // Use the extracted one!
         difficulty,
+        isSpooky: !!isSpooky,
         currentState: JSON.parse(JSON.stringify(state)),
         timeElapsed: 0,
         isCompleted: false,
@@ -984,6 +990,7 @@ export function useGameEngine<TState>({
         isWin: true,
         timeElapsed: timeElapsed,
         errorsMade: 0, // Set default to 0 for now
+        isSpooky,
       }).then((res) => {
         if (res && res.newlyUnlockedTags?.length > 0) {
           window.dispatchEvent(

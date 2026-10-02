@@ -14,6 +14,7 @@ export interface UserStats {
   event_ocean_progress?: number; // Tracks levels 0 through 10
   event_ocean_endless_progress?: number;
   hexa_hive_progress?: number;   // Tracks Bee Challenges campaign progress (1-30)
+  spookyProgress?: { lightup: number; watersort: number; tents: number; glyph: number; queens: number; bridges: number };
   totalMatches: number
   pvpWins: number
   totalPvpMatches: number

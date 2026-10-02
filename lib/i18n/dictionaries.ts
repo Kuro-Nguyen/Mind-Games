@@ -387,7 +387,15 @@ export const dictionaries = {
       kraken: 'Kraken',
       krakenDesc: 'Conquer depth 15 in Endless mode',
       abyss_king: 'Abyss King',
-      abyss_kingDesc: 'Conquer depth 30 in Endless mode'
+      abyss_kingDesc: 'Conquer depth 30 in Endless mode',
+      zombie: { name: 'Zombie', desc: 'Earned by surviving the zombie outbreak in puzzles.' },
+      witch: { name: 'Witch', desc: 'Earned by mastering magical logic challenges.' },
+      werewolf: { name: 'Werewolf', desc: 'Earned by completing the Tents & Trees Spooky challenges.' },
+      trick_or_treat: { name: 'Trick or Treat', desc: 'Earned by unlocking the secrets of Glyph Match.' },
+      dracula: { name: 'Dracula', desc: 'Earned by conquering the Queens vampire challenge.' },
+      mummy: { name: 'Mummy', desc: 'Earned by unraveling the mysteries of Bridges.' },
+      frankenstein: { name: 'Frankenstein', desc: 'Earned by experimenting with Light Up logic.' },
+      jack_o_lantern: { name: "Jack-O'-Lantern", desc: 'The ultimate mythic reward for completing all Spooky event trials.' }
     },
     event: {
       midAutumn: {
@@ -844,7 +852,15 @@ export const dictionaries = {
       kraken: 'Kraken',
       krakenDesc: 'Chinh phục độ sâu 15 trong chế độ Endless',
       abyss_king: 'Abyss King',
-      abyss_kingDesc: 'Chinh phục độ sâu 30 trong chế độ Endless'
+      abyss_kingDesc: 'Chinh phục độ sâu 30 trong chế độ Endless',
+      zombie: { name: 'Xác Sống', desc: 'Nhận được khi sống sót qua đại dịch thây ma trong các câu đố.' },
+      witch: { name: 'Phù Thủy', desc: 'Nhận được khi làm chủ các thử thách logic ma thuật.' },
+      werewolf: { name: 'Người Sói', desc: 'Nhận được khi hoàn thành thử thách Tents & Trees chế độ Spooky.' },
+      trick_or_treat: { name: 'Cho Kẹo Hay Bị Ghẹo', desc: 'Nhận được khi khám phá các bí ẩn trong Glyph Match.' },
+      dracula: { name: 'Dracula', desc: 'Nhận được khi chinh phục thử thách ma cà rồng Queens.' },
+      mummy: { name: 'Xác Ướp', desc: 'Nhận được khi giải mã các bí ẩn của Bridges.' },
+      frankenstein: { name: 'Frankenstein', desc: 'Nhận được khi thử nghiệm logic với Light Up.' },
+      jack_o_lantern: { name: 'Lồng Đèn Bí Ngô', desc: 'Phần thưởng thần thoại tối thượng khi hoàn thành toàn bộ sự kiện Spooky.' }
     },
     event: {
       midAutumn: {

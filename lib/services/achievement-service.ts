@@ -11,12 +11,13 @@ export interface CompletionParams {
   isWin: boolean
   timeElapsed?: number; // Time in seconds
   errorsMade?: number;  // Number of errors/undos used
+  isSpooky?: boolean;
 }
 
 // NOTE: Frontend components MUST pass `timeElapsed` and `errorsMade` in the payload 
 // when calling this service to properly increment the Speed Demon and Flawless tags.
 export async function processGameCompletion(params: CompletionParams) {
-  const { userId, gameId, mode, difficulty, isWin, timeElapsed, errorsMade } = params
+  const { userId, gameId, mode, difficulty, isWin, timeElapsed, errorsMade, isSpooky } = params
 
   if (!userId) return { newStats: {}, newlyUnlockedTags: [] }
 
@@ -129,13 +130,53 @@ export async function processGameCompletion(params: CompletionParams) {
     }
   }
 
+  // Spooky Event Logic
+  let newSpookyProgress = userData?.spookyProgress || { lightup: 0, watersort: 0, tents: 0, glyph: 0, queens: 0, bridges: 0 };
+  
+  if (isSpooky && isWin) {
+    newSpookyProgress = { ...newSpookyProgress };
+    if (gameId === 'light-up') newSpookyProgress.lightup += 1;
+    if (gameId === 'water-sort') newSpookyProgress.watersort += 1;
+    if (gameId === 'tents-and-trees') newSpookyProgress.tents += 1;
+    if (gameId === 'glyph-match') newSpookyProgress.glyph += 1;
+    if (gameId === 'queens') newSpookyProgress.queens += 1;
+    if (gameId === 'bridges') newSpookyProgress.bridges += 1;
+
+    if (newSpookyProgress.lightup >= 10 && !currentUnlockedTags.includes('zombie')) newlyUnlockedTags.push('zombie');
+    if (newSpookyProgress.watersort >= 10 && !currentUnlockedTags.includes('witch')) newlyUnlockedTags.push('witch');
+    if (newSpookyProgress.tents >= 10 && !currentUnlockedTags.includes('werewolf')) newlyUnlockedTags.push('werewolf');
+    if (newSpookyProgress.glyph >= 10 && !currentUnlockedTags.includes('trick_or_treat')) newlyUnlockedTags.push('trick_or_treat');
+    if (newSpookyProgress.queens >= 10 && !currentUnlockedTags.includes('dracula')) newlyUnlockedTags.push('dracula');
+    if (newSpookyProgress.bridges >= 10 && !currentUnlockedTags.includes('mummy')) newlyUnlockedTags.push('mummy');
+  }
+
+  const baseSpookyTags = ['zombie', 'witch', 'werewolf', 'trick_or_treat', 'dracula', 'mummy'];
+  let unlockedBaseSpookyCount = 0;
+  for (const tag of baseSpookyTags) {
+    if (currentUnlockedTags.includes(tag) || newlyUnlockedTags.includes(tag)) {
+      unlockedBaseSpookyCount++;
+    }
+  }
+
+  if (unlockedBaseSpookyCount >= 3 && !currentUnlockedTags.includes('frankenstein') && !newlyUnlockedTags.includes('frankenstein')) {
+    newlyUnlockedTags.push('frankenstein');
+  }
+  if (unlockedBaseSpookyCount === 6 && !currentUnlockedTags.includes('jack_o_lantern') && !newlyUnlockedTags.includes('jack_o_lantern')) {
+    newlyUnlockedTags.push('jack_o_lantern');
+  }
+
   // Step C: Database Update
   const updatedTags = [...currentUnlockedTags, ...newlyUnlockedTags]
 
-  await setDoc(userRef, {
+  const updates: any = {
     stats: newStats,
     unlockedTags: updatedTags
-  }, { merge: true })
+  };
+  if (isSpooky && isWin) {
+    updates.spookyProgress = newSpookyProgress;
+  }
+
+  await setDoc(userRef, updates, { merge: true })
 
   console.log('✅ Achievements successfully tracked:', newStats)
 

@@ -280,7 +280,11 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
                     ? 'fill-[var(--pastel-red)] stroke-[var(--pastel-red-fg)]'
                     : isSatisfied
                       ? 'fill-[var(--pastel-green)] stroke-[var(--pastel-green-fg)]'
-                      : 'fill-card stroke-foreground',
+                      : state.isSpooky
+                        ? island.value === '?'
+                          ? 'fill-amber-100 stroke-amber-600 dark:fill-amber-950 dark:stroke-amber-500' // Mummy gold/sand theme
+                          : 'fill-purple-950 stroke-purple-700' // Standard spooky islands
+                        : 'fill-card stroke-foreground',
                 )}
                 strokeWidth={2}
               />
@@ -293,13 +297,18 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
                 dominantBaseline="central"
                 className={cn(
                   'font-bold pointer-events-none select-none',
+                  'translate-y-[1px]', // Ensure emoji/text centering tweak is simplified
                   isConflict
                     ? 'fill-[var(--pastel-red-fg)]'
                     : isSatisfied
                       ? 'fill-[var(--pastel-green-fg)]'
-                      : 'fill-foreground',
+                      : state.isSpooky
+                        ? island.value === '?'
+                          ? 'fill-amber-700 dark:fill-amber-400' // Mummy text theme
+                          : 'fill-purple-300'
+                        : 'fill-foreground',
                 )}
-                fontSize={baseCellSize * 0.36}
+                fontSize={island.value === '?' ? baseCellSize * 0.45 : baseCellSize * 0.36}
               >
                 {island.value}
               </text>

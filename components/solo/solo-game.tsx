@@ -154,8 +154,36 @@ function IconEdit({ className }: { className?: string }) {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+const SPOOKY_RULES: Record<string, { en: string; vi: string }> = {
+  'water-sort': {
+    en: "Only the top layer of liquid is visible. Colors beneath are hidden until exposed.",
+    vi: "Chỉ lớp nước trên cùng hiển thị màu. Các lớp bên dưới bị ẩn cho đến khi được lật mở."
+  },
+  'queens': {
+    en: "Queens cannot be placed on or adjacent (even diagonally) to the Garlic cells.",
+    vi: "Không được đặt Hoàng hậu lên hoặc sát cạnh (kể cả chéo) với các ô Củ Tỏi."
+  },
+  'bridges': {
+    en: "Some islands have hidden values (?). Deduce their required bridges from the network.",
+    vi: "Một số đảo có giá trị ẩn (?). Suy luận số cầu dựa vào các đảo xung quanh."
+  },
+  'light-up': {
+    en: "Tombstones have appeared! If any light ray touches a Tombstone, it's an immediate conflict.",
+    vi: "Bia mộ đã xuất hiện! Nếu tia sáng chiếu trúng Bia mộ, ván đấu sẽ bị lỗi."
+  },
+  'tents-and-trees': {
+    en: "Wolves (🐺) must NOT touch Tents. Place them carefully based on the clues.",
+    vi: "Sói (🐺) không được chạm Lều. Hãy đặt Sói cẩn thận dựa theo gợi ý của từng hàng/cột."
+  },
+  'glyph-match': {
+    en: "The Trick card shuffles all unmatched cards. The Treat card gives you a free flip.",
+    vi: "Thẻ Trick xáo trộn các thẻ chưa khớp. Thẻ Treat cho phép bạn lật mở miễn phí."
+  }
+}
+
 interface SoloGameProps {
   gameId?: string
+  isSpooky?: boolean
 }
 
 function formatTime(seconds: number): string {
@@ -182,8 +210,8 @@ const ALL_SOLO_GAME_IDS = [
 ] as const
 
 // ── Main Component ─────────────────────────────────────────────────────────────
-export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
-  const { t } = useLanguage()
+export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
+  const { t, locale } = useLanguage()
   const { settings } = useUserSettings()
   const searchParams = useSearchParams()
   const urlDifficulty = searchParams.get('difficulty') as 'Easy' | 'Medium' | 'Hard' | 'Extreme' | null
@@ -209,7 +237,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     createSession,
     restoredTime,
     markComplete,
-  } = useGameEngine<any>({ mode: 'solo', gameType: effectiveGameId, difficulty })
+  } = useGameEngine<any>({ mode: 'solo', gameType: effectiveGameId, difficulty, isSpooky })
 
   const { user } = useAuth()
 
@@ -273,7 +301,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       const { grid, solutionRects } = generateShikaku(size)
       initial = { grid, rectangles: [], targetRectangles: solutionRects, gameType: 'shikaku' }
     } else if (activeGameId === 'water-sort') {
-      const state = generateWaterSort(difficulty)
+      const state = generateWaterSort(difficulty, isSpooky)
       initial = Array.isArray(state) 
         ? { tubes: state, capacity: 4, gameType: 'water-sort' }
         : { ...state, gameType: 'water-sort' }
@@ -281,7 +309,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       const state = generateKakuro(difficulty)
       initial = { ...state, gameType: 'kakuro' }
     } else if (activeGameId === 'queens') {
-      const state = generateQueens(difficulty)
+      const state = generateQueens(difficulty, isSpooky)
       initial = { ...state, gameType: 'queens' }
     } else if (activeGameId === 'pipes') {
       const state = generatePipes(difficulty)
@@ -290,25 +318,25 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       const state = generateBinairo(difficulty)
       initial = { ...state, gameType: 'binairo' }
     } else if (activeGameId === 'bridges') {
-      const state = generateBridges(difficulty)
+      const state = generateBridges(difficulty, isSpooky)
       initial = { ...state, gameType: 'bridges' }
     } else if (activeGameId === 'futoshiki') {
       const state = generateFutoshiki(difficulty)
       initial = { ...state, gameType: 'futoshiki' }
     } else if (activeGameId === 'light-up') {
-      const state = generateLightUp(difficulty)
+      const state = generateLightUp(difficulty, isSpooky)
       initial = { ...state, gameType: 'light-up' }
     } else if (activeGameId === 'shift-maze') {
       const state = generateShiftMaze(difficulty)
       initial = { ...state, gameType: 'shift-maze' }
     } else if (activeGameId === 'tents-and-trees') {
-      const state = generateTentsAndTrees(difficulty)
+      const state = generateTentsAndTrees(difficulty, isSpooky)
       initial = { ...state, gameType: 'tents-and-trees' }
     } else if (activeGameId === 'fog-labyrinth') {
       const state = generateFogLabyrinth(difficulty)
       initial = { ...state, gameType: 'fog-labyrinth' }
     } else if (activeGameId === 'glyph-match') {
-      initial = generateGlyphMatchBoard(difficulty)
+      initial = generateGlyphMatchBoard(difficulty, isSpooky)
     }
 
     if (user) void createSession(initial)
@@ -321,7 +349,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     setNotes({})
     setNotesMode(false)
     setGameSessionId(Date.now())
-  }, [effectiveGameId, user, createSession, updateState, difficulty])
+  }, [effectiveGameId, user, createSession, updateState, difficulty, isSpooky])
 
   const handleNextRandomGame = useCallback(() => {
     const nextGames = ALL_SOLO_GAME_IDS.filter((g) => g !== effectiveGameId)
@@ -701,6 +729,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }}
           disabled={paused || completed}
+          isSpooky={isSpooky}
         />
       )
     }
@@ -750,6 +779,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.waterSort')}
         </p>
+        {isSpooky && (
+          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
+            <p className="text-[11px] text-orange-500/90 leading-relaxed">
+              {locale === 'vi' ? SPOOKY_RULES['water-sort'].vi : SPOOKY_RULES['water-sort'].en}
+            </p>
+          </div>
+        )}
       </aside>
     )
   } else if (effectiveGameId === 'kakuro' && (!gameState.gameType || gameState.gameType === 'kakuro')) {
@@ -807,6 +844,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         }}
         disabled={paused || completed}
         onUndoStateChange={handleUndoStateChange}
+        isSpooky={isSpooky}
       />
     )
     asideComponent = (
@@ -830,6 +868,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.queens').replace('{n}', gameState.targetQueens)}
         </p>
+        {isSpooky && (
+          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
+            <p className="text-[11px] text-orange-500/90 leading-relaxed">
+              {locale === 'vi' ? SPOOKY_RULES['queens'].vi : SPOOKY_RULES['queens'].en}
+            </p>
+          </div>
+        )}
       </aside>
     )
   } else if (effectiveGameId === 'pipes' && (!gameState.gameType || gameState.gameType === 'pipes')) {
@@ -929,6 +975,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        isSpooky={isSpooky}
       />
     )
     asideComponent = (
@@ -945,6 +992,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.bridges')}
         </p>
+        {isSpooky && (
+          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
+            <p className="text-[11px] text-orange-500/90 leading-relaxed">
+              {locale === 'vi' ? SPOOKY_RULES['bridges'].vi : SPOOKY_RULES['bridges'].en}
+            </p>
+          </div>
+        )}
       </aside>
     )
   } else if (effectiveGameId === 'futoshiki' && (!gameState.gameType || gameState.gameType === 'futoshiki')) {
@@ -1002,6 +1057,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         }}
         disabled={paused || completed}
         onUndoStateChange={handleUndoStateChange}
+        isSpooky={isSpooky}
       />
     )
     asideComponent = (
@@ -1025,6 +1081,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.lightUp')}
         </p>
+        {isSpooky && (
+          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
+            <p className="text-[11px] text-orange-500/90 leading-relaxed">
+              {locale === 'vi' ? SPOOKY_RULES['light-up'].vi : SPOOKY_RULES['light-up'].en}
+            </p>
+          </div>
+        )}
       </aside>
     )
   } else if (effectiveGameId === 'shift-maze' && (!gameState.gameType || gameState.gameType === 'shift-maze')) {
@@ -1070,6 +1134,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         }}
         disabled={paused || completed}
         onUndoStateChange={handleUndoStateChange}
+        isSpooky={isSpooky}
       />
     )
     asideComponent = (
@@ -1087,6 +1152,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           {t('tips.tentsAndTrees')}
         </p>
+        {isSpooky && (
+          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
+            <p className="text-[11px] text-orange-500/90 leading-relaxed">
+              {locale === 'vi' ? SPOOKY_RULES['tents-and-trees'].vi : SPOOKY_RULES['tents-and-trees'].en}
+            </p>
+          </div>
+        )}
       </aside>
     )
   } else if (effectiveGameId === 'fog-labyrinth' && (!gameState.gameType || gameState.gameType === 'fog-labyrinth')) {
@@ -1131,6 +1204,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
           }
         }}
         disabled={paused || completed}
+        isSpooky={isSpooky}
       />
     )
     asideComponent = (
@@ -1146,6 +1220,14 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
         <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
           Flip pairs of cards and match identical glyph combinations. No undo — every flip is final!
         </p>
+        {isSpooky && (
+          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
+            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
+            <p className="text-[11px] text-orange-500/90 leading-relaxed">
+              {locale === 'vi' ? SPOOKY_RULES['glyph-match'].vi : SPOOKY_RULES['glyph-match'].en}
+            </p>
+          </div>
+        )}
       </aside>
     )
   }
