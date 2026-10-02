@@ -245,7 +245,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🧟',
     conditionType: 'manual_grant', // Handled by achievement-service logic
     targetValue: 10,
-    className: 'bg-[url(/tagbg/zombie-bg.png)] bg-cover bg-center border border-green-500/40 text-green-300 shadow-[0_0_10px_rgba(34,197,94,0.3)] font-bold',
+    className: "bg-[url('/tagbg/zombie-bg.png')] bg-cover bg-center bg-black/60 bg-blend-multiply border border-green-500/50 text-green-300 shadow-[0_0_10px_rgba(34,197,94,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'witch': {
@@ -256,7 +256,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🧙‍♀️',
     conditionType: 'manual_grant',
     targetValue: 10,
-    className: 'bg-[url(/tagbg/witch-bg.png)] bg-cover bg-center border border-purple-500/40 text-purple-300 shadow-[0_0_10px_rgba(168,85,247,0.3)] font-bold',
+    className: "bg-[url('/tagbg/witch-bg.png')] bg-cover bg-center bg-black/50 bg-blend-multiply border border-purple-500/50 text-purple-300 shadow-[0_0_10px_rgba(168,85,247,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'werewolf': {
@@ -267,7 +267,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🐺',
     conditionType: 'manual_grant',
     targetValue: 10,
-    className: 'bg-[url(/tagbg/werewolf-bg.png)] bg-cover bg-center border border-amber-500/40 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.3)] font-bold',
+    className: "bg-[url('/tagbg/werewolf-bg.png')] bg-cover bg-center bg-black/50 bg-blend-multiply border border-amber-500/50 text-amber-300 shadow-[0_0_10px_rgba(245,158,11,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'trick_or_treat': {
@@ -278,7 +278,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🍬',
     conditionType: 'manual_grant',
     targetValue: 10,
-    className: 'bg-[url(/tagbg/trick_or_treat-bg.png)] bg-cover bg-center border border-orange-500/40 text-orange-300 shadow-[0_0_10px_rgba(249,115,22,0.3)] font-bold',
+    className: "bg-[url('/tagbg/trick_or_treat-bg.png')] bg-cover bg-center bg-black/10 bg-blend-multiply border border-orange-500/50 text-orange-300 shadow-[0_0_10px_rgba(249,115,22,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'dracula': {
@@ -289,7 +289,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🧛',
     conditionType: 'manual_grant',
     targetValue: 10,
-    className: 'bg-[url(/tagbg/dracula-bg.png)] bg-cover bg-center border border-red-500/40 text-red-300 shadow-[0_0_10px_rgba(239,68,68,0.3)] font-bold',
+    className: "bg-[url('/tagbg/dracula-bg.png')] bg-cover bg-center bg-black/50 bg-blend-multiply border border-red-500/50 text-red-300 shadow-[0_0_10px_rgba(239,68,68,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'mummy': {
@@ -300,7 +300,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🧻',
     conditionType: 'manual_grant',
     targetValue: 10,
-    className: 'bg-[url(/tagbg/mummy-bg.png)] bg-cover bg-center border border-stone-500/40 text-stone-300 shadow-[0_0_10px_rgba(120,113,108,0.3)] font-bold',
+    className: "bg-[url('/tagbg/mummy-bg.png')] bg-cover bg-center bg-black/70 bg-blend-multiply border border-stone-500/50 text-stone-300 shadow-[0_0_10px_rgba(168,162,158,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'frankenstein': {
@@ -311,7 +311,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🔩',
     conditionType: 'manual_grant',
     targetValue: 3,
-    className: 'bg-[url(/tagbg/frankenstein-bg.png)] bg-cover bg-center border border-lime-500/40 text-lime-300 shadow-[0_0_10px_rgba(132,204,22,0.3)] font-bold',
+    className: "bg-[url('/tagbg/frankenstein-bg.png')] bg-cover bg-center bg-black/50 bg-blend-multiply border border-lime-500/50 text-lime-300 shadow-[0_0_10px_rgba(132,204,22,0.4)] font-bold tracking-wide",
     isSpooky: true,
   },
   'jack_o_lantern': {
@@ -322,7 +322,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     icon: '🎃',
     conditionType: 'manual_grant',
     targetValue: 6,
-    className: 'bg-[url(/tagbg/jack_o_lantern-bg.png)] bg-cover bg-center border border-orange-400 text-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.5)] font-black',
+    className: "bg-[url('/tagbg/jack_o_lantern-bg.png')] bg-cover bg-center bg-black/30 bg-blend-multiply border border-orange-500/60 text-orange-300 shadow-[0_0_15px_rgba(249,115,22,0.7)] font-black uppercase tracking-widest",
     isSpooky: true,
   },
 
