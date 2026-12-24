@@ -203,7 +203,7 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
                   key={tag.id}
                   onClick={() => handleEquip(tag.id)}
                   className={`relative inline-flex max-w-full items-center rounded-lg
-                    ${isUnlocked ? '[&_button]:cursor-pointer' : 'opacity-50 grayscale [&_button]:cursor-not-allowed'}
+                    ${isUnlocked ? '[&_button]:cursor-pointer' : '[&_button]:cursor-not-allowed'}
                     ${isEquipped ? 'ring-2 ring-primary/60 ring-offset-2 ring-offset-card' : ''}
                   `}
                 >

@@ -109,6 +109,89 @@
   border-radius: .28em;
 }
 
+/* The first rank and single awards share a matte plate and a compact crest. */
+.prestige-tag[data-matte] {
+  --rim: linear-gradient(165deg, var(--shine), var(--metal) 32%, var(--shade) 74%, var(--metal));
+  perspective: none;
+  touch-action: auto;
+}
+
+.prestige-tag[data-matte] .prestige-frame {
+  inset-block: .45em;
+  box-shadow: inset 0 1px #fff4, 0 .11em var(--shade), 0 .22em .35em #06061540;
+}
+
+.prestige-tag[data-matte] .prestige-crest {
+  width: 2.65em;
+}
+
+.prestige-tag[data-matte] .prestige-enamel {
+  inset: .1em;
+  background-image:
+    linear-gradient(#fff1, transparent 47%, #0002 54%, transparent),
+    linear-gradient(102deg, var(--mid), var(--ink) 34%, var(--ink) 76%, color-mix(in srgb, var(--mid) 55%, var(--ink)));
+  box-shadow: inset 0 1px 2px #0009, inset 0 -1px #fff2;
+}
+
+.prestige-tag[data-finish="bronze"] .prestige-rank {
+  min-width: 1.15em;
+  color: #ffc792;
+  text-align: center;
+}
+
+.prestige-tag:is([data-finish="basic"], [data-finish="event"]) .prestige-plate {
+  padding-right: 1em;
+}
+
+.prestige-tag[data-finish="event"] .prestige-enamel {
+  background-image:
+    linear-gradient(95deg, #080a1744, #080a17db 32%, #080a17c4 80%, #080a1744),
+    var(--art), linear-gradient(125deg, var(--hue), var(--ink) 52%, var(--mid));
+}
+
+.prestige-tag[data-finish="event"] .prestige-title {
+  color: color-mix(in srgb, var(--hue) 36%, white);
+}
+
+/* Keep the label readable on both themes while showing a locked silhouette. */
+.prestige-tag[data-locked] {
+  filter: grayscale(1);
+}
+
+.prestige-tag[data-locked] .prestige-frame {
+  background: #88909c;
+  box-shadow: 0 1px 2px #0003;
+}
+
+.prestige-tag[data-locked] .prestige-enamel {
+  background: linear-gradient(#484e59, #333945);
+  box-shadow: none;
+}
+
+.prestige-tag[data-locked] .prestige-crest { opacity: .68; }
+.prestige-tag[data-locked] .prestige-glint { display: none; }
+.prestige-tag[data-locked] .prestige-title { color: #d4d9e4; text-shadow: none; }
+.prestige-tag[data-locked] .prestige-rank { color: #c6cbd7; }
+
+.prestige-tag .prestige-lock {
+  position: absolute;
+  bottom: 0;
+  left: 1.7em;
+  width: 1.16em;
+  height: 1.16em;
+  padding: .15em;
+  border-radius: 50%;
+  background: #252933;
+  color: white;
+  box-shadow: 0 0 0 1px #b7bfcf;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .prestige-tag[data-matte]:not([data-locked]):hover .prestige-plate {
+    transform: translateY(-1px);
+  }
+}
+
 .prestige-tag[data-finish="silver"] {
   --engraving: repeating-linear-gradient(128deg, #fff1 0 1px, transparent 1px .35em);
 }
@@ -116,7 +199,6 @@
 .prestige-tag[data-finish="silver"] .prestige-crest { width: 2.75em; }
 .prestige-tag[data-finish="silver"] .prestige-frame { inset-block: .42em; }
 .prestige-tag[data-finish="silver"] .prestige-enamel { inset: .1em; }
-.prestige-tag[data-finish="silver"] .prestige-glint { display: none; }
 
 .prestige-tag[data-finish="mythic"] .prestige-plate {
   height: 3.6em;

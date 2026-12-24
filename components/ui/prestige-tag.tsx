@@ -2,15 +2,37 @@
 
 import { useId, type CSSProperties } from 'react'
 import {
-  Bomb, BrainCircuit, Calculator, ChessKnight, Compass, Crown, Database, DraftingCompass,
-  Eye, Flashlight, FlaskConical, Gem, Lightbulb, Route, Scale, ScrollText, Sigma, TentTree,
-  Terminal, Wrench, Zap, type LucideIcon,
+  Bandage, Bolt, Bomb, Brain, BrainCircuit, Calculator, Candy, ChessKnight, Compass, Crown,
+  Database, DraftingCompass, Droplets, Eclipse, Eye, Flame, Flashlight, FlaskConical, Gem,
+  Hexagon, Lightbulb, LockKeyhole, Medal, MoonStar, PawPrint, Route, Scale, ScrollText, Shield,
+  Sigma, Skull, Sprout, Swords, TentTree, Terminal, WandSparkles, Waves, Wrench, Zap, type LucideIcon,
 } from 'lucide-react'
+import type { PlayerTag as TagDefinition } from '@/types/tags'
 import { MythicScene } from './mythic-scene'
 import { attachTagMotion } from './tag-motion'
 import './prestige-tag.css'
 
-type Finish = 'silver' | 'gold' | 'mythic'
+const finishes = {
+  basic:  { metal: '#a4b4ca', rank: '' },
+  event:  { metal: '#ecb86c', rank: '' },
+  bronze: { metal: '#e9a675', rank: 'I' },
+  silver: { metal: '#c5d3ee', rank: 'II' },
+  gold:   { metal: '#ffda8a', rank: 'III' },
+  mythic: { metal: '#ffda8a', rank: '' },
+} as const
+
+type Finish = keyof typeof finishes
+
+export function getTagFinish(tag: TagDefinition, tier = 1): Finish {
+  if (tag.rarity === 'mythic') return 'mythic'
+  if (tag.tiers?.length) return tier >= 3 ? 'gold' : tier === 2 ? 'silver' : 'bronze'
+  return tag.rarity === 'event' ? 'event' : 'basic'
+}
+
+export function getTagTitle(label: string, finish: Finish) {
+  const rank = finishes[finish].rank
+  return rank ? `${label} ${rank}` : label
+}
 
 interface Design {
   color: string
@@ -19,8 +41,25 @@ interface Design {
   art?: string
 }
 
-// Six mastery attributes and fourteen game achievements use the original Tier III artwork.
 const designs: Record<string, Design> = {
+  initiate: { color: '#74ca8c', icon: Sprout },
+  devoted: { color: '#ff7556', icon: Flame },
+  challenger: { color: '#92abe3', icon: Swords },
+  gladiator: { color: '#7f9ffd', icon: Shield },
+  polymath: { color: '#d783e5', icon: Brain },
+  veteran: { color: '#ffc05a', icon: Medal },
+  tsunami: { color: '#28d6ff', icon: Waves },
+  mooncake_artisan: { color: '#f2a851', icon: MoonStar },
+  worker_bee: { color: '#fbb540', icon: Hexagon },
+  nectar: { color: '#ffca3d', icon: Droplets },
+  zombie: { color: '#7bde75', icon: Skull, art: '/tagbg/zombie-bg.png' },
+  witch: { color: '#bd89ff', icon: WandSparkles, art: '/tagbg/witch-bg.png' },
+  werewolf: { color: '#f8b365', icon: PawPrint, art: '/tagbg/werewolf-bg.png' },
+  trick_or_treat: { color: '#ff8e42', icon: Candy, art: '/tagbg/trick_or_treat-bg.png' },
+  dracula: { color: '#ff565f', icon: Eclipse, art: '/tagbg/dracula-bg.png' },
+  mummy: { color: '#d6c7b6', icon: Bandage, art: '/tagbg/mummy-bg.png' },
+  frankenstein: { color: '#afdc47', icon: Bolt, art: '/tagbg/frankenstein-bg.png' },
+  // Tiered achievements share their icon and hue across all three ranks.
   tactician: { color: '#79adf7', icon: ChessKnight },
   speed_demon: { color: '#ff7936', icon: Zap, art: '/tagbg/speeddemon-bg.png' },
   visionary: { color: '#39ddae', icon: Eye },
@@ -125,18 +164,23 @@ interface PrestigeTagProps {
 
 export function PrestigeTag({ tagId, label, finish, unlocked = true, className }: PrestigeTagProps) {
   const design = designs[tagId] ?? { color: '#65cfff' }
-  const art = design.art ?? (finish === 'gold' && designs[tagId] ? `/tagbg/${tagId}-bg.png` : undefined)
+  const { metal, rank } = finishes[finish]
+  const matte = finish === 'basic' || finish === 'event' || finish === 'bronze'
+  const art = finish === 'gold' && designs[tagId]
+    ? design.art ?? `/tagbg/${tagId}-bg.png`
+    : finish === 'event' || finish === 'mythic' ? design.art : undefined
   const style = {
     '--hue': design.color,
-    '--metal': design.metal ?? (finish === 'gold' ? '#ffda8a' : '#c5d3ee'),
-    '--art': art && finish !== 'silver' ? `url("${art}")` : 'none',
+    '--metal': design.metal ?? metal,
+    '--art': art ? `url("${art}")` : 'none',
   } as CSSProperties
 
   return (
     <span
       key={finish}
       className={`prestige-tag ${className ?? ''}`}
-      ref={unlocked ? attachTagMotion : undefined}
+      ref={unlocked && !matte ? attachTagMotion : undefined}
+      data-matte={matte || undefined}
       data-finish={finish}
       data-tag={tagId}
       data-locked={!unlocked || undefined}
@@ -150,17 +194,15 @@ export function PrestigeTag({ tagId, label, finish, unlocked = true, className }
                 <MythicScene id={tagId} />
               </span>
             )}
-            <span className="prestige-light" />
+            {!matte && <span className="prestige-light" />}
           </span>
         </span>
         <Crest id={tagId} finish={finish} icon={design.icon} />
         <span className="prestige-title">{label}</span>
-        {finish === 'mythic' ? (
-          <span className="prestige-finial" aria-hidden="true"><i /></span>
-        ) : (
-          <span className="prestige-rank">{finish === 'silver' ? 'II' : 'III'}</span>
-        )}
-        <span className="prestige-glint" aria-hidden="true" />
+        {rank && <span className="prestige-rank">{rank}</span>}
+        {finish === 'mythic' && <span className="prestige-finial" aria-hidden="true"><i /></span>}
+        {(finish === 'mythic' || finish === 'gold') && <span className="prestige-glint" aria-hidden="true" />}
+        {!unlocked && <LockKeyhole className="prestige-lock" aria-hidden="true" />}
       </span>
     </span>
   )
