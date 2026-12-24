@@ -1,5 +1,6 @@
 'use client'
 
+import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
@@ -17,11 +18,13 @@ type NumPadProps = {
   onInput: (value: number) => void
   onErase: () => void
   disabled?: boolean
+  compact?: boolean
 }
 
-export function NumPad({ onInput, onErase, disabled }: NumPadProps) {
+export function NumPad({ onInput, onErase, disabled, compact = false }: NumPadProps) {
+  const { t } = useLanguage()
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div role="group" aria-label={t('solo.input')} className={cn("grid gap-1 sm:gap-2", compact ? "grid-cols-5 sm:grid-cols-10" : "grid-cols-3")}>
       {Array.from({ length: 9 }, (_, i) => i + 1).map((n) => (
         <button
           key={n}
@@ -29,8 +32,8 @@ export function NumPad({ onInput, onErase, disabled }: NumPadProps) {
           disabled={disabled}
           onClick={() => onInput(n)}
           className={cn(
-            'flex aspect-square items-center justify-center rounded-lg border border-border bg-card text-lg font-medium text-foreground tabular-nums transition-all duration-150 outline-none',
-            'hover:border-foreground/30 hover:bg-white/5',
+            'flex min-h-11 sm:min-h-12 items-center justify-center rounded-lg border border-border bg-card text-lg font-medium text-foreground tabular-nums transition-colors touch-manipulation duration-150 outline-none',
+            'hover:border-foreground/30 hover:bg-muted active:bg-accent',
             'focus-visible:ring-2 focus-visible:ring-foreground/50',
             'disabled:cursor-not-allowed disabled:opacity-40',
           )}
@@ -43,14 +46,15 @@ export function NumPad({ onInput, onErase, disabled }: NumPadProps) {
         disabled={disabled}
         onClick={onErase}
         className={cn(
-          'col-span-3 flex items-center justify-center gap-2 rounded-lg border border-border bg-card py-3 text-sm font-medium text-muted-foreground transition-all duration-150 outline-none',
-          'hover:border-foreground/30 hover:bg-white/5 hover:text-foreground',
+          !compact && 'col-span-3',
+          'flex items-center justify-center gap-2 rounded-lg border border-border bg-card min-h-11 text-sm font-medium text-muted-foreground transition-colors touch-manipulation duration-150 outline-none',
+          'hover:border-foreground/30 hover:bg-muted active:bg-accent hover:text-foreground',
           'focus-visible:ring-2 focus-visible:ring-foreground/50',
           'disabled:cursor-not-allowed disabled:opacity-40',
         )}
       >
         <IconEraser className="h-4 w-4" />
-        Erase
+        <span className={compact ? 'sr-only' : undefined}>{t('game.erase')}</span>
       </button>
     </div>
   )

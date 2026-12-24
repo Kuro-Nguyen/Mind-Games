@@ -117,8 +117,8 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
   const hasChanges = JSON.stringify(localEquipped) !== JSON.stringify(userStats.equippedTags || [])
 
   return (
-    <div className="flex flex-col gap-8 rounded-xl border border-border bg-card p-6 shadow-sm">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-8 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground">{t('tags.inventory')}</h2>
           {/*
@@ -147,11 +147,11 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
       {/* SECTION 1: EQUIPPED SLOTS */}
       <div className="space-y-3">
         <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.equipped')}</h3>
-        <div className="flex flex-wrap gap-4 rounded-lg border border-border bg-muted/30 p-4">
+        <div className="flex flex-wrap items-center gap-5 rounded-xl border border-border bg-muted/30 p-3 sm:p-4">
           {[0, 1, 2].map(index => {
             const tagId = localEquipped[index]
             return (
-              <div key={index} className="flex h-10 min-w-[120px] items-center justify-center rounded-full border border-dashed border-border/60 bg-background/50">
+              <div key={index} className="flex min-h-11 max-w-full items-center justify-center">
                 {tagId ? (() => {
                   const tag = PLAYER_TAGS[tagId]
                   const currentValue = tag && tag.conditionType ? (
@@ -160,12 +160,13 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
                   ) : 0;
                   const currentTier = tag ? getTagTier(tag, currentValue) : 1
                   return (
-                    <div className="group relative flex items-center">
+                    <div className="group relative flex max-w-full items-center">
                       <PlayerTag tagId={tagId} currentValue={currentValue} currentTier={currentTier} />
                       {!isPublicView && (
                         <button
                           onClick={() => handleUnequip(tagId)}
-                          className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-destructive text-destructive-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
+                          aria-label={`${t('tags.unequip')} ${tag ? t(tag.nameKey) : tagId}`}
+                          className="absolute -right-2 -top-2 z-10 flex size-6 items-center justify-center rounded-full border border-border bg-card text-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive hover:text-white group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100"
                         >
                           <X className="size-3" />
                         </button>
@@ -173,7 +174,7 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
                     </div>
                   )
                 })() : (
-                  <span className="text-xs font-medium text-muted-foreground/60">{t('tags.emptySlot')}</span>
+                  <span className="inline-flex h-10 min-w-[120px] items-center justify-center rounded-full border border-dashed border-border bg-background/50 text-xs font-medium text-muted-foreground">{t('tags.emptySlot')}</span>
                 )}
               </div>
             )
@@ -185,7 +186,7 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
       {!isPublicView && (
         <div className="space-y-4">
           <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t('tags.collection')}</h3>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-5">
             {displayedTags.map(tag => {
               const isUnlocked = allUnlockedTags.has(tag.id)
               if (tag.isSecret && !isUnlocked) return null;
@@ -201,13 +202,17 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
                 <div
                   key={tag.id}
                   onClick={() => handleEquip(tag.id)}
-                  className={`
-                    transition-all
-                    ${!isUnlocked ? 'opacity-50 grayscale cursor-not-allowed' : 'cursor-pointer hover:scale-105'}
-                    ${isEquipped ? 'ring-2 ring-primary ring-offset-2 ring-offset-background rounded-full' : ''}
+                  className={`relative inline-flex max-w-full items-center rounded-lg
+                    ${isUnlocked ? '[&_button]:cursor-pointer' : 'opacity-50 grayscale [&_button]:cursor-not-allowed'}
+                    ${isEquipped ? 'ring-2 ring-primary/60 ring-offset-2 ring-offset-card' : ''}
                   `}
                 >
                   <PlayerTag tagId={tag.id} isUnlocked={isUnlocked} currentValue={currentValue} currentTier={currentTier} />
+                  {isEquipped && (
+                    <span className="pointer-events-none absolute -right-2 -top-2 rounded-full bg-primary p-0.5 text-primary-foreground">
+                      <Check className="size-3" strokeWidth={3} />
+                    </span>
+                  )}
                 </div>
               )
             })}

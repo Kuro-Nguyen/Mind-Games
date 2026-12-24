@@ -13,7 +13,6 @@ export interface Card {
   glyphs: Glyph[]
   isMatched: boolean
   isFlipped: boolean
-  specialType?: 'trick' | 'treat'
 }
 
 export interface GlyphMatchState {
@@ -63,7 +62,7 @@ function randomGlyphs(count: number): Glyph[] {
  * | Hard       | 6 × 4 |  24   |  12   |    2 – 4    |
  * | Extreme    | 6 × 5 |  30   |  15   |      4      |
  */
-export function generateGlyphMatchBoard(difficulty: string, isSpooky?: boolean): GlyphMatchState {
+export function generateGlyphMatchBoard(difficulty: string): GlyphMatchState {
   let cols: number
   let rows: number
   let glyphsPerCard: number | [number, number] // fixed count or [min, max]
@@ -96,13 +95,8 @@ export function generateGlyphMatchBoard(difficulty: string, isSpooky?: boolean):
     const glyphs = randomGlyphs(count)
 
     // Push two identical cards (a pair), shuffling the visual order of their glyphs
-    if (isSpooky && p === 0) {
-      cards.push({ id: id++, glyphs: [], isMatched: false, isFlipped: false, specialType: 'trick' })
-      cards.push({ id: id++, glyphs: [], isMatched: false, isFlipped: false, specialType: 'treat' })
-    } else {
-      cards.push({ id: id++, glyphs: shuffle([...glyphs]), isMatched: false, isFlipped: false })
-      cards.push({ id: id++, glyphs: shuffle([...glyphs]), isMatched: false, isFlipped: false })
-    }
+    cards.push({ id: id++, glyphs: shuffle([...glyphs]), isMatched: false, isFlipped: false })
+    cards.push({ id: id++, glyphs: shuffle([...glyphs]), isMatched: false, isFlipped: false })
   }
 
   shuffle(cards)
@@ -141,5 +135,5 @@ export function glyphsMatch(a: Glyph[], b: Glyph[]): boolean {
 
 /** Returns true when every card has been matched. */
 export function checkGlyphMatchWin(state: GlyphMatchState): boolean {
-  return state.cards.every((c) => c.isMatched || c.specialType === 'trick' || c.specialType === 'treat')
+  return state.cards.every((c) => c.isMatched)
 }

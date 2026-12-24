@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 import type { KakuroState, KakuroCell } from '@/lib/kakuro'
 import { getKakuroConflicts } from '@/lib/kakuro'
@@ -18,6 +19,7 @@ interface KakuroBoardProps {
 type Move = { row: number; col: number; prev: number | null }
 
 export function KakuroBoard({ state, onStateChange, disabled = false, notesMode = false, onToggleNotes }: KakuroBoardProps) {
+  const { t } = useLanguage()
   const [selected, setSelected] = useState<{ row: number; col: number } | null>(null)
   const [history, setHistory] = useState<Move[]>([])
   const [notes, setNotes] = useState<Record<string, number[]>>({})
@@ -103,7 +105,7 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
 
 
   return (
-    <div className="flex flex-col items-center gap-6" role="application" aria-label="Kakuro puzzle">
+    <div className="flex flex-col items-center gap-4" role="application" aria-label="Kakuro puzzle">
       <div
         className={cn(
           "grid select-none overflow-hidden rounded-xl border border-border",
@@ -111,7 +113,8 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
         )}
         style={{
           gridTemplateColumns: `repeat(${state.width}, minmax(0, 1fr))`,
-          width: `min(100vw - 3rem, ${state.width * 4}rem)`
+          maxWidth: '100%',
+          width: `min(100vw - 1.5rem, max(24rem, 100svh - 16rem), ${state.width * 4}rem)`
         }}
       >
         {state.grid.map((row, r) => (
@@ -165,7 +168,7 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
                 key={`${r}-${c}`}
                 onClick={() => setSelected({ row: r, col: c })}
                 className={cn(
-                  "relative flex aspect-square cursor-pointer items-center justify-center border border-border text-xl font-semibold transition-colors sm:text-2xl",
+                  "relative flex aspect-square cursor-pointer items-center justify-center border border-border text-base leading-none font-semibold transition-colors sm:text-2xl",
                   isSelected
                     ? "bg-primary/15 ring-2 ring-inset ring-primary z-10"
                     : isConflicted
@@ -199,15 +202,16 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
         ))}
       </div>
 
-      <div className="flex w-full max-w-[324px] flex-col gap-4">
-        <NumPad onInput={handleInput} onErase={() => handleInput(null)} disabled={disabled} />
+      <div className="flex w-full max-w-lg flex-col gap-2">
+        <NumPad compact onInput={handleInput} onErase={() => handleInput(null)} disabled={disabled} />
         <div className="flex gap-2">
           <button
             type="button"
+            aria-pressed={notesMode}
             onClick={onToggleNotes}
             disabled={disabled}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-all',
+              'flex flex-1 items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-colors',
               notesMode
                 ? 'bg-primary/20 text-primary border-primary/50'
                 : 'bg-card/30 text-muted-foreground hover:border-border hover:bg-secondary hover:text-foreground',
@@ -215,20 +219,20 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
             )}
           >
             <Edit3 className="h-4 w-4" strokeWidth={1.75} />
-            Notes
+            {t('game.notes')}
           </button>
           <button
             type="button"
             onClick={handleUndo}
             disabled={history.length === 0 || disabled}
             className={cn(
-              'flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card/30 py-2.5 text-sm font-medium text-muted-foreground transition-all',
+              'flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-card/30 py-2.5 text-sm font-medium text-muted-foreground transition-colors',
               'hover:border-border hover:bg-secondary hover:text-foreground',
               'disabled:cursor-not-allowed disabled:opacity-40',
             )}
           >
             <Undo2 className="h-4 w-4" strokeWidth={1.75} />
-            Undo
+            {t('game.undo')}
           </button>
         </div>
       </div>

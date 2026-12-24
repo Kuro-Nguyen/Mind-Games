@@ -37,7 +37,7 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
 
   const toX = (col: number) => col * baseCellSize + baseCellSize / 2
   const toY = (row: number) => row * baseCellSize + baseCellSize / 2
-  const islandRadius = baseCellSize * 0.35
+  const islandRadius = baseCellSize * 0.38
 
   const toggleBridge = useCallback((islandA: number, islandB: number) => {
     if (disabled || islandA === islandB) return false
@@ -139,8 +139,8 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
     const touch = e.touches[0]
     const element = document.elementFromPoint(touch.clientX, touch.clientY)
     if (element) {
-      const idxStr = element.getAttribute('data-island-idx')
-      if (idxStr !== null) {
+      const idxStr = element.closest('[data-island-idx]')?.getAttribute('data-island-idx')
+      if (idxStr != null) {
         const idx = parseInt(idxStr, 10)
         handlePointerEnter(idx)
       }
@@ -160,12 +160,12 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
   }, [islands, connections])
 
   return (
-    <div className="max-w-full overflow-x-auto rounded-lg border border-border bg-card select-none">
+    <div className="mx-auto w-fit max-w-full rounded-lg border border-border bg-card select-none">
       <svg
         width={svgWidth}
         height={svgHeight}
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className="block touch-none"
+        className={cn('block max-w-full h-auto', settings.bridgesSwipeMode && 'touch-none')}
         onTouchMove={handleTouchMove}
       >
         {/* Grid dots for reference */}
@@ -255,6 +255,7 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
               data-island-idx={idx}
               className="cursor-pointer"
             >
+              <circle cx={cx} cy={cy} r={baseCellSize / 2} fill="transparent" />
               {/* Selection ring */}
               {isSelected && (
                 <circle
@@ -280,11 +281,7 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
                     ? 'fill-[var(--pastel-red)] stroke-[var(--pastel-red-fg)]'
                     : isSatisfied
                       ? 'fill-[var(--pastel-green)] stroke-[var(--pastel-green-fg)]'
-                      : state.isSpooky
-                        ? island.value === '?'
-                          ? 'fill-amber-100 stroke-amber-600 dark:fill-amber-950 dark:stroke-amber-500' // Mummy gold/sand theme
-                          : 'fill-purple-950 stroke-purple-700' // Standard spooky islands
-                        : 'fill-card stroke-foreground',
+                      : 'fill-card stroke-foreground',
                 )}
                 strokeWidth={2}
               />
@@ -302,13 +299,9 @@ export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardPro
                     ? 'fill-[var(--pastel-red-fg)]'
                     : isSatisfied
                       ? 'fill-[var(--pastel-green-fg)]'
-                      : state.isSpooky
-                        ? island.value === '?'
-                          ? 'fill-amber-700 dark:fill-amber-400' // Mummy text theme
-                          : 'fill-purple-300'
-                        : 'fill-foreground',
+                      : 'fill-foreground',
                 )}
-                fontSize={island.value === '?' ? baseCellSize * 0.45 : baseCellSize * 0.36}
+                fontSize={baseCellSize * 0.42}
               >
                 {island.value}
               </text>

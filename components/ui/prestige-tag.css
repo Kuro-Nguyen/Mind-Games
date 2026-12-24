@@ -1,0 +1,242 @@
+.prestige-tag {
+  --ink: color-mix(in srgb, var(--hue) 12%, #030617);
+  --mid: color-mix(in srgb, var(--hue) 58%, #0a0920);
+  --shade: color-mix(in srgb, var(--metal) 36%, #201427);
+  --shine: color-mix(in srgb, var(--metal) 40%, white);
+  --rim: linear-gradient(117deg, var(--shade) 8%, var(--metal) 17%, white 22%,
+    var(--metal) 28%, var(--shade) 42%, var(--metal) 56%, white 62%,
+    var(--metal) 67%, var(--shade) 80%, var(--metal) 92%, var(--shine));
+  --engraving: repeating-linear-gradient(120deg, #fff1 0 1px, transparent 1px .55em);
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+  font: 700 var(--tag-size, 12px)/1.4 "Segoe UI", Arial, sans-serif;
+  perspective: 38em;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.prestige-plate {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-width: 0;
+  height: 3.15em;
+  padding-right: .58em;
+  gap: .5em;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.prestige-frame {
+  position: absolute;
+  inset: .31em 0 .32em 1.15em;
+  border-radius: 1em .7em .7em 1em;
+  background: var(--rim);
+  box-shadow:
+    inset 0 .08em .05em #fff9, inset 0 -.08em .05em #0005,
+    0 .14em 0 var(--shade), 0 .21em .03em #090b16,
+    0 .32em .5em #06061555, 0 0 .9em color-mix(in srgb, var(--hue) 25%, transparent);
+}
+
+.prestige-enamel {
+  position: absolute;
+  inset: .14em;
+  border-radius: .88em .58em .58em .88em;
+  overflow: hidden;
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(#fff3, transparent 47%, #03031377 52%, #03031322 90%),
+    radial-gradient(ellipse at 52% 52%, #020415ef, #04071999 62%, transparent 88%),
+    var(--art), var(--engraving),
+    linear-gradient(110deg, var(--hue), var(--ink) 38%, var(--mid));
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px #09061899, inset 0 .13em .22em #040414bb,
+    inset 0 -.06em .24em var(--hue);
+}
+
+.prestige-tag[data-finish="gold"] .prestige-enamel {
+  background-color: var(--mid);
+  background-blend-mode: normal, normal, soft-light, normal, normal;
+}
+
+.prestige-crest {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.15em;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+}
+
+.prestige-jewel {
+  width: 100%;
+  filter: drop-shadow(0 .1em 0 var(--ink)) drop-shadow(.09em .18em .12em #01030a88);
+}
+
+.prestige-crest .prestige-symbol {
+  position: absolute;
+  width: 50%;
+  height: 50%;
+  color: var(--shine);
+  filter: drop-shadow(0 .09em .03em var(--ink)) drop-shadow(0 0 .2em var(--hue));
+}
+
+.prestige-title {
+  position: relative;
+  min-width: 0;
+  padding: .3em .35em;
+  margin: -.3em -.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 .08em .04em #020312, 0 0 .4em #020312;
+}
+
+.prestige-rank {
+  position: relative;
+  color: var(--metal);
+  font: bold 1.08em/1 Georgia, serif;
+  letter-spacing: .03em;
+  padding: .15em .25em;
+  background: #0007;
+  box-shadow: inset 0 1px 2px #0009, 0 1px #fff3;
+  text-shadow: 0 1px 1px black;
+  border-radius: .28em;
+}
+
+.prestige-tag[data-finish="silver"] {
+  --engraving: repeating-linear-gradient(128deg, #fff1 0 1px, transparent 1px .35em);
+}
+
+.prestige-tag[data-finish="silver"] .prestige-crest { width: 2.75em; }
+.prestige-tag[data-finish="silver"] .prestige-frame { inset-block: .42em; }
+.prestige-tag[data-finish="silver"] .prestige-enamel { inset: .1em; }
+.prestige-tag[data-finish="silver"] .prestige-glint { display: none; }
+
+.prestige-tag[data-finish="mythic"] .prestige-plate {
+  height: 3.6em;
+  gap: .6em;
+  padding-right: .85em;
+}
+
+.prestige-tag[data-finish="mythic"] .prestige-crest { width: 3.6em; }
+.prestige-tag[data-finish="mythic"] .prestige-frame { inset-block: .4em; }
+.prestige-tag[data-finish="mythic"] .prestige-enamel { inset: .18em; }
+
+.prestige-tag[data-finish="mythic"] .prestige-title {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: .075em;
+  color: var(--shine);
+  text-shadow: 0 .1em .03em var(--ink), 0 0 .35em var(--ink), 0 0 .85em var(--hue);
+}
+
+.prestige-tag[data-tag="unstoppable"] {
+  --engraving: repeating-conic-gradient(from 12deg at 8% 100%, #fff3 0 2deg, transparent 2deg 6deg);
+}
+
+.prestige-tag[data-tag="flawless"] {
+  --engraving: repeating-conic-gradient(from 30deg at 70% 50%, #fff3 0 30deg, #fff1 30deg 60deg, transparent 60deg 90deg);
+}
+
+.prestige-tag[data-tag="pioneer"] .prestige-enamel {
+  --engraving: radial-gradient(circle, white .05em, transparent .08em);
+  background-size: cover, cover, cover, 1.6em 1.27em, cover;
+}
+
+.prestige-tag[data-tag="leviatan"] .prestige-enamel {
+  --engraving: radial-gradient(ellipse at 50% 0, transparent 62%, #afff 66%, transparent 71%);
+  background-size: cover, cover, cover, 1.12em .7em, cover;
+}
+
+.prestige-tag[data-tag="kraken"] {
+  --engraving: repeating-radial-gradient(ellipse at 15% -20%, #e9ddff55 0 .08em, transparent .1em .7em);
+}
+
+.prestige-finial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.28em;
+  flex: none;
+}
+
+.prestige-finial i {
+  width: .7em;
+  height: .7em;
+  transform: rotate(45deg);
+  border: .1em solid var(--metal);
+  background: conic-gradient(white, var(--hue), var(--mid), var(--hue), white);
+  box-shadow: .08em .08em .08em var(--ink), 0 0 .55em var(--hue);
+}
+
+.prestige-finial::before, .prestige-finial::after {
+  content: "";
+  position: absolute;
+  width: .2em;
+  height: .2em;
+  background: var(--shine);
+  transform: translateY(-.83em) rotate(45deg);
+}
+
+.prestige-finial::after { transform: translateY(.83em) rotate(45deg); }
+
+.prestige-glint {
+  position: absolute;
+  top: -.18em;
+  right: 22%;
+  width: 1.12em;
+  height: 1.12em;
+  background: white;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  pointer-events: none;
+}
+
+.prestige-light, .prestige-enamel::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.prestige-light {
+  opacity: 0;
+  background: radial-gradient(ellipse 45% 100% at 50% 18%, #fff7, transparent 85%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prestige-plate, .prestige-crest, .prestige-symbol, .prestige-finial {
+    transition: transform 280ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .prestige-tag[data-tilting] .prestige-crest { transform: translateZ(.65em); }
+  .prestige-tag[data-tilting] .prestige-symbol { transform: translateZ(.35em); }
+  .prestige-tag[data-tilting] .prestige-finial { transform: translateZ(.4em); }
+  .prestige-light { transition: opacity 180ms ease-out, transform 100ms ease-out; }
+  .prestige-tag[data-tilting] .prestige-plate { transition-duration: 100ms; }
+  .prestige-tag[data-tilting] .prestige-light { opacity: 1; }
+  .prestige-tag[data-tilting] .prestige-glint {
+    animation: prestige-flash 580ms ease-out;
+  }
+
+  .prestige-tag[data-tilting] .prestige-enamel::after,
+  :is([data-slot="dialog-content"], [data-sonner-toast], .tag-reward) .prestige-tag:not([data-locked]) .prestige-enamel::after,
+  :focus-visible > .prestige-tag:not([data-locked]) .prestige-enamel::after {
+    content: "";
+    background: linear-gradient(115deg, transparent 40%, #fff4, #fff1 51%, transparent 58%);
+    animation: prestige-polish 620ms ease-out both;
+  }
+}
+
+@keyframes prestige-polish {
+  from { transform: translateX(-85%); }
+  to { transform: translateX(85%); }
+}
+
+@keyframes prestige-flash {
+  40% { transform: rotate(90deg) scale(1.6); }
+  100% { transform: rotate(180deg); }
+}

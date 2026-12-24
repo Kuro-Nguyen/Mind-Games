@@ -24,11 +24,14 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
   const { t } = useLanguage()
   const { user } = useAuth()
   
+  const [friendsUnavailable, setFriendsUnavailable] = useState(false)
   const [friends, setFriends] = useState<(FriendData & { profile: any, status: string })[]>([])
   
   useEffect(() => {
     if (!user) return
 
+    let active = true
+    setFriendsUnavailable(false)
     async function loadFriends() {
       const friendsList = await getFriendsList(user!.uid)
       const enriched = await Promise.all(
@@ -38,6 +41,7 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
         })
       )
       
+      if (!active) return
       setFriends(prev => {
         return enriched.map(newFriend => {
           const existingFriend = prev.find(p => p.uid === newFriend.uid);
@@ -49,8 +53,14 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
       });
     }
 
-    loadFriends()
-  }, [user])
+    loadFriends().catch(() => {
+      if (active) {
+        setFriends([])
+        setFriendsUnavailable(true)
+      }
+    })
+    return () => { active = false }
+  }, [user?.uid])
 
   useEffect(() => {
     const unsubscribes: (() => void)[] = []
@@ -233,7 +243,7 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
                 </DialogHeader>
                 <div className="py-4 space-y-3">
                   {onlineFriends.length === 0 ? (
-                    <p className="text-center text-sm text-muted-foreground py-6">No friends online right now.</p>
+                    <p className="text-center text-sm text-muted-foreground py-6">{friendsUnavailable ? 'Could not load your friends list.' : 'No friends online right now.'}</p>
                   ) : (
                     onlineFriends.map(friend => (
                       <div key={friend.uid} className="flex items-center justify-between p-3 rounded-lg border border-border bg-card">

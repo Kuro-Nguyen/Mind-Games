@@ -2,7 +2,6 @@ export type QueensCell = {
   regionId: number
   hasQueen: boolean
   isCrossed: boolean // user marker for empty
-  isDark?: boolean
 }
 
 export type QueensState = {
@@ -18,7 +17,7 @@ export const DIFFICULTIES = {
   extreme: { size: 12 },
 }
 
-export function generateQueens(difficulty: string, isSpooky?: boolean): QueensState {
+export function generateQueens(difficulty: string): QueensState {
   const diffLower = difficulty.toLowerCase() as keyof typeof DIFFICULTIES
   const { size } = DIFFICULTIES[diffLower] || DIFFICULTIES.medium
   
@@ -27,7 +26,7 @@ export function generateQueens(difficulty: string, isSpooky?: boolean): QueensSt
   
   while (!success) {
     grid = Array(size).fill(0).map(() => 
-      Array(size).fill(0).map(() => ({ regionId: -1, hasQueen: false, isCrossed: false, isDark: false }))
+      Array(size).fill(0).map(() => ({ regionId: -1, hasQueen: false, isCrossed: false }))
     )
     
     // 1. Place N queens (1 per row, 1 per col, no touching)
@@ -131,31 +130,6 @@ export function generateQueens(difficulty: string, isSpooky?: boolean): QueensSt
     if (!stuck) {
       success = true
       
-      if (isSpooky) {
-        const numDark = Math.max(2, Math.floor(size * size * 0.05))
-        let placedDark = 0
-        let attempts = 0
-        while (placedDark < numDark && attempts < 100) {
-          attempts++
-          const dr = Math.floor(Math.random() * size)
-          const dc = Math.floor(Math.random() * size)
-          let valid = true
-          for (let r = 0; r < size; r++) {
-            for (let c = 0; c < size; c++) {
-              if (grid[r][c].hasQueen) {
-                if (Math.abs(r - dr) <= 1 && Math.abs(c - dc) <= 1) {
-                  valid = false
-                }
-              }
-            }
-          }
-          if (valid && !grid[dr][dc].isDark) {
-            grid[dr][dc].isDark = true
-            placedDark++
-          }
-        }
-      }
-      
       // Clear queens for the player
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
@@ -227,20 +201,6 @@ export function getQueensConflicts(state: QueensState): Set<string> {
             }
           }
         }
-        
-        // Check for isDark conflicts
-        let darkConflict = false
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const nr = r + dr, nc = c + dc
-            if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
-              if (g[nr][nc].isDark) {
-                darkConflict = true
-              }
-            }
-          }
-        }
-        if (darkConflict) conflicts.add(`${r},${c}`)
       }
     }
   }

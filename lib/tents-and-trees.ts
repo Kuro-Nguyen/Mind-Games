@@ -9,7 +9,7 @@
 //
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type TentsCell = 'tree' | 'tent' | 'grass' | 'empty' | 'wolf'
+export type TentsCell = 'tree' | 'tent' | 'grass' | 'empty'
 
 export interface TentsState {
   grid: TentsCell[][]
@@ -17,8 +17,6 @@ export interface TentsState {
   cols: number
   rowClues: number[]
   colClues: number[]
-  rowWolves?: number[]
-  colWolves?: number[]
   gameType: 'tents-and-trees'
 }
 
@@ -26,9 +24,6 @@ export interface TentsConflicts {
   overRows: number[]
   overCols: number[]
   touchingTents: { r: number; c: number }[]
-  invalidWolves?: { r: number; c: number }[]
-  overWolfRows?: number[]
-  overWolfCols?: number[]
 }
 
 const DIFFICULTIES = {
@@ -51,9 +46,6 @@ export function getTentsConflicts(state: TentsState): TentsConflicts {
   const overRows: number[] = []
   const overCols: number[] = []
   const touchingTents: { r: number; c: number }[] = []
-  const overWolfRows: number[] = []
-  const overWolfCols: number[] = []
-  const invalidWolves: { r: number; c: number }[] = []
 
   // Check row clues
   for (let r = 0; r < rows; r++) {
@@ -73,7 +65,7 @@ export function getTentsConflicts(state: TentsState): TentsConflicts {
     if (count > colClues[c]) overCols.push(c)
   }
 
-  // Check touching tents and wolves
+  // Check touching tents
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const cell = Array.isArray(grid[r]) ? grid[r][c] : null;
@@ -94,43 +86,11 @@ export function getTentsConflicts(state: TentsState): TentsConflicts {
         if (isTouching) {
           touchingTents.push({ r, c })
         }
-      } else if (cell === 'wolf') {
-        let touchesTent = false;
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (dr === 0 && dc === 0) continue
-            const nr = r + dr
-            const nc = c + dc
-            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-              if (grid[nr]?.[nc] === 'tent') {
-                touchesTent = true;
-              }
-            }
-          }
-        }
-        if (touchesTent) invalidWolves.push({ r, c });
       }
     }
   }
 
-  if (state.rowWolves && state.colWolves) {
-    for (let r = 0; r < rows; r++) {
-      let count = 0;
-      for (let c = 0; c < cols; c++) {
-        if (grid[r]?.[c] === 'wolf') count++;
-      }
-      if (count > state.rowWolves[r]) overWolfRows.push(r);
-    }
-    for (let c = 0; c < cols; c++) {
-      let count = 0;
-      for (let r = 0; r < rows; r++) {
-        if (grid[r]?.[c] === 'wolf') count++;
-      }
-      if (count > state.colWolves[c]) overWolfCols.push(c);
-    }
-  }
-
-  return { overRows, overCols, touchingTents, invalidWolves, overWolfRows, overWolfCols }
+  return { overRows, overCols, touchingTents }
 }
 
 export function checkTentsWin(state: TentsState): boolean {
@@ -142,7 +102,6 @@ export function checkTentsWin(state: TentsState): boolean {
   const conflicts = getTentsConflicts(state)
 
   if (conflicts.touchingTents.length > 0) return false
-  if (conflicts.invalidWolves && conflicts.invalidWolves.length > 0) return false
 
   const tents: [number, number][] = []
   const trees: [number, number][] = []
@@ -166,25 +125,6 @@ export function checkTentsWin(state: TentsState): boolean {
       if (grid[r]?.[c] === 'tent') colTentCount++
     }
     if (colTentCount !== colClues[c]) return false
-  }
-
-  if (state.rowWolves && state.colWolves) {
-    for (let r = 0; r < rows; r++) {
-      let rowWolfCount = 0;
-      for (let c = 0; c < cols; c++) {
-        if (grid[r]?.[c] === 'wolf') {
-          rowWolfCount++;
-        }
-      }
-      if (rowWolfCount !== state.rowWolves[r]) return false;
-    }
-    for (let c = 0; c < cols; c++) {
-      let colWolfCount = 0;
-      for (let r = 0; r < rows; r++) {
-        if (grid[r]?.[c] === 'wolf') colWolfCount++;
-      }
-      if (colWolfCount !== state.colWolves[c]) return false;
-    }
   }
 
   if (tents.length !== trees.length) return false
@@ -240,7 +180,7 @@ function shuffle<T>(array: T[]): T[] {
   return arr
 }
 
-export function generateTentsAndTrees(difficulty: string, isSpooky?: boolean): TentsState {
+export function generateTentsAndTrees(difficulty: string): TentsState {
   const diffKey = difficulty.toLowerCase() as keyof typeof DIFFICULTIES
   const config = DIFFICULTIES[diffKey] ?? DIFFICULTIES.medium
   const { size, targetRatio } = config
@@ -333,50 +273,6 @@ export function generateTentsAndTrees(difficulty: string, isSpooky?: boolean): T
   // Calculate clues based on placed tents
   const rowClues = new Array(size).fill(0)
   const colClues = new Array(size).fill(0)
-  
-  let rowWolves: number[] | undefined = undefined;
-  let colWolves: number[] | undefined = undefined;
-
-  if (isSpooky) {
-    rowWolves = new Array(size).fill(0);
-    colWolves = new Array(size).fill(0);
-    const validWolfCells: [number, number][] = [];
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (finalGrid[r][c] === 'empty') {
-          let hasTentNear = false;
-          for (let dr = -1; dr <= 1; dr++) {
-            for (let dc = -1; dc <= 1; dc++) {
-              const nr = r + dr, nc = c + dc;
-              if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
-                if (finalGrid[nr][nc] === 'tent') {
-                  hasTentNear = true;
-                }
-              }
-            }
-          }
-          if (!hasTentNear) validWolfCells.push([r, c]);
-        }
-      }
-    }
-
-    let numWolvesToPlace = Math.max(1, Math.floor(size * size * 0.1)); // Target 10% of board
-
-    const wolfCells = new Set<string>();
-    const shuffledValid = shuffle(validWolfCells); // Randomize safe cells
-    
-    for (let i = 0; i < Math.min(numWolvesToPlace, shuffledValid.length); i++) {
-      const [r, c] = shuffledValid[i];
-      wolfCells.add(`${r},${c}`);
-    }
-    
-    for (const key of wolfCells) {
-      const [r, c] = key.split(',').map(Number);
-      finalGrid[r][c] = 'wolf'; 
-      rowWolves[r]++;
-      colWolves[c]++;
-    }
-  }
 
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
@@ -385,13 +281,11 @@ export function generateTentsAndTrees(difficulty: string, isSpooky?: boolean): T
         rowClues[r]++
         colClues[c]++
         finalGrid[r][c] = 'empty' // hide for player
-      } else if (cell === 'wolf') {
-        finalGrid[r][c] = 'empty' // hide for player
       }
     }
   }
 
-  // Remove tents/wolves for the player to solve
+  // Remove tents for the player to solve
   const playGrid: TentsCell[][] = Array.from({ length: size }, (_, r) =>
     Array.from({ length: size }, (_, c) => {
       return (Array.isArray(finalGrid[r]) && finalGrid[r][c] === 'tree') ? 'tree' : 'empty'
@@ -404,8 +298,6 @@ export function generateTentsAndTrees(difficulty: string, isSpooky?: boolean): T
     cols: size,
     rowClues,
     colClues,
-    rowWolves,
-    colWolves,
     gameType: 'tents-and-trees',
   }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 import { canPour, pour, checkWaterSortWin, type WaterSortState } from '@/lib/watersort'
 
@@ -14,14 +15,6 @@ function IconUndo({ className }: { className?: string }) {
   )
 }
 
-function getTopBlockStartIndex(tube: string[]): number {
-  if (!tube || tube.length === 0) return 0;
-  const topColor = tube[tube.length - 1];
-  let i = tube.length - 1;
-  while (i >= 0 && tube[i] === topColor) i--;
-  return i + 1;
-}
-
 interface WaterSortBoardProps {
   state: WaterSortState
   onStateChange: (state: WaterSortState) => void
@@ -31,10 +24,8 @@ interface WaterSortBoardProps {
 
 export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }: WaterSortBoardProps) {
   const [selectedTube, setSelectedTube] = useState<number | null>(null)
-  const [depths, setDepths] = useState<number[]>(() => 
-    (state?.tubes || []).map(t => getTopBlockStartIndex(t || []))
-  )
-  const [history, setHistory] = useState<{state: WaterSortState, depths: number[]}[]>([])
+  const { t } = useLanguage()
+  const [history, setHistory] = useState<WaterSortState[]>([])
 
   if (!state?.tubes) return null
 
@@ -58,20 +49,13 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
         if (canPour(source, dest, state.capacity)) {
           const { newSource, newDest } = pour(source, dest, state.capacity)
 
-          const newDepths = [...depths]
-          newDepths[selectedTube] = Math.min(
-            newDepths[selectedTube], 
-            getTopBlockStartIndex(newSource)
-          )
-
           const newTubes = [...safeTubes]
           newTubes[selectedTube] = newSource
           newTubes[index] = newDest
 
           const nextState = { ...state, tubes: newTubes }
 
-          setHistory((h) => [...h, { state, depths }])
-          setDepths(newDepths)
+          setHistory((h) => [...h, state])
           onStateChange(nextState)
           setSelectedTube(null)
 
@@ -93,17 +77,16 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
     if (history.length === 0 || disabled) return
     const prev = history[history.length - 1]
     setHistory((h) => h.slice(0, -1))
-    setDepths(prev.depths)
-    onStateChange(prev.state)
+    onStateChange(prev)
     setSelectedTube(null)
   }
 
   return (
-    <div className="flex flex-col items-center gap-8" role="application" aria-label="Water Sort puzzle">
+    <div className="flex flex-col items-center gap-5 pt-4" role="application" aria-label="Water Sort puzzle">
       {/* Board */}
       <div
         className={cn(
-          "flex flex-wrap justify-center gap-4 sm:gap-6 max-w-3xl",
+          "flex flex-wrap justify-center gap-x-3 gap-y-5 sm:gap-5 max-w-2xl",
           disabled && "pointer-events-none opacity-50"
         )}
       >
@@ -112,20 +95,22 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
           return (
             <button
               key={i}
+              type="button"
+              disabled={disabled}
+              aria-pressed={isSelected}
+              aria-label={t('game.tube').replace('{n}', i + 1)}
               onClick={() => handleTubeClick(i)}
               className={cn(
-                "group relative flex w-12 flex-col justify-end overflow-visible sm:w-14 transition-transform duration-200",
-                isSelected && "-translate-y-4"
+                "group relative flex w-11 flex-col justify-end rounded-b-2xl sm:w-14 motion-safe:transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 [--layer:clamp(1.5rem,7vw,2.5rem)]",
+                isSelected && "-translate-y-3"
               )}
-              style={{ height: `${state.capacity * 2.5 + 1}rem` }}
+              style={{ height: `calc(${state.capacity} * var(--layer) + 1rem)` }}
             >
               {/* Tube outline — uses foreground/15 instead of black/40 for theme compat */}
               <div
                 className={cn(
-                  "absolute inset-x-0 bottom-0 rounded-b-2xl border-[3px] border-t-0 bg-foreground/[0.06] backdrop-blur-md transition-colors",
-                  isSelected 
-                    ? (state.isSpooky ? "border-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)]" : "border-primary")
-                    : (state.isSpooky ? "border-purple-900/50 hover:border-purple-500/50" : "border-border hover:border-foreground/20")
+                  "absolute inset-x-0 bottom-0 rounded-b-2xl border-[3px] border-t-0 bg-foreground/[0.06] transition-colors",
+                  isSelected ? "border-primary" : "border-foreground/20 group-hover:border-foreground/40"
                 )}
                 style={{ height: '100%' }}
               />
@@ -133,16 +118,14 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
               {/* Liquids */}
               <div className="relative z-10 flex w-full flex-col-reverse justify-start overflow-hidden rounded-b-[13px] px-[2px] pb-[2px]">
                 {tube.map((color, liquidIdx) => {
-                  const isHidden = state.isSpooky && liquidIdx < depths[i]
-                  const displayColor = isHidden ? '#737373' : color
                   const isTop = liquidIdx === tube.length - 1
                   return (
                     <div
                       key={liquidIdx}
-                      className="w-full transition-all duration-300"
+                      className="w-full transition-colors duration-150"
                       style={{
-                        height: '2.5rem',
-                        backgroundColor: displayColor,
+                        height: 'var(--layer)',
+                        backgroundColor: color,
                         boxShadow: 'inset 0 0 12px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.3)',
                         borderRadius: isTop ? '4px 4px 0 0' : '0'
                       }}
@@ -168,7 +151,7 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
           )}
         >
           <IconUndo className="h-4 w-4" />
-          Undo
+          {t('game.undo')}
         </button>
       </div>
     </div>

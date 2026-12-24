@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '@/components/language-provider'
+import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 import { FogState, movePlayer } from '@/lib/fog-labyrinth'
 
@@ -93,6 +94,13 @@ type FogLabyrinthBoardProps = {
 
 export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrinthBoardProps) {
   const { grid, rows, cols, player } = state
+  const { t } = useLanguage()
+
+  // Follow the player without rendering hundreds of off-screen fog tiles.
+  const span = Math.min(11, rows, cols)
+  const radius = Math.floor(span / 2)
+  const top = Math.max(0, Math.min(player.r - radius, rows - span))
+  const left = Math.max(0, Math.min(player.c - radius, cols - span))
 
   // Handle Keyboard
   useEffect(() => {
@@ -115,7 +123,7 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
 
   // Handle Swipe
   const touchStartRef = useRef<{ x: number, y: number } | null>(null)
-  
+
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartRef.current = {
       x: e.touches[0].clientX,
@@ -148,114 +156,114 @@ export function FogLabyrinthBoard({ state, onStateChange, disabled }: FogLabyrin
   }
 
   return (
-    <div className="relative flex flex-col items-center justify-center w-full max-w-full select-none">
-      <div className="w-full max-w-full overflow-x-auto touch-pan-x pb-4 scrollbar-hide flex justify-start md:justify-center">
-        <div 
-          className="mx-auto grid overflow-hidden rounded-lg border-2 border-border bg-card shrink-0"
-          style={{ gridTemplateColumns: `repeat(${cols}, 40px)`, width: 'max-content', touchAction: 'none' }}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          {grid.map((rowCells, r) => 
-            rowCells.map((cell, c) => {
-              const pr = player?.r ?? -1;
-              const pc = player?.c ?? -1;
-              const isVisible = Math.abs(pr - r) <= 1 && Math.abs(pc - c) <= 1;
-              const isPlayerHere = pr === r && pc === c;
-              
-              if (!isVisible) {
-                return (
-                  <div key={`${r}-${c}`} className="w-[40px] h-[40px] bg-black shrink-0" />
-                )
-              }
+    <div className="mx-auto flex max-w-full flex-col items-center select-none" style={{ width: span * 40 }}>
+      <div
+        className="grid max-w-full aspect-square overflow-hidden rounded-xl border-2 border-border bg-black touch-none"
+        style={{ width: '100%', gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))` }}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {grid.slice(top, top + span).map((rowCells, i) =>
+          rowCells.slice(left, left + span).map((cell, j) => {
+            const r = i + top
+            const c = j + left
+            const { r: pr, c: pc } = player
+            const isVisible = Math.abs(pr - r) <= 1 && Math.abs(pc - c) <= 1
+            const isPlayerHere = pr === r && pc === c;
 
-              // Render visible cell
-              let bgClass = 'bg-card'
-              if (cell.type === 'wall') bgClass = 'bg-slate-800'
-
+            if (!isVisible) {
               return (
-                <div 
-                  key={`${r}-${c}`} 
-                  className={cn(
-                    "w-[40px] h-[40px] shrink-0 relative flex items-center justify-center",
-                    bgClass,
-                    cell.type === 'wall' && "border border-slate-900/50"
-                  )}
-                >
-                  {isPlayerHere && (
-                    <PlayerIcon className="w-3/4 h-3/4 text-emerald-500 absolute z-10" />
-                  )}
-                  {!isPlayerHere && cell.type === 'start' && (
-                    <div className="w-1/2 h-1/2 rounded-full bg-emerald-500/20" />
-                  )}
-                  {!isPlayerHere && cell.type === 'exit' && (
-                    <ExitIcon className="w-2/3 h-2/3 text-emerald-400" />
-                  )}
-                  {!isPlayerHere && cell.type === 'key' && (
-                    <KeyIcon className="w-2/3 h-2/3 text-amber-400" />
-                  )}
-                  {!isPlayerHere && cell.type === 'door' && (
-                    <DoorIcon className="w-2/3 h-2/3 text-rose-500" />
-                  )}
-                  {!isPlayerHere && cell.type === 'wormhole' && (
-                    <WormholeIcon className={cn("w-3/4 h-3/4 animate-spin-slow", getWormholeColor(cell.wormholeId))} />
-                  )}
-                </div>
+                <div key={`${r}-${c}`} className="aspect-square bg-black" />
               )
-            })
-          )}
-      </div>
-      </div>
-      <div className="mt-4 flex flex-col items-center gap-4 text-sm font-medium text-muted-foreground">
+            }
+
+            // Render visible cell
+            let bgClass = 'bg-card'
+            if (cell.type === 'wall') bgClass = 'bg-slate-800'
+
+            return (
+              <div
+                key={`${r}-${c}`}
+                className={cn(
+                  "aspect-square min-w-0 relative flex items-center justify-center",
+                  bgClass,
+                  cell.type === 'wall' && "border border-slate-900/50"
+                )}
+              >
+                {isPlayerHere && (
+                  <PlayerIcon className="w-3/4 h-3/4 text-emerald-500 absolute z-10" />
+                )}
+                {!isPlayerHere && cell.type === 'start' && (
+                  <div className="w-1/2 h-1/2 rounded-full bg-emerald-500/20" />
+                )}
+                {!isPlayerHere && cell.type === 'exit' && (
+                  <ExitIcon className="w-2/3 h-2/3 text-emerald-400" />
+                )}
+                {!isPlayerHere && cell.type === 'key' && (
+                  <KeyIcon className="w-2/3 h-2/3 text-amber-400" />
+                )}
+                {!isPlayerHere && cell.type === 'door' && (
+                  <DoorIcon className="w-2/3 h-2/3 text-rose-500" />
+                )}
+                {!isPlayerHere && cell.type === 'wormhole' && (
+                  <WormholeIcon className={cn("w-3/4 h-3/4 animate-spin-slow", getWormholeColor(cell.wormholeId))} />
+                )}
+              </div>
+            )
+          })
+        )}
+    </div>
+      <div className="mt-3 flex flex-wrap justify-center items-center gap-3 text-sm font-medium text-muted-foreground">
+        <span className="font-mono tabular-nums">({player.c + 1}, {player.r + 1}) / {cols}×{rows}</span>
         <div className="flex items-center gap-2">
           <KeyIcon className="w-4 h-4 text-amber-400" />
           <span>x {state.inventory?.keys || 0}</span>
         </div>
-        <p className="hidden md:block">Use Arrow Keys, WASD, or Swipe to move.</p>
+        <p className="hidden md:block">{t('game.move')}</p>
       </div>
 
       {/* ── Virtual D-Pad (Mobile Only) ── */}
-      <div className="flex md:hidden flex-col items-center gap-2 mt-6 mb-4">
+      <div className="flex md:hidden flex-col items-center gap-1 mt-3">
         {/* Top row */}
         <button
           onClick={() => !disabled && onStateChange(movePlayer(state, 'up'))}
           disabled={disabled}
-          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
+          className="size-12 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
           aria-label="Move up"
         >
           <ArrowUpIcon className="h-6 w-6" />
         </button>
-        
+
         {/* Middle row */}
         <div className="flex gap-2">
           <button
             onClick={() => !disabled && onStateChange(movePlayer(state, 'left'))}
             disabled={disabled}
-            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
+            className="size-12 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
             aria-label="Move left"
           >
             <ArrowLeftIcon className="h-6 w-6" />
           </button>
-          
-          <div className="w-14 h-14 flex items-center justify-center">
+
+          <div className="size-12 flex items-center justify-center">
             {/* Center space placeholder */}
           </div>
-          
+
           <button
             onClick={() => !disabled && onStateChange(movePlayer(state, 'right'))}
             disabled={disabled}
-            className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
+            className="size-12 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
             aria-label="Move right"
           >
             <ArrowRightIcon className="h-6 w-6" />
           </button>
         </div>
-        
+
         {/* Bottom row */}
         <button
           onClick={() => !disabled && onStateChange(movePlayer(state, 'down'))}
           disabled={disabled}
-          className="w-14 h-14 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
+          className="size-12 bg-primary text-primary-foreground rounded-lg shadow-md active:scale-95 flex items-center justify-center disabled:opacity-50 transition-transform touch-manipulation"
           aria-label="Move down"
         >
           <ArrowDownIcon className="h-6 w-6" />

@@ -16,7 +16,6 @@ export interface LightUpCell {
   hasBulb: boolean
   hasX?: boolean
   isIlluminated: boolean  // derived, computed from bulb positions
-  isGrave?: boolean
 }
 
 export interface LightUpState {
@@ -134,10 +133,6 @@ export function getLightUpConflicts(state: LightUpState): Set<string> {
         let nc = c + dc
         while (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
           if (grid[nr][nc].type === 'black') break
-          if (grid[nr][nc].isGrave) {
-            conflicts.add(`${r},${c}`)
-            conflicts.add(`${nr},${nc}`)
-          }
           if (grid[nr][nc].hasBulb) {
             conflicts.add(`${r},${c}`)
             conflicts.add(`${nr},${nc}`)
@@ -183,7 +178,7 @@ export function checkLightUpWin(state: LightUpState): boolean {
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if (grid[r][c].type === 'white' && !grid[r][c].isGrave && !lit.has(`${r},${c}`)) return false
+      if (grid[r][c].type === 'white' && !lit.has(`${r},${c}`)) return false
     }
   }
 
@@ -204,7 +199,6 @@ export function checkLightUpWin(state: LightUpState): boolean {
  */
 function solveBulbs(
   wallGrid: boolean[][],
-  graveGrid: boolean[][],
   rows: number,
   cols: number,
   maxAttempts = 30
@@ -220,7 +214,7 @@ function solveBulbs(
     const whiteCells: [number, number][] = []
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        if (!wallGrid[r][c] && !graveGrid[r][c]) whiteCells.push([r, c])
+        if (!wallGrid[r][c]) whiteCells.push([r, c])
       }
     }
     const order = shuffle(whiteCells)
@@ -234,10 +228,6 @@ function solveBulbs(
         let nr = r + dr
         let nc = c + dc
         while (!isWall(nr, nc)) {
-          if (graveGrid[nr][nc]) {
-            conflict = true
-            break
-          }
           if (bulbs.has(`${nr},${nc}`)) {
             conflict = true
             break
@@ -267,7 +257,7 @@ function solveBulbs(
     let allLit = true
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        if (!wallGrid[r][c] && !graveGrid[r][c] && !litCells.has(`${r},${c}`)) {
+        if (!wallGrid[r][c] && !litCells.has(`${r},${c}`)) {
           allLit = false
           break
         }
@@ -283,7 +273,7 @@ function solveBulbs(
 
 // ── Public generation function ───────────────────────────────────────────────
 
-export function generateLightUp(difficulty: string, isSpooky?: boolean): LightUpState {
+export function generateLightUp(difficulty: string): LightUpState {
   const diffKey = difficulty.toLowerCase() as keyof typeof DIFFICULTIES
   const config = DIFFICULTIES[diffKey] ?? DIFFICULTIES.medium
   const { rows, cols, wallDensity, clueChance } = config
@@ -293,9 +283,6 @@ export function generateLightUp(difficulty: string, isSpooky?: boolean): LightUp
   for (let genAttempt = 0; genAttempt < MAX_GEN_ATTEMPTS; genAttempt++) {
     // ── Step 1: Place walls ──────────────────────────────────────────────────
     const wallGrid: boolean[][] = Array.from({ length: rows }, () =>
-      Array(cols).fill(false)
-    )
-    const graveGrid: boolean[][] = Array.from({ length: rows }, () =>
       Array(cols).fill(false)
     )
 
@@ -316,45 +303,8 @@ export function generateLightUp(difficulty: string, isSpooky?: boolean): LightUp
 
 
     // ── Step 2: Find bulb solution ───────────────────────────────────────────
-    const bulbs = solveBulbs(wallGrid, graveGrid, rows, cols)
+    const bulbs = solveBulbs(wallGrid, rows, cols)
     if (!bulbs) continue
-
-    // ── Step 2.5: Spooky Graves placement ───────────────────────────────────
-    if (isSpooky) {
-      const safeWalls: [number, number][] = []
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (wallGrid[r][c]) {
-            let isHit = false
-            for (const [dr, dc] of DIRS) {
-              let nr = r + dr
-              let nc = c + dc
-              while (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-                if (wallGrid[nr][nc]) break
-                if (bulbs.has(`${nr},${nc}`)) {
-                  isHit = true
-                  break
-                }
-                nr += dr
-                nc += dc
-              }
-              if (isHit) break
-            }
-            if (!isHit) safeWalls.push([r, c])
-          }
-        }
-      }
-
-      if (safeWalls.length === 0) continue // Retry if no safe walls exist
-
-      shuffle(safeWalls)
-      const numGraves = Math.min(safeWalls.length, Math.max(1, Math.floor(targetWalls * 0.15)))
-      for (let i = 0; i < numGraves; i++) {
-        const [gr, gc] = safeWalls[i]
-        wallGrid[gr][gc] = false
-        graveGrid[gr][gc] = true
-      }
-    }
 
     // ── Step 3: Build full grid with solution ────────────────────────────────
     const solutionGrid = makeEmptyGrid(rows, cols)
@@ -362,9 +312,6 @@ export function generateLightUp(difficulty: string, isSpooky?: boolean): LightUp
       for (let c = 0; c < cols; c++) {
         if (wallGrid[r][c]) {
           solutionGrid[r][c].type = 'black'
-        } else if (graveGrid[r][c]) {
-          solutionGrid[r][c].type = 'white'
-          solutionGrid[r][c].isGrave = true
         } else if (bulbs.has(`${r},${c}`)) {
           solutionGrid[r][c].hasBulb = true
         }
@@ -389,7 +336,6 @@ export function generateLightUp(difficulty: string, isSpooky?: boolean): LightUp
       for (let c = 0; c < cols; c++) {
         playerGrid[r][c].type = solutionGrid[r][c].type
         playerGrid[r][c].clue = solutionGrid[r][c].clue
-        playerGrid[r][c].isGrave = solutionGrid[r][c].isGrave
         // hasBulb starts false
       }
     }
@@ -403,10 +349,10 @@ export function generateLightUp(difficulty: string, isSpooky?: boolean): LightUp
   }
 
   // ── Fallback: guaranteed simple puzzle ──────────────────────────────────
-  return generateFallback(isSpooky)
+  return generateFallback()
 }
 
-function generateFallback(isSpooky?: boolean): LightUpState {
+function generateFallback(): LightUpState {
   const rows = 7
   const cols = 7
   const grid = makeEmptyGrid(rows, cols)
@@ -417,12 +363,6 @@ function generateFallback(isSpooky?: boolean): LightUpState {
   for (const [r, c] of wallPositions) {
     grid[r][c].type = 'black'
     grid[r][c].clue = -1
-  }
-
-  if (isSpooky) {
-    grid[0][2].type = 'white'
-    grid[0][2].isGrave = true
-    grid[0][2].clue = -1
   }
 
   return { grid, rows, cols, gameType: 'light-up' }

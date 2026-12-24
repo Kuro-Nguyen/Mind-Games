@@ -103,13 +103,13 @@ export default function EndlessOceanPage() {
     <div className="relative min-h-screen bg-[#020617] flex flex-col items-center py-8 overflow-hidden">
       
       {/* Top Navigation & Score */}
-      <div className="w-full max-w-4xl px-6 flex items-center justify-between z-20 mb-6">
+      <div className="w-full max-w-4xl px-4 sm:px-6 flex items-center justify-between gap-2 z-20 mb-6">
         <button onClick={() => router.push('/events/ocean-explorer')} className="flex items-center gap-2 text-cyan-500 hover:text-cyan-300 transition-colors font-medium">
           <ArrowLeft className="w-5 h-5"/>
           <span>Retreat</span>
         </button>
         
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex min-w-0 flex-col items-end gap-2">
            <div className="flex flex-col items-end">
              <span className="text-cyan-200/50 text-xs uppercase tracking-widest font-bold">{t('events.ocean.endless.depth')}</span>
              <span className="text-2xl font-black text-fuchsia-400 drop-shadow-[0_0_10px_rgba(217,70,239,0.5)]">
@@ -118,7 +118,7 @@ export default function EndlessOceanPage() {
            </div>
            
            {/* Render Earned Tags */}
-           <div className="flex gap-2 h-8">
+           <div className="flex min-h-8 max-w-full flex-wrap justify-end gap-2">
              {endlessScore >= 15 && endlessScore < 30 && <KrakenTag />}
              {endlessScore >= 30 && (
                <>
@@ -163,10 +163,10 @@ export default function EndlessOceanPage() {
       {/* UNLOCK NOTIFICATION OVERLAY */}
       {unlockedTag && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/80 backdrop-blur-md animate-in fade-in duration-500">
-          <h2 className="text-4xl font-black text-cyan-400 mb-8 tracking-[0.2em] drop-shadow-[0_0_15px_cyan] animate-pulse">
+          <h2 className="text-center text-2xl sm:text-4xl font-black text-cyan-400 mb-8 tracking-[0.2em] drop-shadow-[0_0_15px_cyan] motion-safe:animate-pulse">
             {t('events.ocean.endless.unlocked')}
           </h2>
-          <div className="scale-150">
+          <div className="tag-reward max-w-full px-4 [--tag-size:18px]">
             {unlockedTag === 'kraken' ? <KrakenTag/> : <AbyssKingTag/>}
           </div>
         </div>

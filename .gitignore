@@ -7,8 +7,9 @@ node_modules/
 out/
 
 # Environment
-#.env.local
-#.env.*.local
+.env*
+!.env.example
+*.tsbuildinfo
 
 # Misc
 .DS_Store

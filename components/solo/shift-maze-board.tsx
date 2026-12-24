@@ -106,14 +106,14 @@ export function ShiftMazeBoard({ state, onStateChange, disabled }: ShiftMazeBoar
     [disabled, state, onStateChange]
   )
 
-  const cellSize = Math.max(rows, cols) >= 6 ? 'w-10 h-10 sm:w-12 sm:h-12' : 'w-12 h-12 sm:w-14 sm:h-14'
-  const arrowSize = Math.max(rows, cols) >= 6 ? 'w-10 h-6 sm:w-12 sm:h-8' : 'w-12 h-8 sm:w-14 sm:h-10'
-  const arrowSideSize = Math.max(rows, cols) >= 6 ? 'w-6 h-10 sm:w-8 sm:h-12' : 'w-8 h-12 sm:w-10 sm:h-14'
+  const cellSize = 'aspect-square min-w-0'
+  const arrowSize = 'h-8 sm:h-10'
+  const arrowSideSize = 'w-8 sm:w-10'
 
   return (
     <div
-      className="inline-grid select-none gap-0.5 rounded-xl border border-border bg-card p-2 sm:gap-1 shadow-md"
-      style={{ gridTemplateColumns: `auto repeat(${cols}, minmax(0, 1fr)) auto` }}
+      className="mx-auto grid max-w-full select-none gap-0.5 rounded-xl border border-border bg-card p-2 sm:gap-1 shadow-md"
+      style={{ width: cols * (cols >= 6 ? 52 : 60) + 104, gridTemplateColumns: `auto repeat(${cols}, minmax(0, 1fr)) auto` }}
     >
       {/* ── Top Arrow Row ── */}
       <div /> {/* Top-left empty corner */}

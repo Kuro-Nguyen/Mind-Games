@@ -18,7 +18,7 @@ type SudokuBoardProps = {
 export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoardProps) {
   if (!board) return null
   return (
-    <div className="w-full max-w-md mx-auto min-w-[320px] sm:min-w-[400px] lg:min-w-[448px] shrink-0 aspect-square grid grid-cols-9 grid-rows-9 overflow-hidden rounded-lg border-2 border-border bg-card">
+    <div className="w-[min(calc(100vw-1.5rem),28rem)] max-w-full mx-auto aspect-square grid grid-cols-9 grid-rows-9 overflow-hidden rounded-lg border-2 border-border bg-card">
       {board.map((rowCells, row) =>
         rowCells.map((cell, col) => {
           const key = `${row}-${col}`
@@ -52,8 +52,8 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                 'border-r border-b border-border/40',
                 col === 8 && 'border-r-0',
                 row === 8 && 'border-b-0',
-                col % 3 === 2 && col !== 8 && 'border-r-2 border-r-border',
-                row % 3 === 2 && row !== 8 && 'border-b-2 border-b-border',
+                col % 3 === 2 && col !== 8 && 'border-r-2 border-r-foreground/25',
+                row % 3 === 2 && row !== 8 && 'border-b-2 border-b-foreground/25',
                 // Text: conflict > given > user — all use theme tokens now
                 isConflict
                   ? 'text-[var(--pastel-red-fg)]'
@@ -67,11 +67,11 @@ export function SudokuBoard({ board, selected, conflicts, onSelect }: SudokuBoar
                   : isConflict
                     ? 'bg-[var(--pastel-red)]/40'
                     : isSelected
-                      ? 'bg-foreground/[0.08] ring-1 ring-inset ring-foreground/20'
+                      ? 'bg-pastel-blue text-pastel-blue-fg ring-2 ring-inset ring-pastel-blue-fg/60'
                       : sameValue
-                        ? 'bg-foreground/[0.04]'
+                        ? 'bg-pastel-blue/80'
                         : inScope
-                          ? 'bg-foreground/[0.02]'
+                          ? 'bg-foreground/[0.045]'
                           : 'hover:bg-foreground/[0.04]',
               )}
             >

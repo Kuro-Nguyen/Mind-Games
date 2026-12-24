@@ -72,8 +72,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             displayName: firebaseUser.displayName,
             photoURL: firebaseUser.photoURL 
           }, { merge: true })
-        } else {
-          // If they already have a friend code, still sync their latest auth profile details
+        } else if (data.displayName !== firebaseUser.displayName || data.photoURL !== firebaseUser.photoURL) {
+          // Avoid a redundant write every time the player opens the site.
           await setDoc(userRef, {
             displayName: firebaseUser.displayName,
             photoURL: firebaseUser.photoURL

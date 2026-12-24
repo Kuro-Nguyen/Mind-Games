@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { useLanguage } from '@/components/language-provider'
 import { Circle, Square, Triangle, HelpCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -36,12 +36,9 @@ function GlyphIcon({
 
 // ── Card face / back ──────────────────────────────────────────────────────────
 
-function CardBack({ isSpooky }: { isSpooky?: boolean }) {
+function CardBack() {
   return (
-    <div className={cn(
-      "absolute inset-0 [backface-visibility:hidden] flex items-center justify-center rounded-xl shadow-md border border-white/10",
-      isSpooky ? "bg-purple-950 dark:bg-purple-900" : "bg-slate-700 dark:bg-slate-800"
-    )}>
+    <div className="absolute inset-0 [backface-visibility:hidden] flex items-center justify-center rounded-xl shadow-md border border-white/10 bg-slate-700 dark:bg-slate-800">
       {/* Pattern grid overlay */}
       <div
         className="absolute inset-0 w-full h-full rounded-xl opacity-20 pointer-events-none"
@@ -51,41 +48,33 @@ function CardBack({ isSpooky }: { isSpooky?: boolean }) {
           backgroundSize: '8px 8px',
         }}
       />
-      <HelpCircle className={cn("w-8 h-8", isSpooky ? "text-purple-300/40" : "text-white/30")} />
+      <HelpCircle className="w-2/5 h-auto max-w-8 text-white/40" />
     </div>
   )
 }
 
-function CardFace({ card, isSpooky }: { card: Card; isSpooky?: boolean }) {
-  const { isMatched, specialType } = card;
+function CardFace({ card }: { card: Card }) {
+  const { isMatched } = card
   const glyphs = card.glyphs || [];
   return (
     <div
       className={cn(
-        'absolute inset-0 [backface-visibility:hidden] rounded-xl border flex items-center justify-center p-2',
+        'absolute inset-0 [backface-visibility:hidden] rounded-xl border flex items-center justify-center p-1 sm:p-2',
         isMatched
           ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-500 shadow-[0_0_15px_-3px_theme(colors.emerald.400)] opacity-70'
-          : isSpooky
-            ? 'bg-purple-900/20 dark:bg-purple-950/40 border-purple-500/50 shadow-md'
-            : 'bg-white dark:bg-slate-200 border-border shadow-md',
+          : 'bg-white dark:bg-slate-200 border-border shadow-md',
       )}
       style={{ transform: 'rotateY(180deg)' }}
     >
       <div
         className={cn(
-          'grid place-items-center w-full h-full gap-1 text-3xl sm:text-4xl',
-          glyphs.length === 1 || specialType ? 'grid-cols-1' : 'grid-cols-2'
+          'grid place-items-center w-full gap-0.5 sm:gap-1',
+          glyphs.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
         )}
       >
-        {specialType === 'trick' ? (
-          <div>🎃</div>
-        ) : specialType === 'treat' ? (
-          <div>🍬</div>
-        ) : (
-          glyphs.map((g, i) => (
-            <GlyphIcon key={i} glyph={g} className="w-6 h-6 sm:w-8 sm:h-8" />
-          ))
-        )}
+        {glyphs.map((g, i) => (
+          <GlyphIcon key={i} glyph={g} className="h-auto w-full max-w-8" />
+        ))}
       </div>
     </div>
   )
@@ -97,42 +86,39 @@ interface FlipCardProps {
   card: Card
   onClick: () => void
   disabled: boolean
-  isSpooky?: boolean
 }
 
-function FlipCard({ card, onClick, disabled, isSpooky }: FlipCardProps) {
+function FlipCard({ card, onClick, disabled }: FlipCardProps) {
   const { isFlipped, isMatched } = card
+  const { t } = useLanguage()
   const showFace = isFlipped || isMatched
   
   // ADDED: Fallback to prevent crashes from Firebase dropping empty arrays
   const safeGlyphs = card.glyphs || []
 
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onClick}
       disabled={disabled || isMatched}
-      aria-label={`Card ${card.id}: ${isFlipped ? safeGlyphs.map((g) => `${g.color} ${g.shape}`).join(', ') : 'face down'}`}
+      aria-label={`${t('game.card')} ${card.id + 1}, ${showFace ? safeGlyphs.map((g) => `${g.color} ${g.shape}`).join(', ') : t('game.faceDown')}`}
       className={cn(
-        'relative w-16 h-24 sm:w-24 sm:h-32 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl',
-        'transition-transform duration-150',
-        !disabled && !isMatched && 'hover:scale-105 cursor-pointer',
+        'relative block w-full aspect-[3/4] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl',
+        'motion-safe:transition-transform duration-150',
+        !disabled && !isMatched && 'motion-safe:hover:scale-[1.03] motion-safe:active:scale-95 cursor-pointer',
         (disabled || isMatched) && 'cursor-default',
       )}
       style={{ perspective: '1000px' }}
-      whileTap={!disabled && !isMatched ? { scale: 0.95 } : {}}
     >
       {/* 3D flip container */}
-      <motion.div
-        className="relative w-full h-full"
-        animate={{ rotateY: showFace ? 180 : 0 }}
-        transition={{ duration: 0.4, type: 'spring', stiffness: 200, damping: 20 }}
-        style={{ transformStyle: 'preserve-3d' }}
+      <div
+        className="relative w-full h-full motion-safe:transition-transform duration-300 ease-out"
+        style={{ transformStyle: 'preserve-3d', transform: showFace ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
       >
-        <CardBack isSpooky={isSpooky} />
-        <CardFace card={card} isSpooky={isSpooky} />
-      </motion.div>
-    </motion.button>
+        <CardBack />
+        <CardFace card={card} />
+      </div>
+    </button>
   )
 }
 
@@ -140,19 +126,18 @@ function FlipCard({ card, onClick, disabled, isSpooky }: FlipCardProps) {
 // ── Progress bar ──────────────────────────────────────────────────────────────
 
 function ProgressBar({ matched, total }: { matched: number; total: number }) {
+  const { t } = useLanguage()
   const pct = total === 0 ? 0 : Math.round((matched / total) * 100)
   return (
-    <div className="w-full max-w-xs" aria-label={`${matched} of ${total} pairs matched`}>
+    <div className="w-full max-w-xs" role="progressbar" aria-label={t('game.pairs')} aria-valuenow={matched} aria-valuemax={total}>
       <div className="flex justify-between text-xs text-muted-foreground mb-1">
-        <span>{matched} / {total} pairs</span>
+        <span>{matched} / {total} {t('game.pairs')}</span>
         <span>{pct}%</span>
       </div>
       <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
-        <motion.div
-          className="h-full bg-emerald-500 rounded-full"
-          initial={{ width: 0 }}
-          animate={{ width: `${pct}%` }}
-          transition={{ duration: 0.4 }}
+        <div
+          className="h-full bg-emerald-500 rounded-full origin-left motion-safe:transition-transform duration-300"
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
     </div>
@@ -184,6 +169,10 @@ export function GlyphMatchBoard({
   const [blocked, setBlocked] = useState(false)
   // Whether the board is visually solved (all matched)
   const allMatched = state.cards.length > 0 && state.cards.every((c) => c.isMatched)
+  const mismatchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (mismatchTimer.current) clearTimeout(mismatchTimer.current)
+  }, [])
   const winFiredRef = useRef(false)
 
   const matchedPairs = state.cards.filter((c) => c.isMatched).length / 2
@@ -198,9 +187,9 @@ export function GlyphMatchBoard({
   // Fire exactly once when all cards are matched
   useEffect(() => {
     if (allMatched && !winFiredRef.current) {
-      winFiredRef.current = true
       // Small delay so the last card's flip animation is visible
       const t = setTimeout(() => {
+        winFiredRef.current = true
         onStateChange({ ...state, isComplete: true })
         if (onComplete) onComplete()
         if (onWin) onWin()
@@ -216,43 +205,6 @@ export function GlyphMatchBoard({
       const card = state.cards[index]
       if (card.isMatched || card.isFlipped) return
       if (flippedIndices.includes(index)) return
-
-      // Handle Action Cards (Trick / Treat) immediately
-      if (card.specialType) {
-        let nextCards = [...state.cards]
-
-        // If a normal card was already flipped, hide it immediately
-        if (flippedIndices.length === 1) {
-          nextCards[flippedIndices[0]] = { ...nextCards[flippedIndices[0]], isFlipped: false }
-        }
-
-        // Reveal and lock the action card
-        nextCards[index] = { ...nextCards[index], isFlipped: true, isMatched: true }
-
-        if (card.specialType === 'trick') {
-          // Find all cards that are currently face down
-          const faceDownIndices = nextCards
-            .map((c, i) => i)
-            .filter(i => !nextCards[i].isFlipped && !nextCards[i].isMatched)
-
-          const faceDownCards = faceDownIndices.map(i => nextCards[i])
-          
-          // Inline Fisher-Yates shuffle for face-down cards
-          for (let i = faceDownCards.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [faceDownCards[i], faceDownCards[j]] = [faceDownCards[j], faceDownCards[i]]
-          }
-
-          // Re-insert shuffled cards into their original positions
-          faceDownIndices.forEach((origIdx, tempIdx) => {
-            nextCards[origIdx] = faceDownCards[tempIdx]
-          })
-        }
-
-        onStateChange({ ...state, cards: nextCards })
-        setFlippedIndices([])
-        return
-      }
 
       if (flippedIndices.length === 0) {
         // First flip — reveal the card in state
@@ -282,7 +234,7 @@ export function GlyphMatchBoard({
           onStateChange({ ...state, cards: newCards })
           setFlippedIndices([firstIdx, index])
           setBlocked(true)
-          setTimeout(() => {
+          mismatchTimer.current = setTimeout(() => {
             // Hide both mismatched cards
             const hiddenCards = state.cards.map((c, i) =>
               i === firstIdx || i === index ? { ...c, isFlipped: false } : c,
@@ -299,7 +251,7 @@ export function GlyphMatchBoard({
 
 
   return (
-    <div className="flex flex-col items-center gap-5 w-full">
+    <div className="mx-auto flex max-w-full flex-col items-center gap-4" style={{ width: state.cols * 92 }}>
       {/* Progress */}
       <ProgressBar matched={matchedPairs} total={totalPairs} />
 
@@ -307,11 +259,11 @@ export function GlyphMatchBoard({
       <div className="relative w-full max-w-3xl mx-auto flex justify-center">
         <div
           className={cn(
-            'grid gap-2 sm:gap-4 justify-center items-center',
+            'grid w-full gap-1.5 sm:gap-3',
             blocked && 'pointer-events-none',
           )}
           style={{
-            gridTemplateColumns: `repeat(${state.cols}, auto)`,
+            gridTemplateColumns: `repeat(${state.cols}, minmax(0, 1fr))`,
           }}
           role="grid"
           aria-label="Glyph Match board"
@@ -322,7 +274,6 @@ export function GlyphMatchBoard({
                 card={card}
                 onClick={() => handleCardClick(i)}
                 disabled={disabled || blocked}
-                isSpooky={state.isSpooky}
               />
             </div>
           ))}

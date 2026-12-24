@@ -1,9 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ConfirmModal } from '@/components/confirm-modal'
 import { TutorialModal, useAutoTutorial } from '@/components/tutorial-modal'
 import Link from 'next/link'
+import { DIFFICULTIES, GAMES } from '@/lib/games'
 import { useSearchParams } from 'next/navigation'
 import { SudokuBoard, type Cell } from '@/components/solo/sudoku-board'
 import { ToolButton } from '@/components/solo/tool-button'
@@ -41,11 +42,11 @@ import { generatePipes, checkPipesWin, getPipesConflicts } from '@/lib/pipes'
 import { BinairoBoard } from '@/components/games/binairo-board'
 import { generateBinairo, checkBinairoWin } from '@/lib/binairo'
 import { BridgesBoard } from '@/components/games/bridges-board'
-import { generateBridges, checkBridgesWin, getBridgesConflicts } from '@/lib/bridges'
+import { generateBridges, checkBridgesWin } from '@/lib/bridges'
 import { FutoshikiBoard } from '@/components/games/futoshiki-board'
 import { generateFutoshiki, checkFutoshikiWin, getFutoshikiConflicts } from '@/lib/futoshiki'
 import { LightUpBoard } from '@/components/solo/light-up-board'
-import { generateLightUp, checkLightUpWin, getLightUpConflicts, applyIllumination } from '@/lib/light-up'
+import { generateLightUp, checkLightUpWin, getLightUpConflicts } from '@/lib/light-up'
 import { ShiftMazeBoard } from '@/components/solo/shift-maze-board'
 import { generateShiftMaze, checkShiftMazeWin } from '@/lib/shift-maze'
 import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
@@ -53,7 +54,7 @@ import { generateTentsAndTrees, checkTentsWin } from '@/lib/tents-and-trees'
 import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
 import { generateFogLabyrinth, checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
 import { GlyphMatchBoard } from '@/components/games/glyph-match-board'
-import { generateGlyphMatchBoard, checkGlyphMatchWin } from '@/lib/glyph-match'
+import { generateGlyphMatchBoard } from '@/lib/glyph-match'
 // ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
 function IconArrowLeft({ className }: { className?: string }) {
   return (
@@ -154,42 +155,42 @@ function IconEdit({ className }: { className?: string }) {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-const SPOOKY_RULES: Record<string, { en: string; vi: string }> = {
-  'water-sort': {
-    en: "Only the top layer of liquid is visible. Colors beneath are hidden until exposed.",
-    vi: "Chỉ lớp nước trên cùng hiển thị màu. Các lớp bên dưới bị ẩn cho đến khi được lật mở."
-  },
-  'queens': {
-    en: "Queens cannot be placed on or adjacent (even diagonally) to the Garlic cells.",
-    vi: "Không được đặt Hoàng hậu lên hoặc sát cạnh (kể cả chéo) với các ô Củ Tỏi."
-  },
-  'bridges': {
-    en: "Some islands have hidden values (?). Deduce their required bridges from the network.",
-    vi: "Một số đảo có giá trị ẩn (?). Suy luận số cầu dựa vào các đảo xung quanh."
-  },
-  'light-up': {
-    en: "Tombstones have appeared! If any light ray touches a Tombstone, it's an immediate conflict.",
-    vi: "Bia mộ đã xuất hiện! Nếu tia sáng chiếu trúng Bia mộ, ván đấu sẽ bị lỗi."
-  },
-  'tents-and-trees': {
-    en: "Wolves (🐺) must NOT touch Tents. Place them carefully based on the clues.",
-    vi: "Sói (🐺) không được chạm Lều. Hãy đặt Sói cẩn thận dựa theo gợi ý của từng hàng/cột."
-  },
-  'glyph-match': {
-    en: "The Trick card shuffles all unmatched cards. The Treat card gives you a free flip.",
-    vi: "Thẻ Trick xáo trộn các thẻ chưa khớp. Thẻ Treat cho phép bạn lật mở miễn phí."
-  }
-}
-
 interface SoloGameProps {
   gameId?: string
-  isSpooky?: boolean
 }
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60)
   const s = seconds % 60
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
+// Only the clock needs to re-render as time passes. The engine reads the
+// same elapsed value when a move is saved or a puzzle is completed.
+function SoloTimer({ elapsed, running, hidden }: {
+  elapsed: React.RefObject<number>
+  running: boolean
+  hidden: boolean
+}) {
+  const [seconds, setSeconds] = useState(() => elapsed.current)
+
+  useEffect(() => {
+    if (!running) return
+    const startTime = performance.now()
+    const initial = elapsed.current
+    const timer = window.setInterval(() => {
+      elapsed.current = initial + Math.round((performance.now() - startTime) / 1000)
+      if (!hidden) setSeconds(elapsed.current)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [elapsed, running, hidden])
+
+  return (
+    <div className="flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-2.5 font-mono text-sm tabular-nums sm:px-3">
+      <IconClock className="hidden size-4 text-muted-foreground sm:block" />
+      {hidden ? '∞' : formatTime(seconds)}
+    </div>
+  )
 }
 
 function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string, number[]>): Cell[][] {
@@ -204,18 +205,15 @@ function buildCells(puzzle: SudokuGrid, board: SudokuGrid, notes: Record<string,
 
 // ── All available solo game IDs ─────────────────────────────────────────────
 // Used by the client-side randomizer to pick a surprise game on first load.
-const ALL_SOLO_GAME_IDS = [
-  'sudoku', 'minesweeper', 'shikaku', 'water-sort', 'kakuro',
-  'queens', 'pipes', 'binairo', 'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees', 'fog-labyrinth', 'glyph-match'
-] as const
+const ALL_SOLO_GAME_IDS = GAMES.map(game => game.id)
 
 // ── Main Component ─────────────────────────────────────────────────────────────
-export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
-  const { t, locale } = useLanguage()
+export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
+  const { t } = useLanguage()
   const { settings } = useUserSettings()
   const searchParams = useSearchParams()
-  const urlDifficulty = searchParams.get('difficulty') as 'Easy' | 'Medium' | 'Hard' | 'Extreme' | null
-  const difficulty = urlDifficulty || 'Medium'
+  const urlDifficulty = searchParams.get('difficulty')
+  const difficulty = DIFFICULTIES.find(level => level === urlDifficulty) ?? 'Medium'
 
   const isPracticeMode = gameId === 'practice' || gameId === 'random'
 
@@ -231,29 +229,23 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
 
   const {
     isLoading,
-    error,
     gameState,
     updateState,
     createSession,
     restoredTime,
     markComplete,
-  } = useGameEngine<any>({ mode: 'solo', gameType: effectiveGameId, difficulty, isSpooky })
+  } = useGameEngine<any>({ mode: 'solo', gameType: effectiveGameId, difficulty })
 
   const { user } = useAuth()
 
   const [gameReady, setGameReady] = useState(false)
-  const [seconds, setSeconds] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [gameSessionId, setGameSessionId] = useState(Date.now())
+  const [gameSessionId, setGameSessionId] = useState(0)
   const [completed, setCompleted] = useState(false)
 
   // ── Modal state ────────────────────────────────────────────────────────────
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [showTutorial, setShowTutorial] = useState(false)
-
-  // Holds the game-specific reset callback so ConfirmModal can invoke it
-  // without needing to know which game is active.
-  const resetActionRef = useRef<() => void>(() => { })
 
   const [canUndo, setCanUndo] = useState(false)
   const undoActionRef = useRef<(() => void) | null>(null)
@@ -275,19 +267,11 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
   const initialStateRef = useRef<any>(null)
 
   const secondsRef = useRef(0)
-  useEffect(() => { secondsRef.current = seconds }, [seconds])
 
-  const gameTitle = useMemo(
-    () =>
-      effectiveGameId
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' '),
-    [effectiveGameId],
-  )
+  const gameTitle = GAMES.find(game => game.id === effectiveGameId)?.title ?? effectiveGameId
 
-  const handleNewGame = useCallback((targetGameId?: string | any) => {
-    const activeGameId = typeof targetGameId === 'string' ? targetGameId : effectiveGameId
+  const handleNewGame = useCallback((targetGameId?: string) => {
+    const activeGameId = targetGameId ?? effectiveGameId
     let initial
     const diffLower = difficulty.toLowerCase() as any
     if (activeGameId === 'sudoku') {
@@ -301,15 +285,12 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
       const { grid, solutionRects } = generateShikaku(size)
       initial = { grid, rectangles: [], targetRectangles: solutionRects, gameType: 'shikaku' }
     } else if (activeGameId === 'water-sort') {
-      const state = generateWaterSort(difficulty, isSpooky)
-      initial = Array.isArray(state) 
-        ? { tubes: state, capacity: 4, gameType: 'water-sort' }
-        : { ...state, gameType: 'water-sort' }
+      initial = { ...generateWaterSort(difficulty), gameType: 'water-sort' }
     } else if (activeGameId === 'kakuro') {
       const state = generateKakuro(difficulty)
       initial = { ...state, gameType: 'kakuro' }
     } else if (activeGameId === 'queens') {
-      const state = generateQueens(difficulty, isSpooky)
+      const state = generateQueens(difficulty)
       initial = { ...state, gameType: 'queens' }
     } else if (activeGameId === 'pipes') {
       const state = generatePipes(difficulty)
@@ -318,38 +299,39 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
       const state = generateBinairo(difficulty)
       initial = { ...state, gameType: 'binairo' }
     } else if (activeGameId === 'bridges') {
-      const state = generateBridges(difficulty, isSpooky)
+      const state = generateBridges(difficulty)
       initial = { ...state, gameType: 'bridges' }
     } else if (activeGameId === 'futoshiki') {
       const state = generateFutoshiki(difficulty)
       initial = { ...state, gameType: 'futoshiki' }
     } else if (activeGameId === 'light-up') {
-      const state = generateLightUp(difficulty, isSpooky)
+      const state = generateLightUp(difficulty)
       initial = { ...state, gameType: 'light-up' }
     } else if (activeGameId === 'shift-maze') {
       const state = generateShiftMaze(difficulty)
       initial = { ...state, gameType: 'shift-maze' }
     } else if (activeGameId === 'tents-and-trees') {
-      const state = generateTentsAndTrees(difficulty, isSpooky)
+      const state = generateTentsAndTrees(difficulty)
       initial = { ...state, gameType: 'tents-and-trees' }
     } else if (activeGameId === 'fog-labyrinth') {
       const state = generateFogLabyrinth(difficulty)
       initial = { ...state, gameType: 'fog-labyrinth' }
     } else if (activeGameId === 'glyph-match') {
-      initial = generateGlyphMatchBoard(difficulty, isSpooky)
+      initial = generateGlyphMatchBoard(difficulty)
     }
 
     if (user) void createSession(initial)
     updateState(initial)
     initialStateRef.current = initial  // Capture initial state for Reset
     setGameReady(true)
-    setSeconds(0)
+    secondsRef.current = 0
+    setSudokuSelected(null)
     setCompleted(false)
     setPaused(false)
     setNotes({})
     setNotesMode(false)
-    setGameSessionId(Date.now())
-  }, [effectiveGameId, user, createSession, updateState, difficulty, isSpooky])
+    setGameSessionId(id => id + 1)
+  }, [effectiveGameId, user, createSession, updateState, difficulty])
 
   const handleNextRandomGame = useCallback(() => {
     const nextGames = ALL_SOLO_GAME_IDS.filter((g) => g !== effectiveGameId)
@@ -375,17 +357,33 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
     if (gameState) {
       initialStateRef.current = gameState  // Capture restored state for Reset
       setGameReady(true)
-      setSeconds(restoredTime)
+      secondsRef.current = restoredTime
     } else {
       handleNewGame()
     }
   }, [isLoading]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (paused || completed || !gameReady) return
-    const id = setInterval(() => setSeconds((s) => s + 1), 1_000)
-    return () => clearInterval(id)
-  }, [paused, completed, gameReady])
+  const handleReset = () => {
+    setShowResetConfirm(false)
+    if (effectiveGameId === 'minesweeper') {
+      handleNewGame()
+      return
+    }
+    let initial = initialStateRef.current
+    if (effectiveGameId === 'sudoku') {
+      initial = { ...gameState, board: gameState.puzzle.map((row: number[]) => [...row]) }
+    } else if (effectiveGameId === 'shikaku') {
+      initial = { ...gameState, rectangles: [] }
+    }
+    if (!initial) return
+    updateState(initial, 0)
+    secondsRef.current = 0
+    setNotes({})
+    setNotesMode(false)
+    setSudokuSelected(null)
+    // Reset board-local selections, pending flips and undo stacks as well.
+    setGameSessionId(id => id + 1)
+  }
 
   const handleSudokuInput = useCallback(
     (value: number | null) => {
@@ -424,7 +422,7 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (paused || completed || effectiveGameId !== 'sudoku') return
+      if (paused || completed || showTutorial || showResetConfirm || effectiveGameId !== 'sudoku') return
       if (e.key >= '1' && e.key <= '9') handleSudokuInput(Number(e.key))
       else if (e.key === 'n' || e.key === 'N') setNotesMode(m => !m)
       else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') handleSudokuInput(null)
@@ -439,7 +437,7 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [handleSudokuInput, paused, completed, effectiveGameId, sudokuSelected])
+  }, [handleSudokuInput, paused, completed, effectiveGameId, sudokuSelected, showTutorial, showResetConfirm])
 
 
   // Strict check to prevent State Bleeding during hot-swaps
@@ -463,13 +461,6 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
     }
   }
 
-  console.log("Bug Tracker:", {
-    effectiveGameId,
-    gameType: gameState?.gameType,
-    isMatching: isStateMatching(),
-    gameReady
-  });
-
   if (!gameReady || !gameState || !isStateMatching()) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
@@ -481,8 +472,11 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
     )
   }
 
+  const inputBlocked = paused || completed || showTutorial || showResetConfirm
   let boardComponent = null
-  let asideComponent = null
+  let tip = ''
+  let conflictCount = 0
+  const hasUndo = ['queens', 'binairo', 'futoshiki', 'light-up', 'tents-and-trees'].includes(effectiveGameId)
 
   const isSudoku = effectiveGameId === 'sudoku' && (!gameState.gameType || gameState.gameType === 'sudoku')
 
@@ -501,84 +495,13 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
       />
     )
 
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-2 md:gap-4 xl:gap-6 scale-90 md:scale-100 origin-top">
-        {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-2 py-1 md:px-3 md:py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{conflicts.size}</span>
-            <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
-          </div>
-        )}
-
-        <div className="flex flex-row xl:flex-col gap-2 md:gap-4 xl:gap-6 w-full">
-          <div className="flex flex-col gap-1 md:gap-2 flex-1 order-last xl:order-none">
-            <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              {t('solo.tools')}
-            </p>
-            <ToolButton
-              icon={paused ? IconPlay : IconPause}
-              label={paused ? t('game.resume') : t('game.pause')}
-              active={paused}
-              disabled={completed}
-              onClick={() => setPaused((p) => !p)}
-            />
-            <ToolButton
-              icon={IconRotateCcw}
-              label={t('game.reset')}
-              onClick={() => {
-                if (paused || completed) return
-                // Register the sudoku-specific reset action then open confirm dialog
-                resetActionRef.current = () => {
-                  updateState({ ...gameState, board: gameState.puzzle.map((r: number[]) => [...r]) }, 0)
-                  setNotes({})
-                  setSeconds(0)
-                }
-                setShowResetConfirm(true)
-              }}
-              disabled={paused || completed}
-            />
-            <ToolButton
-              icon={IconPlus}
-              label={t('game.newGame')}
-              onClick={handleNewGame}
-              disabled={paused || completed}
-            />
-            {isPracticeMode && (
-              <ToolButton
-                icon={IconShuffle}
-                label={t('game.newRandomGame')}
-                onClick={handleNextRandomGame}
-                disabled={paused || completed}
-              />
-            )}
-            <ToolButton
-              icon={IconEdit}
-              label={t('game.notes')}
-              active={notesMode}
-              disabled={paused || completed}
-              onClick={() => setNotesMode(m => !m)}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1 md:gap-2 flex-1">
-            <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              {t('solo.input')}
-            </p>
-            <NumPad
-              onInput={(n) => handleSudokuInput(n)}
-              onErase={() => handleSudokuInput(null)}
-              disabled={paused || completed}
-            />
-          </div>
-        </div>
-      </aside>
-    )
+    conflictCount = conflicts.size
   } else if (effectiveGameId === 'minesweeper' && (!gameState.gameType || gameState.gameType === 'minesweeper')) {
     boardComponent = (
       <MinesweeperBoard
         board={gameState.board}
         totalMines={gameState.mines}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onReveal={(r, c) => {
           if (paused || completed) return
           let currentBoard = gameState.board
@@ -610,55 +533,13 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
       />
     )
 
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton
-            icon={paused ? IconPlay : IconPause}
-            label={paused ? t('game.resume') : t('game.pause')}
-            active={paused}
-            disabled={completed}
-            onClick={() => setPaused((p) => !p)}
-          />
-          <ToolButton
-            icon={IconRotateCcw}
-            label={t('game.reset')}
-            onClick={() => {
-              if (paused || completed) return
-              resetActionRef.current = handleNewGame
-              setShowResetConfirm(true)
-            }}
-            disabled={paused || completed}
-          />
-          <ToolButton
-            icon={IconPlus}
-            label={t('game.newGame')}
-            onClick={handleNewGame}
-            disabled={paused || completed}
-          />
-          {isPracticeMode && (
-            <ToolButton
-              icon={IconShuffle}
-              label={t('game.newRandomGame')}
-              onClick={handleNextRandomGame}
-              disabled={paused || completed}
-            />
-          )}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.minesweeper')}
-        </p>
-      </aside>
-    )
+    tip = t('tips.minesweeper')
   } else if (effectiveGameId === 'shikaku' && (!gameState.gameType || gameState.gameType === 'shikaku')) {
     boardComponent = (
       <ShikakuBoard
         grid={gameState.grid}
         rectangles={gameState.rectangles}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onRectanglesChange={(newRects) => {
           if (paused || completed) return
           updateState({ ...gameState, rectangles: newRects }, secondsRef.current)
@@ -670,52 +551,7 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
       />
     )
 
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton
-            icon={paused ? IconPlay : IconPause}
-            label={paused ? t('game.resume') : t('game.pause')}
-            active={paused}
-            disabled={completed}
-            onClick={() => setPaused((p) => !p)}
-          />
-          <ToolButton
-            icon={IconRotateCcw}
-            label={t('game.reset')}
-            onClick={() => {
-              if (paused || completed) return
-              resetActionRef.current = () => {
-                updateState({ ...gameState, rectangles: [] }, 0)
-                setSeconds(0)
-              }
-              setShowResetConfirm(true)
-            }}
-            disabled={paused || completed}
-          />
-          <ToolButton
-            icon={IconPlus}
-            label={t('game.newGame')}
-            onClick={handleNewGame}
-            disabled={paused || completed}
-          />
-          {isPracticeMode && (
-            <ToolButton
-              icon={IconShuffle}
-              label={t('game.newRandomGame')}
-              onClick={handleNextRandomGame}
-              disabled={paused || completed}
-            />
-          )}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.shikaku')}
-        </p>
-      </aside>
-    )
+    tip = t('tips.shikaku')
   } else if (effectiveGameId === 'water-sort' && (!gameState.gameType || gameState.gameType === 'water-sort')) {
     const waterSortState = Array.isArray(gameState) ? { tubes: gameState, capacity: 4, gameType: 'water-sort' } : gameState;
 
@@ -728,67 +564,12 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             setCompleted(true)
             if (user) void markComplete(secondsRef.current)
           }}
-          disabled={paused || completed}
-          isSpooky={isSpooky}
+          disabled={inputBlocked}
         />
       )
     }
 
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton
-            icon={paused ? IconPlay : IconPause}
-            label={paused ? t('game.resume') : t('game.pause')}
-            active={paused}
-            disabled={completed}
-            onClick={() => setPaused((p) => !p)}
-          />
-          <ToolButton
-            icon={IconRotateCcw}
-            label={t('game.reset')}
-            onClick={() => {
-              if (paused || completed) return
-              resetActionRef.current = () => {
-                const init = initialStateRef.current
-                if (init) { updateState(init, 0) }
-                setSeconds(0)
-              }
-              setShowResetConfirm(true)
-            }}
-            disabled={paused || completed}
-          />
-          <ToolButton
-            icon={IconPlus}
-            label={t('game.newGame')}
-            onClick={handleNewGame}
-            disabled={paused || completed}
-          />
-          {isPracticeMode && (
-            <ToolButton
-              icon={IconShuffle}
-              label={t('game.newRandomGame')}
-              onClick={handleNextRandomGame}
-              disabled={paused || completed}
-            />
-          )}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.waterSort')}
-        </p>
-        {isSpooky && (
-          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
-            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
-            <p className="text-[11px] text-orange-500/90 leading-relaxed">
-              {locale === 'vi' ? SPOOKY_RULES['water-sort'].vi : SPOOKY_RULES['water-sort'].en}
-            </p>
-          </div>
-        )}
-      </aside>
-    )
+    tip = t('tips.waterSort')
   } else if (effectiveGameId === 'kakuro' && (!gameState.gameType || gameState.gameType === 'kakuro')) {
     const conflicts = getKakuroConflicts(gameState.grid)
 
@@ -804,32 +585,12 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
       />
     )
 
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{conflicts.size}</span>
-            <span>conflicting cell{conflicts.size > 1 ? 's' : ''}</span>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.kakuro')}
-        </p>
-      </aside>
-    )
+    conflictCount = conflicts.size
+    tip = t('tips.kakuro')
   } else if (effectiveGameId === 'queens' && (!gameState.gameType || gameState.gameType === 'queens')) {
     const conflicts = getQueensConflicts(gameState)
     boardComponent = (
@@ -842,42 +603,12 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onUndoStateChange={handleUndoStateChange}
-        isSpooky={isSpooky}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{conflicts.size / 2}</span>
-            <span>conflicting pair{conflicts.size > 2 ? 's' : ''}</span>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.queens').replace('{n}', gameState.targetQueens)}
-        </p>
-        {isSpooky && (
-          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
-            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
-            <p className="text-[11px] text-orange-500/90 leading-relaxed">
-              {locale === 'vi' ? SPOOKY_RULES['queens'].vi : SPOOKY_RULES['queens'].en}
-            </p>
-          </div>
-        )}
-      </aside>
-    )
+    conflictCount = conflicts.size
+    tip = t('tips.queens').replace('{n}', gameState.width)
   } else if (effectiveGameId === 'pipes' && (!gameState.gameType || gameState.gameType === 'pipes')) {
     // Backward compatibility for old Pipes state
     let safeState = gameState
@@ -906,31 +637,11 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        {conflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{conflicts.size}</span>
-            <span>open end{conflicts.size > 1 ? 's' : ''}</span>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.pipes')}
-        </p>
-      </aside>
-    )
+    conflictCount = conflicts.size
+    tip = t('tips.pipes')
   } else if (effectiveGameId === 'binairo' && (!gameState.gameType || gameState.gameType === 'binairo')) {
     boardComponent = (
       <BinairoBoard
@@ -942,27 +653,11 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onUndoStateChange={handleUndoStateChange}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.binairo')}
-        </p>
-      </aside>
-    )
+    tip = t('tips.binairo')
   } else if (effectiveGameId === 'bridges' && (!gameState.gameType || gameState.gameType === 'bridges')) {
     boardComponent = (
       <BridgesBoard
@@ -974,34 +669,10 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
-        isSpooky={isSpooky}
+        disabled={inputBlocked}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.bridges')}
-        </p>
-        {isSpooky && (
-          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
-            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
-            <p className="text-[11px] text-orange-500/90 leading-relaxed">
-              {locale === 'vi' ? SPOOKY_RULES['bridges'].vi : SPOOKY_RULES['bridges'].en}
-            </p>
-          </div>
-        )}
-      </aside>
-    )
+    tip = t('tips.bridges')
   } else if (effectiveGameId === 'futoshiki' && (!gameState.gameType || gameState.gameType === 'futoshiki')) {
     boardComponent = (
       <FutoshikiBoard
@@ -1013,41 +684,19 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onUndoStateChange={handleUndoStateChange}
       />
     )
     const futoshikiConflicts = getFutoshikiConflicts(gameState)
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        {futoshikiConflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{futoshikiConflicts.size}</span>
-            <span>conflicting cell{futoshikiConflicts.size > 1 ? 's' : ''}</span>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.futoshiki')}
-        </p>
-      </aside>
-    )
+    conflictCount = futoshikiConflicts.size
+    tip = t('tips.futoshiki')
   } else if (effectiveGameId === 'light-up' && (!gameState.gameType || gameState.gameType === 'light-up')) {
     const litUpConflicts = getLightUpConflicts(gameState)
-    const litUpState = applyIllumination(gameState)
 
     boardComponent = (
       <LightUpBoard
-        state={litUpState}
+        state={gameState}
         onStateChange={(newState) => {
           updateState(newState, secondsRef.current)
           if (checkLightUpWin(newState)) {
@@ -1055,42 +704,12 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onUndoStateChange={handleUndoStateChange}
-        isSpooky={isSpooky}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        {litUpConflicts.size > 0 && !completed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[var(--pastel-red-fg)]/20 bg-[var(--pastel-red)]/80 px-3 py-2 text-xs text-[var(--pastel-red-fg)]">
-            <span className="font-semibold">{litUpConflicts.size}</span>
-            <span>conflict{litUpConflicts.size > 1 ? 's' : ''}</span>
-          </div>
-        )}
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.lightUp')}
-        </p>
-        {isSpooky && (
-          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
-            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
-            <p className="text-[11px] text-orange-500/90 leading-relaxed">
-              {locale === 'vi' ? SPOOKY_RULES['light-up'].vi : SPOOKY_RULES['light-up'].en}
-            </p>
-          </div>
-        )}
-      </aside>
-    )
+    conflictCount = litUpConflicts.size
+    tip = t('tips.lightUp')
   } else if (effectiveGameId === 'shift-maze' && (!gameState.gameType || gameState.gameType === 'shift-maze')) {
     boardComponent = (
       <ShiftMazeBoard
@@ -1102,25 +721,10 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.shiftMaze')}
-        </p>
-      </aside>
-    )
+    tip = t('tips.shiftMaze')
   } else if (effectiveGameId === 'tents-and-trees' && (!gameState.gameType || gameState.gameType === 'tents-and-trees')) {
     boardComponent = (
       <TentsAndTreesBoard
@@ -1132,36 +736,11 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
         onUndoStateChange={handleUndoStateChange}
-        isSpooky={isSpooky}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconUndo} label={'Undo'} onClick={() => undoActionRef.current?.()} disabled={paused || completed || !canUndo} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          {t('tips.tentsAndTrees')}
-        </p>
-        {isSpooky && (
-          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
-            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
-            <p className="text-[11px] text-orange-500/90 leading-relaxed">
-              {locale === 'vi' ? SPOOKY_RULES['tents-and-trees'].vi : SPOOKY_RULES['tents-and-trees'].en}
-            </p>
-          </div>
-        )}
-      </aside>
-    )
+    tip = t('tips.tentsAndTrees')
   } else if (effectiveGameId === 'fog-labyrinth' && (!gameState.gameType || gameState.gameType === 'fog-labyrinth')) {
     boardComponent = (
       <FogLabyrinthBoard
@@ -1173,25 +752,10 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
+        disabled={inputBlocked}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconRotateCcw} label={t('game.reset')} onClick={() => { if (paused || completed) return; resetActionRef.current = () => { const init = initialStateRef.current; if (init) { updateState(init, 0) } setSeconds(0) }; setShowResetConfirm(true) }} disabled={paused || completed} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          Navigate through the fog of war. Find keys to open doors. Avoid getting lost in wormholes!
-        </p>
-      </aside>
-    )
+    tip = t('tips.fogLabyrinth')
   } else if (effectiveGameId === 'glyph-match' && gameState.gameType === 'glyph-match') {
     boardComponent = (
       <GlyphMatchBoard
@@ -1203,89 +767,60 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             if (user) void markComplete(secondsRef.current)
           }
         }}
-        disabled={paused || completed}
-        isSpooky={isSpooky}
+        disabled={inputBlocked}
       />
     )
-    asideComponent = (
-      <aside className="flex w-full max-w-md xl:w-72 shrink-0 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <p className="px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {t('solo.tools')}
-          </p>
-          <ToolButton icon={paused ? IconPlay : IconPause} label={paused ? t('game.resume') : t('game.pause')} active={paused} disabled={completed} onClick={() => setPaused((p) => !p)} />
-          <ToolButton icon={IconPlus} label={t('game.newGame')} onClick={handleNewGame} disabled={paused || completed} />
-          {isPracticeMode && <ToolButton icon={IconShuffle} label={t('game.newRandomGame')} onClick={handleNextRandomGame} disabled={paused || completed} />}
-        </div>
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/60">
-          Flip pairs of cards and match identical glyph combinations. No undo — every flip is final!
-        </p>
-        {isSpooky && (
-          <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-3.5 backdrop-blur-sm">
-            <p className="text-xs font-bold text-orange-500 uppercase tracking-wider mb-1">Spooky Rules</p>
-            <p className="text-[11px] text-orange-500/90 leading-relaxed">
-              {locale === 'vi' ? SPOOKY_RULES['glyph-match'].vi : SPOOKY_RULES['glyph-match'].en}
-            </p>
-          </div>
-        )}
-      </aside>
-    )
+    tip = t('tips.glyphMatch')
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <a
+    <div className="solo-game flex min-h-dvh flex-col bg-background text-foreground">
+      <header className="flex items-center gap-2 border-b border-border bg-card/50 px-3 py-3 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-6">
+        <Link
           href="/"
-          className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          aria-label={t('solo.backToCatalog')}
+          className="flex size-10 shrink-0 items-center justify-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 sm:w-fit sm:px-3"
         >
-          <IconArrowLeft className="h-4 w-4" />
-          {t('solo.backToCatalog')}
-        </a>
+          <IconArrowLeft className="size-5" />
+          <span className="hidden sm:inline">{t('solo.backToCatalog')}</span>
+        </Link>
 
-        <div className="flex flex-col items-start gap-1">
-          <h1 className="text-xl font-bold tracking-tight text-foreground leading-none">{gameTitle}</h1>
-          <div className="flex items-center gap-2">
-            <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs font-medium text-foreground">
-              {difficulty}
-            </span>
-            {user && (
-              <span className="rounded border border-border bg-card/40 px-2.5 py-0.5 text-xs text-muted-foreground">
-                {t('solo.autoSaving')}
-              </span>
-            )}
+        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center">
+          <h1 className="font-sans text-base font-bold leading-tight tracking-tight sm:text-xl">{gameTitle}</h1>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>{t(`lobby.difficulty.${difficulty.toLowerCase()}`)}</span>
+            {user && <span className="hidden sm:inline">· {t('solo.autoSaving')}</span>}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Help / Tutorial button */}
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             id="tutorial-help-button"
-            aria-label="How to play"
-            title="How to play"
+            aria-label={t('tutorial.howToPlay').replace('{game}', gameTitle)}
+            title={t('tutorial.howToPlay').replace('{game}', gameTitle)}
             onClick={() => setShowTutorial(true)}
-            className="flex size-8 items-center justify-center rounded border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2"
           >
-            <svg viewBox="0 0 24 24" fill="none" className="size-4" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" className="size-5" aria-hidden="true">
               <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
               <path d="M12 17v-1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               <path d="M12 13.5c0-1.5 2.5-1.5 2.5-3.5a2.5 2.5 0 0 0-5 0" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
             </svg>
           </button>
-
-          {/* Timer */}
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 font-mono text-sm tabular-nums text-foreground">
-            <IconClock className="h-4 w-4 text-muted-foreground" />
-            {settings.hideTimer ? '∞' : formatTime(seconds)}
-          </div>
+          <SoloTimer
+            key={gameSessionId}
+            elapsed={secondsRef}
+            running={!paused && !completed && !showTutorial}
+            hidden={settings.hideTimer}
+          />
         </div>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 py-10 select-none">
-        <div className="flex flex-col xl:flex-row gap-6 xl:gap-12 items-center xl:items-start max-w-full">
-          <div className="relative max-w-full">
-            <div key={gameSessionId} className="max-w-full overflow-x-auto pb-4">
+      <main className="flex flex-1 items-center justify-center px-3 py-5 select-none sm:px-6 sm:py-8">
+        <div className="flex w-full max-w-7xl flex-col items-center justify-center gap-5 lg:flex-row lg:items-start lg:gap-8">
+          <div className="relative min-w-0 max-w-full">
+            <div key={gameSessionId} className="max-w-full" inert={paused || completed}>
               {boardComponent}
             </div>
 
@@ -1314,11 +849,11 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
                     {gameState.hitMine ? t('solo.gameOver') : t('solo.puzzleComplete')}
                   </p>
                   <p className="font-mono text-2xl tabular-nums text-foreground">
-                    {formatTime(seconds)}
+                    {formatTime(secondsRef.current)}
                   </p>
                   <p className="text-xs text-muted-foreground">{t('solo.timeElapsed')}</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap justify-center gap-2">
                   {isPracticeMode && (
                     <button
                       type="button"
@@ -1330,7 +865,7 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
                   )}
                   <button
                     type="button"
-                    onClick={handleNewGame}
+                    onClick={() => handleNewGame()}
                     className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {t('solo.newGameWithId').replace('{game}', gameTitle)}
@@ -1340,11 +875,82 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
             )}
           </div>
 
-          {asideComponent}
+          <aside className="flex w-full max-w-md shrink-0 flex-col gap-4 rounded-xl border border-border bg-card/60 p-3 sm:p-4 lg:w-64">
+            <div className="flex min-h-5 items-center justify-between gap-2">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('solo.tools')}
+              </h2>
+              <span role="status" className="text-xs font-semibold text-pastel-red-fg">
+                {!!conflictCount && !completed && (
+                  <span className="rounded-md bg-pastel-red px-2 py-1">
+                    {t(effectiveGameId === 'pipes' ? 'solo.openEnds' : 'solo.conflicts').replace('{n}', conflictCount)}
+                  </span>
+                )}
+              </span>
+            </div>
+            <div className={isSudoku ? 'grid grid-cols-2 items-start gap-3 lg:grid-cols-1' : ''}>
+              {isSudoku && (
+                <NumPad
+                  onInput={handleSudokuInput}
+                  onErase={() => handleSudokuInput(null)}
+                  disabled={paused || completed}
+                />
+              )}
+              <div className={isSudoku ? 'grid gap-2' : 'grid grid-cols-2 gap-2 max-lg:[&>button:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-1'}>
+                <ToolButton
+                  icon={paused ? IconPlay : IconPause}
+                  label={paused ? t('game.resume') : t('game.pause')}
+                  active={paused}
+                  disabled={completed}
+                  onClick={() => setPaused(p => !p)}
+                />
+                {hasUndo && (
+                  <ToolButton
+                    icon={IconUndo}
+                    label={t('game.undo')}
+                    onClick={() => undoActionRef.current?.()}
+                    disabled={paused || completed || !canUndo}
+                  />
+                )}
+                {effectiveGameId !== 'glyph-match' && (
+                  <ToolButton
+                    icon={IconRotateCcw}
+                    label={t('game.reset')}
+                    onClick={() => setShowResetConfirm(true)}
+                    disabled={paused || completed}
+                  />
+                )}
+                <ToolButton
+                  icon={IconPlus}
+                  label={t('game.newGame')}
+                  onClick={() => handleNewGame()}
+                  disabled={paused || completed}
+                />
+                {isSudoku && (
+                  <ToolButton
+                    icon={IconEdit}
+                    label={t('game.notes')}
+                    active={notesMode}
+                    disabled={paused || completed}
+                    onClick={() => setNotesMode(m => !m)}
+                  />
+                )}
+                {isPracticeMode && (
+                  <ToolButton
+                    icon={IconShuffle}
+                    label={t('game.newRandomGame')}
+                    onClick={handleNextRandomGame}
+                    disabled={paused || completed}
+                  />
+                )}
+              </div>
+            </div>
+            {tip && <p className="border-t border-border pt-3 text-sm leading-relaxed text-foreground/75">{tip}</p>}
+          </aside>
         </div>
       </main>
 
-      <footer className="border-t border-border px-6 py-4">
+      <footer className="hidden border-t border-border px-6 py-4 sm:block">
         <p className="text-xs text-muted-foreground">
           {t('solo.footerDesc')}
         </p>
@@ -1357,10 +963,7 @@ export function SoloGame({ gameId = 'sudoku', isSpooky }: SoloGameProps) {
         description={t('solo.resetConfirmDesc')}
         confirmLabel={t('solo.resetConfirmYes')}
         cancelLabel={t('solo.resetConfirmNo')}
-        onConfirm={() => {
-          setShowResetConfirm(false)
-          resetActionRef.current()
-        }}
+        onConfirm={handleReset}
         onCancel={() => setShowResetConfirm(false)}
       />
 

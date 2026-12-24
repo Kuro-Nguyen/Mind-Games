@@ -29,27 +29,19 @@ const SKILL_COLORS: Record<string, string> = {
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
-export function GameCard({ game, isExpanded, onToggle, spookyMode, rewardTag }: { game: Game, isExpanded?: boolean, onToggle?: () => void, spookyMode?: boolean, rewardTag?: string }) {
+export function GameCard({ game }: { game: Game }) {
   const { t } = useLanguage()
   const [difficulty, setDifficulty] = useState<Difficulty>('Medium')
   const Icon = game.icon
 
   return (
-    <article
-      onClick={onToggle}
-      className={`group relative flex flex-col h-full flex-grow overflow-hidden rounded-lg border border-border bg-card p-6 md:p-8 subtle-hover-card ${onToggle ? 'cursor-pointer md:cursor-default' : ''}`}
-    >
+    <article className="group flex h-full flex-col rounded-xl border border-border bg-card p-5 sm:p-6 subtle-hover-card">
       <div className="flex items-start justify-between">
         <span
           className="flex size-10 items-center justify-center rounded-md bg-muted text-foreground transition-colors group-hover:bg-accent"
         >
           <Icon className="size-5" />
         </span>
-        {spookyMode && rewardTag && (
-          <div className="rounded-full border border-orange-500/20 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-500">
-            Reward: {rewardTag}
-          </div>
-        )}
       </div>
 
       <h3 className="mt-5 text-xl md:text-2xl font-bold text-foreground">{game.title}</h3>
@@ -83,45 +75,35 @@ export function GameCard({ game, isExpanded, onToggle, spookyMode, rewardTag }: 
       </div>
 
       {/* Difficulty pills */}
-      {!spookyMode && (
-        <div className="mt-4 flex flex-wrap gap-1.5" role="group" aria-label="Select difficulty">
-          {DIFFICULTIES.map((level) => {
-            const active = level === difficulty
-            return (
-              <button
-                key={level}
-                type="button"
-                aria-pressed={active}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setDifficulty(level)
-                }}
-                className={`rounded border px-2 py-0.5 text-[10px] font-medium transition-colors subtle-active-button ${
-                  active
-                    ? 'border-transparent bg-foreground text-background'
-                    : 'border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground'
-                }`}
-              >
-                {t(`lobby.difficulty.${level.toLowerCase()}` as any)}
-              </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Play Now — revealed on hover/focus (desktop) or tap (mobile) */}
-      <div className={`overflow-hidden transition-all duration-300 ${
-        isExpanded ? 'mt-4 max-h-16 opacity-100' : 'mt-0 max-h-0 opacity-0'
-      } md:mt-4 md:max-h-0 md:opacity-0 md:group-focus-within:mt-4 md:group-focus-within:max-h-16 md:group-focus-within:opacity-100 md:group-hover:mt-4 md:group-hover:max-h-16 md:group-hover:opacity-100`}>
-        <Link
-          href={spookyMode ? `/solo/${game.id}?difficulty=Hard&mode=spooky` : `/solo/${game.id}?difficulty=${difficulty}`}
-          onClick={(e) => e.stopPropagation()}
-          className={`inline-flex w-full items-center justify-center gap-2 rounded py-2 text-xs font-semibold subtle-active-button hover:opacity-90 transition-opacity ${spookyMode ? 'bg-orange-600 hover:bg-orange-500 text-white' : 'bg-primary text-primary-foreground'}`}
-        >
-          <IconPlay className="size-3" />
-          {spookyMode ? 'Play Spooky Mode' : `Play ${t(`lobby.difficulty.${difficulty.toLowerCase()}` as any)}`}
-        </Link>
+      <div className="mt-5 grid grid-cols-4 gap-1 rounded-lg bg-muted p-1" role="group" aria-label={t("game.difficulty")}>
+        {DIFFICULTIES.map((level) => {
+          const active = level === difficulty
+          return (
+            <button
+              key={level}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setDifficulty(level)}
+              className={`min-h-9 rounded-md text-xs font-medium transition-colors ${
+                active
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {t(`lobby.difficulty.${level.toLowerCase()}` as any)}
+            </button>
+          )
+        })}
       </div>
+
+      <Link
+        href={`/solo/${game.id}?difficulty=${difficulty}`}
+        aria-label={`${t("game.play")} ${game.title} · ${t(`lobby.difficulty.${difficulty.toLowerCase()}`)}`}
+        className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
+      >
+        <IconPlay className="size-3.5" />
+        {t('game.play')}
+      </Link>
     </article>
   )
 }

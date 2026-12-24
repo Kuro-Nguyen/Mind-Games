@@ -65,7 +65,8 @@ export function BinairoBoard({ state, onStateChange, disabled = false, onUndoSta
         )}
         style={{
           gridTemplateColumns: `repeat(${state.width}, minmax(0, 1fr))`,
-          width: `min(100vw - 3rem, ${state.width * 3.5}rem)`
+          maxWidth: '100%',
+          width: `min(100vw - 1.5rem, ${state.width * 3.5}rem)`
         }}
       >
         {state.grid.map((row, r) => (
@@ -104,13 +105,13 @@ export function BinairoBoard({ state, onStateChange, disabled = false, onUndoSta
                 )}
 
                 {hClue && (
-                  <div className="absolute -right-[13px] top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-border bg-card text-sm font-bold text-muted-foreground shadow-sm">
+                  <div className="pointer-events-none absolute right-0 translate-x-1/2 top-1/2 z-10 flex size-3.5 sm:size-5 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-[10px] sm:text-xs font-bold leading-none text-foreground/85">
                     {hClue === 'same' ? '=' : '×'}
                   </div>
                 )}
 
                 {vClue && (
-                  <div className="absolute -bottom-[13px] left-1/2 z-10 flex h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border-2 border-border bg-card text-sm font-bold text-muted-foreground shadow-sm">
+                  <div className="pointer-events-none absolute bottom-0 translate-y-1/2 left-1/2 z-10 flex size-3.5 sm:size-5 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-card text-[10px] sm:text-xs font-bold leading-none text-foreground/85">
                     {vClue === 'same' ? '=' : '×'}
                   </div>
                 )}

@@ -38,6 +38,7 @@ export function SocialHub() {
   const [open, setOpen] = useState(false)
   const [friendCodeInput, setFriendCodeInput] = useState('')
   const [pendingRequests, setPendingRequests] = useState<any[]>([])
+  const [friendsUnavailable, setFriendsUnavailable] = useState(false)
   const [friends, setFriends] = useState<(FriendData & { profile: any, status: string })[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
@@ -75,6 +76,8 @@ export function SocialHub() {
       return
     }
 
+    let active = true
+    setFriendsUnavailable(false)
     async function loadFriends() {
       const friendsList = await getFriendsList(user!.uid)
       const enriched = await Promise.all(
@@ -84,6 +87,7 @@ export function SocialHub() {
         })
       )
       
+      if (!active) return
       setFriends(prev => {
         return enriched.map(newFriend => {
           const existingFriend = prev.find(p => p.uid === newFriend.uid);
@@ -95,8 +99,14 @@ export function SocialHub() {
       });
     }
 
-    loadFriends()
-  }, [user])
+    loadFriends().catch(() => {
+      if (active) {
+        setFriends([])
+        setFriendsUnavailable(true)
+      }
+    })
+    return () => { active = false }
+  }, [user?.uid])
 
   // Listen to friends' presence
   useEffect(() => {
@@ -264,7 +274,7 @@ export function SocialHub() {
               {friends.length === 0 ? (
                 <div className="text-center py-8 px-4 text-muted-foreground bg-muted/20 rounded-lg border border-border/50">
                   <UserPlus className="size-8 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">You haven't added any friends yet.</p>
+                  <p className="text-sm">{friendsUnavailable ? 'Could not load your friends list.' : "You haven't added any friends yet."}</p>
                 </div>
               ) : (
                 <div className="grid gap-2">

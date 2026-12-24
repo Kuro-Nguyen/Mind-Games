@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useState, useEffect } from 'react'
+import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 import type { FutoshikiState } from '@/lib/futoshiki'
 import { getFutoshikiConflicts } from '@/lib/futoshiki'
@@ -14,6 +15,7 @@ type FutoshikiBoardProps = {
 }
 
 export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChange }: FutoshikiBoardProps) {
+  const { t } = useLanguage()
   const { pushState, undo, canUndo } = useGameHistory<FutoshikiState>(state)
 
   useEffect(() => {
@@ -106,27 +108,25 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
     [selected, disabled, size, handleInput],
   )
 
-  const cellW = size > 7 ? 'w-9 sm:w-11' : 'w-11 sm:w-14'
-  const cellH = size > 7 ? 'h-9 sm:h-11' : 'h-11 sm:h-14'
   const cellText = size > 7 ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'
-
-  const gapW = size > 7 ? 'w-5 sm:w-6' : 'w-6 sm:w-8'
-  const gapH = size > 7 ? 'h-5 sm:h-6' : 'h-6 sm:h-8'
+  const columns = `repeat(${size - 1}, minmax(0, 1fr) minmax(0, 0.48fr)) minmax(0, 1fr)`
+  const canInput = selected && !grid[selected.r][selected.c].isGiven && !disabled
 
   return (
     <div
-      className="inline-block rounded-lg border border-border bg-card p-3 sm:p-4 select-none focus:outline-none"
+      className="mx-auto max-w-full rounded-xl border border-border bg-card p-2 sm:p-4 select-none focus-visible:outline-2"
+      style={{ width: Math.min(560, size * 84) }}
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
       {/* Grid with inequality signs between cells */}
-      <div className="flex flex-col">
+      <div className="grid aspect-square" style={{ gridTemplateRows: columns }}>
         {Array.from({ length: size * 2 - 1 }, (_, rowIdx) => {
           const isDataRow = rowIdx % 2 === 0
           const r = Math.floor(rowIdx / 2)
 
           return (
-            <div key={rowIdx} className="flex items-center">
+            <div key={rowIdx} className="grid" style={{ gridTemplateColumns: columns }}>
               {Array.from({ length: size * 2 - 1 }, (_, colIdx) => {
                 const isDataCol = colIdx % 2 === 0
                 const c = Math.floor(colIdx / 2)
@@ -142,9 +142,7 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
                       key={colIdx}
                       onClick={() => handleCellClick(r, c)}
                       className={cn(
-                        'flex items-center justify-center rounded-md font-bold tabular-nums transition-all duration-100 cursor-pointer border',
-                        cellW,
-                        cellH,
+                        'flex items-center justify-center rounded-md font-bold tabular-nums transition-colors duration-100 cursor-pointer border',
                         cellText,
                         cell.isGiven
                           ? 'bg-secondary/60 border-border text-foreground cursor-default font-black'
@@ -154,7 +152,7 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
                               ? 'bg-primary/10 border-foreground/30 text-foreground ring-1 ring-foreground/20'
                               : cell.value !== null
                                 ? 'bg-card border-border/60 text-foreground'
-                                : 'bg-card border-border/40 text-muted-foreground hover:border-foreground/20',
+                                : 'bg-card border-foreground/15 text-muted-foreground hover:border-foreground/20',
                       )}
                     >
                       {cell.value ?? ''}
@@ -172,15 +170,13 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
                       key={colIdx}
                       className={cn(
                         'flex items-center justify-center text-muted-foreground font-semibold select-none',
-                        gapW,
-                        cellH,
                       )}
                     >
                       {ineqType === '<' && (
-                        <span className="text-foreground/60 text-sm">&lt;</span>
+                        <span className="text-foreground/75 text-xs sm:text-sm leading-none">&lt;</span>
                       )}
                       {ineqType === '>' && (
-                        <span className="text-foreground/60 text-sm">&gt;</span>
+                        <span className="text-foreground/75 text-xs sm:text-sm leading-none">&gt;</span>
                       )}
                     </div>
                   )
@@ -196,22 +192,20 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
                       key={colIdx}
                       className={cn(
                         'flex items-center justify-center text-muted-foreground font-semibold select-none',
-                        cellW,
-                        gapH,
                       )}
                     >
                       {ineqType === '<' && (
-                        <span className="text-foreground/60 text-sm font-mono">^</span>
+                        <span className="text-foreground/75 text-xs sm:text-sm leading-none font-mono">^</span>
                       )}
                       {ineqType === '>' && (
-                        <span className="text-foreground/60 text-sm font-mono">v</span>
+                        <span className="text-foreground/75 text-xs sm:text-sm leading-none font-mono">v</span>
                       )}
                     </div>
                   )
                 }
 
                 // Corner gap
-                return <div key={colIdx} className={cn(gapW, gapH)} />
+                return <div key={colIdx} />
               })}
             </div>
           )
@@ -219,27 +213,28 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
       </div>
 
       {/* Number input buttons */}
-      {selected && !grid[selected.r][selected.c].isGiven && (
-        <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-          {Array.from({ length: size }, (_, i) => (
-            <button
-              key={i + 1}
-              type="button"
-              onClick={() => handleInput(i + 1)}
-              className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-sm font-semibold text-foreground transition-colors hover:bg-secondary/60 active:scale-95"
-            >
-              {i + 1}
-            </button>
-          ))}
+      <div className="mt-3 flex justify-center gap-1 sm:gap-2">
+        {Array.from({ length: size }, (_, i) => (
           <button
+            key={i + 1}
             type="button"
-            onClick={() => handleInput(null)}
-            className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60 active:scale-95"
+            disabled={!canInput}
+            onClick={() => handleInput(i + 1)}
+            className="flex h-11 min-w-0 flex-1 max-w-12 disabled:opacity-50 items-center justify-center rounded-md border border-border bg-card text-sm font-semibold text-foreground transition-colors hover:bg-secondary/60 active:scale-95"
           >
-            ✕
+            {i + 1}
           </button>
-        </div>
-      )}
+        ))}
+        <button
+          type="button"
+          disabled={!canInput}
+          aria-label={t('game.erase')}
+          onClick={() => handleInput(null)}
+          className="flex h-11 min-w-0 flex-1 max-w-12 disabled:opacity-50 items-center justify-center rounded-md border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60 active:scale-95"
+        >
+          ✕
+        </button>
+      </div>
     </div>
   )
 }

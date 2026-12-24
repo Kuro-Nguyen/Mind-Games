@@ -154,10 +154,14 @@ export function ShikakuBoard({
   if (!grid) return null
 
   return (
-    <div className="max-w-full overflow-x-auto pb-4 scrollbar-hide">
+    <div className="max-w-full">
       <div
-        className="inline-grid min-w-max rounded-lg border border-border bg-card select-none touch-none"
-        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+        className="mx-auto grid aspect-square max-w-full rounded-lg border border-border bg-card select-none touch-none"
+        style={{
+          width: size * (size > 15 ? 32 : 48),
+          gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+        }}
         onTouchMove={handleTouchMove}
       >
       {grid.map((rowCells, row) =>
@@ -194,8 +198,8 @@ export function ShikakuBoard({
               onPointerDown={() => handlePointerDown(row, col)}
               onPointerEnter={() => handlePointerEnter(row, col)}
               className={cn(
-                'relative flex aspect-square items-center justify-center font-bold tabular-nums transition-colors duration-100',
-                size > 15 ? 'h-6 w-6 sm:h-8 sm:w-8 text-xs sm:text-sm' : 'h-8 w-8 sm:h-12 sm:w-12 text-lg',
+                'relative flex min-h-0 items-center justify-center font-bold leading-none tabular-nums transition-colors duration-100',
+                size > 15 ? 'min-w-0 text-[10px] sm:text-sm' : 'min-w-0 text-sm sm:text-lg',
                 'border-r border-b border-border/40',
                 col === size - 1 && 'border-r-0',
                 row === size - 1 && 'border-b-0',
@@ -206,7 +210,7 @@ export function ShikakuBoard({
               {clue > 0 ? (
                 <span
                   className={cn(
-                    'z-10 relative',
+                    'pointer-events-none z-10 relative',
                     ownerRect && ownerRect.area !== clue
                       ? 'text-rose-600 dark:text-rose-400'
                       : 'text-foreground font-black',

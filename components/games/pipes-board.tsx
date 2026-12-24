@@ -81,7 +81,8 @@ export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoar
         )}
         style={{
           gridTemplateColumns: `repeat(${state.width}, minmax(0, 1fr))`,
-          width: `min(100vw - 3rem, ${state.width * 3}rem)`
+          maxWidth: '100%',
+          width: `min(100vw - 1.5rem, ${state.width * 3}rem)`
         }}
       >
         {state.grid.map((row, r) => (

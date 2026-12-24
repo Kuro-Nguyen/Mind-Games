@@ -308,47 +308,10 @@
   }
 }
 
-@keyframes shimmer-sweep {
-  0% { transform: translateX(-100%) skewX(-15deg); }
-  100% { transform: translateX(200%) skewX(-15deg); }
-}
-
 @layer utilities {
-  .animate-led-sweep {
-    animation: shimmer-sweep 2.5s infinite linear;
-  }
-  
-  .bg-dragon-scales {
-    background-color: #020617; /* slate-950 base */
-    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 20C4.477 20 0 15.523 0 10S4.477 0 10 0s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 100-16 8 8 0 000 16z' fill='%230891b2' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E");
-    background-size: 16px 16px;
-  }
-
   .bg-monarch-tag {
     background-image: linear-gradient(to right, rgba(0, 0, 0, 0.95) 10%, rgba(0, 0, 0, 0) 100%), url('/tagbg/hive_monarch-bg.png');
   }
-}
-
-/* Kraken Effects */
-@keyframes pulse-squeeze {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.04, 0.94); }
-}
-@keyframes color-wave-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-@keyframes tentacle-wiggle {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-2px) rotate(2deg); }
-}
-
-/* Abyss King Effects */
-@keyframes lightning-strike {
-  0%, 90%, 100% { opacity: 0; transform: translateX(-100%) skewX(-20deg) scaleX(1); }
-  92% { opacity: 1; transform: translateX(20%) skewX(-20deg) scaleX(2); box-shadow: 0 0 20px 5px rgba(34, 211, 238, 0.8); }
-  94% { opacity: 0; transform: translateX(100%) skewX(-20deg) scaleX(1); }
-  96% { opacity: 1; transform: translateX(50%) skewX(-20deg) scaleX(3); }
 }
 
 /* Termly Privacy Policy Custom CSS */
@@ -379,4 +342,19 @@
   color: var(--muted-foreground) !important;
   font-size: 14px !important;
   font-family: var(--font-sans) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solo-game *,
+  .subtle-active-button,
+  .subtle-hover-card {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .subtle-active-button:active,
+  .subtle-hover-card:hover {
+    transform: none;
+  }
 }

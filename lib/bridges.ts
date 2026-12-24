@@ -3,7 +3,7 @@
 export interface BridgesIsland {
   row: number
   col: number
-  value: number | '?' // required total bridge count or obscured
+  value: number // required total bridge count
 }
 
 export interface BridgeConnection {
@@ -28,15 +28,6 @@ export const DIFFICULTIES = {
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
 
 /** Check if two bridge connections cross or overlap */
 export function doBridgesIntersect(
@@ -120,35 +111,17 @@ function getImmediateNeighbors(island: BridgesIsland, islands: BridgesIsland[]):
 
 // ── Generation ──────────────────────────────────────────────────────────────
 
-export function generateBridges(difficulty: string, isSpooky?: boolean): BridgesState {
+export function generateBridges(difficulty: string): BridgesState {
   const diffLower = difficulty.toLowerCase() as keyof typeof DIFFICULTIES
   const config = DIFFICULTIES[diffLower] || DIFFICULTIES.medium
   const { width, height, islandCount } = config
 
-  let bestResult: BridgesState | null = null
-
   for (let attempt = 0; attempt < 50; attempt++) {
     const result = tryGenerate(width, height, islandCount)
-    if (result) {
-      bestResult = result
-      break
-    }
+    if (result) return result
   }
 
-  if (!bestResult) {
-    // Fallback: generate a simpler puzzle
-    bestResult = generateFallback(width, height)
-  }
-
-  if (isSpooky) {
-    const numToObscure = Math.max(1, Math.floor(bestResult.islands.length * (Math.random() * 0.05 + 0.15)))
-    const indices = shuffle(Array.from({length: bestResult.islands.length}, (_, i) => i)).slice(0, numToObscure)
-    for (const idx of indices) {
-      bestResult.islands[idx].value = '?'
-    }
-  }
-
-  return bestResult
+  return generateFallback(width, height)
 }
 
 function tryGenerate(
@@ -472,7 +445,7 @@ export function checkBridgesWin(state: BridgesState): boolean {
   }
 
   for (let i = 0; i < islands.length; i++) {
-    if (islands[i].value !== '?' && degree[i] !== islands[i].value) return false
+    if (degree[i] !== islands[i].value) return false
   }
 
   // 3. Check no bridges cross
@@ -538,7 +511,7 @@ export function getBridgesConflicts(state: BridgesState): Set<number> {
   }
 
   for (let i = 0; i < state.islands.length; i++) {
-    if (state.islands[i].value !== '?' && degree[i] > (state.islands[i].value as number)) {
+    if (degree[i] > state.islands[i].value) {
       conflicts.add(i)
     }
   }
