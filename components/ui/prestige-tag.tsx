@@ -43,6 +43,13 @@ interface Design {
 }
 
 const designs: Record<string, Design> = {
+  snowman: { color: '#7aefff' },
+  rudolph: { color: '#6effbd', art: '/tagbg/sleigh-winter.svg' },
+  jack_frost: { color: '#73eeff', art: '/tagbg/ice-palace.svg', metal: '#cef4ff' },
+  gingerbread: { color: '#ffab66' },
+  toymaker_elf: { color: '#ffbe6b', art: '/tagbg/chimney-winter.svg' },
+  santa_claus: { color: '#ff5b63', art: '/tagbg/santa-night.svg', metal: '#ffdb8c' },
+  christmas_spirit: { color: '#35f3b6', art: '/tagbg/total-winter.svg', metal: '#ffdc8b' },
   first_contact: { color: '#62f2b9', icon: Radio },
   machine_breaker: { color: '#69b1ff', icon: Cpu },
   cyber_hunter: { color: '#b574ff', icon: ScanEye, art: '/tagbg/cyber-hunter.svg' },
@@ -96,8 +103,53 @@ const designs: Record<string, Design> = {
 }
 
 // Drawn at 24 units so the motifs also read at lobby size.
-function MythicSymbol({ id }: { id: string }) {
+function CrestSymbol({ id }: { id: string }) {
   switch (id) {
+    case 'snowman':
+      return <g>
+        <circle cx="12" cy="16.7" r="6.7" fill="white"/><circle cx="12" cy="8" r="5" fill="white"/>
+        <path d="M6 4h12v2H6zm2-4h8v5H8Z" fill="#273258" stroke="white" strokeWidth=".7"/>
+        <path d="M6 11h12v3H6zM14 12h3v7h-3z" fill="#f9464f"/>
+        <path d="M12 8l7 1-7 1Z" fill="#f38623"/>
+        <path d="M10 7h.1m4 0h.1M11 16h.1m-.1 3h.1" stroke="#133043" strokeWidth="1.8" strokeLinecap="round"/>
+      </g>
+    case 'rudolph':
+      return <g>
+        <path d="M9 10 4 6 3 1m2 6L1 5m6 3V3m8 7 5-4 1-5m-2 6 4-2m-6 3V3" fill="none" stroke="#ffdf9a" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M6 14Q2 14 1 9L7 10Q12 6 17 10L23 9Q22 14 18 14C18 24 6 24 6 14Z" fill="#efb46b" stroke="#ffedad"/>
+        <path d="M9 13h.1m5.8 0h.1" stroke="#321618" strokeWidth="2.4" strokeLinecap="round"/>
+        <circle cx="12" cy="19" r="3.7" fill="#ff2636" stroke="white" strokeWidth="1.3"/>
+      </g>
+    case 'gingerbread':
+      return <g>
+        <path d="M9 9a4.5 4.5 0 1 1 6 0l5-1q5 2 1 5l-5 1 3 5c2 4-3 5-5 3l-2-4-2 4c-2 2-7 1-5-3l3-5-5-1q-4-3 1-5Z" stroke="white" strokeWidth="1.45" fill="#dc833b"/>
+        <path d="M10 5h.1m3.8 0h.1" stroke="#452235" strokeWidth="1.6" strokeLinecap="round"/>
+        <path d="M10 7q2 1.7 4 0M5 9l-.6 3m14.6-3 .6 3M6 18l3 2m9-2-3 2" fill="none" stroke="white" strokeWidth="1.4"/>
+        <circle cx="12" cy="12" r="1.7" fill="#d70e31"/><circle cx="12" cy="15.5" r="1.4" fill="#096339"/>
+      </g>
+    case 'toymaker_elf':
+      return <g>
+        <path d="M5 14Q6 0 20 2Q13 6 20 14Z" fill="#39bf86" stroke="#d5ffad" strokeWidth="1.4"/>
+        <path d="M4 12h16v4H4z" fill="#ff4855"/><circle cx="20" cy="3" r="2.5" fill="#ffe88f"/>
+        <path d="M6 16H18L23 13Q23 18 18 19Q12 27 6 19Q1 18 1 13Z" fill="#ffdfad"/>
+        <path d="M9 18h.1m5.9 0h.1" stroke="#482831" strokeWidth="2" strokeLinecap="round"/>
+      </g>
+    case 'jack_frost':
+      return <g stroke="#e4fcff" strokeWidth="1.9" strokeLinecap="round" fill="none">
+        {[0,60,120,180,240,300].map(angle => <path key={angle} transform={'rotate('+angle+' 12 12)'} d="M12 1v11M9 3l3 3 3-3"/>)}
+        <path d="m12 6 5 6-5 6-5-6Z" fill="#51d6ff"/>
+      </g>
+    case 'santa_claus':
+      return <g>
+        <path d="M4 11Q4-4 22 5L18 7 19 11Z" fill="#f33143" stroke="#ffbab2"/>
+        <circle cx="21" cy="6" r="2.8" fill="white"/>
+        <path d="M3 9H20V13H3ZM3 14Q12 18 21 14Q20 22 12 24Q4 22 3 14Z" fill="white"/>
+        <ellipse cx="12" cy="14" rx="7" ry="3" fill="#ffbf8d"/>
+        <path d="M9 13h.1m5.9 0h.1" stroke="#36232c" strokeWidth="2" strokeLinecap="round"/>
+        <path d="M5 17q7-5 14 0-5 4-7 0-2 4-7 0" fill="white"/><circle cx="12" cy="15" r="1.8" fill="#f27465"/>
+      </g>
+    case 'christmas_spirit':
+      return <path d="m12 0 1 2 2.5.4-1.8 1.8.5 2.3L12 5.4 9.8 6.5l.5-2.3-1.8-1.8L11 2ZM12 7l5.6 5h-2.4l4.8 4h-3l5 4.4h-8V24h-4v-3.6H2L7 16H4l4.8-4H6.4Z"/>
     case 'singularity':
       return <g><circle cx="12" cy="12" r="5" /><ellipse cx="12" cy="12" rx="11" ry="5.5" transform="rotate(-32 12 12)" stroke="currentColor" strokeWidth="2" fill="none" /><path d="m15 2 2 2-3 2zm-6 20-2-2 3-2z"/></g>
     case 'unstoppable':
@@ -152,9 +204,9 @@ function Crest({ id, finish, icon: Icon = Gem }: { id: string; finish: Finish; i
         <path d="M11 35 24 42 37 35 24 38Z" fill="white" opacity=".5" />
         <path d="M8 7 24 1 40 7 24 3Z" fill="white" opacity=".78" />
       </svg>
-      {finish === 'mythic' ? (
+      {finish === 'mythic' || ['snowman', 'rudolph', 'gingerbread', 'toymaker_elf'].includes(id) ? (
         <svg className="prestige-symbol" viewBox="0 0 24 24" fill="currentColor">
-          <MythicSymbol id={id} />
+          <CrestSymbol id={id} />
         </svg>
       ) : <Icon className="prestige-symbol" strokeWidth={2.35} />}
     </span>

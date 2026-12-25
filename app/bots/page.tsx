@@ -68,7 +68,7 @@ function Arena({ uid }: { uid?: string }) {
         <span>{unlocked ? (vi ? 'Đã mở khóa' : 'Unlocked') : vi ? `Thắng ${opponent.name} để mở tag` : `Beat ${opponent.name} to unlock`}</span>
         <strong className="tabular-nums">{Math.min(wins, WINS_FOR_TAG)}/{WINS_FOR_TAG}</strong>
       </div>
-      <PlayerTag tagId={opponent.tag} currentValue={wins}/>
+      <PlayerTag tagId={opponent.tag} currentValue={wins} isUnlocked={unlocked}/>
     </section>
     <section className="bot-setup">
       <GamePicker game={settings.game} pick={game => update({ game })}/>

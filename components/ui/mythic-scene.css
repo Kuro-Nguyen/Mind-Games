@@ -124,6 +124,24 @@
 }
 
 .mythic-comet { --motion: mythic-comet; --period: 4.7s; }
+.mythic-frost { --motion: christmas-snow; --period: 4s; --curve: linear; }
+.mythic-winter-wind { --motion: winter-wind; --period: 4.3s; }
+.mythic-ribbon { --motion: santa-ribbon; --period: 4s; }
+@keyframes winter-wind {
+  0% { transform: translate(0, 20%); opacity: 0; }
+  12%, 48% { opacity: .8; }
+  68%, 100% { transform: translate(155%, -20%); opacity: 0; }
+}
+@keyframes santa-ribbon {
+  0%, 100% { transform: translate(-6%, -5%) rotate(-1deg); opacity: .45; }
+  50% { transform: translate(6%, 2%) rotate(2deg); opacity: .9; }
+}
+.mythic-garland { --motion: mythic-constellation; --period: 2.8s; }
+@keyframes christmas-snow {
+  from { transform: translate(0, -32%); opacity: 0; }
+  21%, 74% { opacity: .94; }
+  to { transform: translate(-7%, 85%); opacity: 0; }
+}
 .mythic-orbit { --motion: mythic-orbit; --period: 4.8s; }
 .mythic-ion { --motion: mythic-ion; --period: 2.8s; }
 @keyframes mythic-orbit {

@@ -14,6 +14,34 @@ function Layer({ name, children }: { name: string; children: ReactNode }) {
 
 export function MythicScene({ id }: { id: string }) {
   switch (id) {
+    case 'jack_frost':
+      return <>
+        <Layer name="mythic-winter-wind">
+          <path stroke="#a1faff" fill="none" strokeWidth="1.3" d="M-80 22Q-53 5-34 10T5 4M-32 18Q-18 10 1 13M-67 25Q-39 15-23 19"/>
+          <path fill="white" d="M-32 5l2 5 5 1-5 1-2 5-1-5-5-1 5-1ZM-62 15l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+        </Layer>
+        <Layer name="mythic-frost">
+          <path stroke="white" strokeWidth="1.8" strokeLinecap="round" d="M23 0h1M42 14h2M72 2h1m24 9h1m14-14h2m20 14h2m16-7h1M86-10h1"/>
+        </Layer>
+      </>
+    case 'santa_claus':
+      return <>
+        <Layer name="mythic-ribbon">
+          <path fill="#ffda8d" d="M-16 14Q40-9 87 1T171-5V1Q120 13 78 3T-16 17ZM-16 28Q52 37 80 32T176 16V20Q126 20 93 31T-16 32Z"/>
+        </Layer>
+        <Layer name="mythic-garland">
+          <path fill="#fff7ba" d="M32 16l2 6 6 2-6 1-2 6-2-6-6-1 6-2ZM117 0l1 4 4 1-4 2-1 4-1-4-4-2 4-1ZM142 16l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+        </Layer>
+      </>
+    case 'christmas_spirit':
+      return <>
+        <Layer name="mythic-frost">
+          <path d="M10 3h2m17 17h2M45 6h2m20 23h2M77 8h2m22 13h2m15-16h2m20 18h2m16-14h2M8-14h2m46 2h2m35 3h2m32-6h2" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+        </Layer>
+        <Layer name="mythic-garland">
+          <path fill="#ffde87" d="m30 3 1 4 4 1-4 1-1 4-1-4-4-1 4-1zm89 17 1 4 5 1-5 1-1 4-1-4-4-1 4-1zM143 1l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+        </Layer>
+      </>
     case 'singularity':
       return (
         <>

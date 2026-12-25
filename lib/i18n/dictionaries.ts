@@ -312,6 +312,13 @@ export const dictionaries = {
       }
     },
     tags: {
+      snowman: { name: 'Snowman', desc: 'Complete level 7 of Sleigh Run.' },
+      rudolph: { name: 'Rudolph', desc: 'Complete level 15 of Sleigh Run.' },
+      jackFrost: { name: 'Jack Frost', desc: 'Complete Endless floor 10 of Sleigh Run.' },
+      gingerbread: { name: 'Gingerbread', desc: 'Complete level 5 of Rooftop Delivery.' },
+      toymakerElf: { name: 'Toymaker Elf', desc: 'Complete level 10 of Rooftop Delivery.' },
+      santaClaus: { name: 'Santa Claus', desc: 'Complete Endless floor 10 of Rooftop Delivery.' },
+      christmasSpirit: { name: 'Christmas Spirit', desc: 'Complete all 25 basic levels of Christmas Eve.' },
       firstContact: { name: 'First Contact', desc: 'Win 5 matches against Nemo.' },
       machineBreaker: { name: 'Machine Breaker', desc: 'Win 5 matches against Micky.' },
       cyberHunter: { name: 'Cyber Hunter', desc: 'Win 5 matches against Rachael.' },
@@ -829,6 +836,13 @@ export const dictionaries = {
       }
     },
     tags: {
+      snowman: { name: 'Snowman', desc: 'Hoàn thành màn 7 của Đường xe tuyết.' },
+      rudolph: { name: 'Rudolph', desc: 'Hoàn thành màn 15 của Đường xe tuyết.' },
+      jackFrost: { name: 'Chúa tể băng giá', desc: 'Hoàn thành tầng 10 Endless của Đường xe tuyết.' },
+      gingerbread: { name: 'Gingerbread', desc: 'Hoàn thành màn 5 của Quà trên mái nhà.' },
+      toymakerElf: { name: 'Tinh linh xưởng quà', desc: 'Hoàn thành màn 10 của Quà trên mái nhà.' },
+      santaClaus: { name: 'Santa Claus', desc: 'Hoàn thành tầng 10 Endless của Quà trên mái nhà.' },
+      christmasSpirit: { name: 'Christmas Spirit', desc: 'Hoàn thành cả 25 màn cơ bản trong Đêm Giáng sinh.' },
       firstContact: { name: 'First Contact', desc: 'Thắng Nemo 5 trận.' },
       machineBreaker: { name: 'Machine Breaker', desc: 'Thắng Micky 5 trận.' },
       cyberHunter: { name: 'Cyber Hunter', desc: 'Thắng Rachael 5 trận.' },

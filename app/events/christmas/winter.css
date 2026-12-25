@@ -1,0 +1,276 @@
+[data-campaign="christmas"]:is(.event-page,.event-modal) {
+  --paper: #f7f5eb;
+  --surface: #fffef9;
+  --tile: #f6f5ec;
+  --edge: #dcded3;
+  --line: #bdcfc4;
+  --ink-text: #163e39;
+  --soft: #526965;
+  --tint: #e2f1e8;
+  --accent: #10705c;
+  --active: #16715c;
+  --active-ink: white;
+  --shadow: 0 6px 20px #16453408;
+  color-scheme: light;
+}
+.winter-loading {
+  min-height: 55svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+.event-page[data-campaign="christmas"] {
+  background: radial-gradient(ellipse at top,#dcece4,transparent 65%),var(--paper);
+}
+.event-page[data-campaign="christmas"] .event-cover { min-height: 217px; }
+.event-page[data-campaign="christmas"] .event-cover::before { left: 42%; background-position: right center; }
+.event-page[data-campaign="christmas"] .event-cover h1 { font-family: var(--font-serif), Georgia, serif; letter-spacing: -.03em; }
+.winter-prize {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 0;
+  border: 1px solid #ecd7ad;
+  border-radius: 16px;
+  padding: 13px 24px;
+  background: linear-gradient(103deg,#fff5d9,#fffaf2);
+  color: #674524;
+}
+.winter-prize > svg { color: #af7217; }
+.winter-prize > div { flex: 1; }
+.winter-prize progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  margin-top: 7px;
+  overflow: hidden;
+  background: #f0e2c4;
+}
+.winter-prize progress::-webkit-progress-bar { background: transparent; }
+.winter-prize progress::-webkit-progress-value { background: #dd9d25; }
+.winter-prize progress::-moz-progress-bar { background: #dd9d25; }
+.winter-prize :is(h2,strong) {font-weight: 670; font-size: .91rem;}
+.winter-tracks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.winter-track[data-track="chimney"] { --active: #b3393e; --tint: #ffefeb; --accent: #b3393e; }
+.winter-track h2 { font-size: 1.18rem; }
+.winter-track p { margin-top: 6px; font-size: .88rem; color: var(--soft); }
+.winter-grid { display: grid; margin: 20px 0; grid-template-columns: repeat(5,1fr); gap: 9px; }
+.winter-grid > * {
+  border-radius: 12px;
+  background: var(--tile);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  border: 1px solid var(--edge);
+  font-size: 1rem;
+  font-weight: 700;
+  height: 61px;
+  color: #6c7874;
+}
+.winter-grid [data-state="current"] { background: var(--active); border-color: var(--active); color: white; box-shadow: 0 4px 9px #0e302016; }
+.winter-grid [data-state="done"] { color: var(--accent); background: var(--tint); }
+.winter-grid a:hover { border-color: var(--active); filter: brightness(1.08); }
+.winter-reward { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--edge); padding: 9px 0; }
+.winter-reward:last-child { padding-bottom: 0; }
+.winter-reward > span { display: inline-flex; align-items: center; gap: 7px; font-size: .85rem; font-weight: 550; color: var(--soft); }
+.winter-reward .lucide-check { color: var(--accent); }
+.winter-endless { border-top: 1px solid var(--edge); padding: 14px 0 5px; }
+.winter-endless + .winter-reward { border: none; }
+.winter-endless > * {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 14px;
+  color: var(--soft);
+  background: var(--tile);
+  border-radius: 12px;
+  font-size: .93rem;
+}
+.winter-endless span { margin-left: auto; font-size: .8rem; }
+.winter-endless a { background: var(--active); color: white; }
+.winter-endless a:hover { filter: brightness(1.08); }
+@media (min-width:736px) {
+  .winter-track[data-track="chimney"] .winter-grid > * { height: 96px; }
+}
+.winter-note { text-align: center; color: var(--soft); margin: 19px auto 0; font-size: .8rem; }
+.winter-play { width: 100%; max-width: 600px; margin: auto; }
+.winter-play .game-hint { margin: 0; padding: 14px 3px; font-size: .92rem; }
+.winter-play[data-track="sleigh"] { max-width: clamp(470px, 100svh - 300px, 534px); }
+.winter-board {
+  width: 100%;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 21px;
+  padding: 0 15px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.winter-stats, .winter-actions, .winter-actions button, .roof-key, .roof-key span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.winter-stats { min-height: 51px; justify-content: space-evenly; font-size: .84rem; color: var(--soft); }
+.winter-stats b { margin-left: 4px; color: var(--ink-text); font-size: 1rem; }
+.winter-feedback { min-height: 43px; padding: 12px 0; font-size: .8rem; color: var(--soft); text-wrap: balance; }
+.winter-actions { gap: 9px; margin: 15px 0; }
+.winter-actions button, .roof-pad button {
+  min-height: 43px;
+  font-size: .88rem;
+  font-weight: 600;
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--ink-text);
+  touch-action: manipulation;
+}
+.winter-actions button:last-child { background: #fff2c9; color: #80551a; border-color: #ecd3a0; }
+.winter-actions button:disabled { opacity: .45; }
+.winter-actions button:not(:disabled):hover { border-color: var(--accent); }
+.winter-actions button:active,.roof-pad button:active { transform: translateY(1px); }
+.ice-lake {
+  padding: 2.6% 5% 2.6% 2.6%;
+  background: linear-gradient(130deg,#12535e,#092e49 87%);
+  border-radius: 16px;
+  box-shadow: inset 0 -4px 0 #102c45;
+}
+.ice-board {
+  position: relative;
+  aspect-ratio: 1;
+  background-color: #d8ebee;
+  background-image: linear-gradient(to right,#8dbac060 1px,transparent 1px),linear-gradient(#8dbac060 1px,transparent 1px);
+  background-size: calc(100% / var(--cells)) calc(100% / var(--cells));
+  border-radius: 10px;
+  box-shadow: inset 0 3px 10px #14324530;
+  touch-action: none;
+  user-select: none;
+  container-type: inline-size;
+}
+.sled-lane, .sled-gate {
+  position: absolute;
+  top: calc(100% * var(--lane) / var(--cells));
+  height: calc(100% / var(--cells));
+  background: #fff2bfaf;
+  display: flex;
+  align-items: center;
+}
+.sled-lane { width: 100%; justify-content: end; color: #bd832e; padding-right: 1%; }
+.sled-lane svg { width: 5%; margin-left: -2%; }
+.sled-gate { left: 100%; width: 5.9%; color: #754718; border-radius: 0 6px 6px 0; background: linear-gradient(#f5bd4d,#fff4bc,#f5bd4d); }
+.ice-piece, .ice-destination {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  padding: .52cqw;
+  transition: left .15s ease, top .15s ease;
+}
+.ice-board .ice-piece[data-dir=h] { cursor: ew-resize; }
+.ice-board .ice-piece[data-dir=v] { cursor: ns-resize; }
+.ice-piece > span {
+  width: 100%;
+  height: 100%;
+  border-radius: 2.5cqw;
+  border: max(1px,.35cqw) solid #458faa;
+  color: #176092a6;
+  background:
+    linear-gradient(128deg,transparent 18%,#ffffff57 18.5% 31%,transparent 31.5% 55%,#ffffff3d 55.5% 59%,transparent 59.5%),
+    linear-gradient(165deg,#bcf5fa 2%,#86dff4 56%,#72c3ea);
+  box-shadow: inset 0 -1.2cqw 0 #4194b8aa,inset .55cqw .85cqw 0 #ecffffcc,inset -.6cqw -.95cqw 0 #daf9ff,0 .45cqw .65cqw #16425832;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.ice-piece svg:first-child { width: calc(43cqw / var(--cells)); height: calc(43cqw / var(--cells)); color: #fff; }
+.ice-piece svg:last-child { position: absolute; width: calc(24cqw / var(--cells)); height: calc(24cqw / var(--cells)); }
+.ice-piece[data-dir=h] svg:last-child { right: 1.6cqw; }
+.ice-piece[data-dir=v] svg:last-child { bottom: 1.9cqw; }
+.red-sleigh > span {
+  background: linear-gradient(145deg,#b12a3d,#7c1323);
+  border-color: #7a272c;
+  box-shadow: inset 0 -1cqw #64152b,inset 0 .6cqw #f98263, inset 0 0 0 .5cqw #ffc762,0 .4cqw .6cqw #47252566;
+}
+.red-sleigh i { position: absolute; inset: -2% 2% 7%; background: url('/christmas-sleigh.svg') center / contain no-repeat; }
+.ice-piece[aria-pressed=true] > span { outline: .6cqw solid #147451; }
+.ice-piece[data-hint] > span { outline: .9cqw solid #ffb831; z-index: 2; }
+.ice-destination { color: #085d54; width: calc(100% / var(--cells)); height: calc(100% / var(--cells)); }
+.ice-destination svg { background: #86dcb6; border-radius: 50%; padding: 3px; width: 7cqw; height: 7cqw; }
+.ice-destination[data-hint] svg { color: #743f05; background: #ffcc42; width: 10cqw; height: 10cqw; }
+.roof-scene {
+  border-radius: 16px;
+  touch-action: none;
+  user-select: none;
+  background-color: #102a43;
+  background-image: radial-gradient(circle at 80% 0%,#22727199,transparent 62%),radial-gradient(#dbe7fc7a .9px,transparent 1.5px),radial-gradient(#dbe7fc59 1px,transparent 1.5px);
+  background-size: cover,47px 47px,79px 79px;
+  background-position: center, 0 0, 9px 18px;
+}
+.roof-scene > svg { width: 100%; height: clamp(254px,100dvh - 464px,415px); display: block; }
+.roof-key { color: var(--soft); gap: 18px; font-size: .81rem; margin: 12px 0; }
+.roof-key span { gap: 6px; }
+.roof-key i { width: 14px; height: 14px; border-radius: 3px; }
+.chimney-key { background: #3b2420; border: 3px solid #cf6242; }
+.glass-key { background: linear-gradient(135deg,#44bedf 40%,#cffbff 42% 55%,#49bdda 58%); }
+.roof-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  gap: 5px;
+  justify-content: center;
+}
+.roof-pad button { display: grid; place-items: center; padding: 0; background: var(--active); color: white; border-color: transparent; }
+.roof-pad button:hover { filter: brightness(1.12); }
+.roof-pad [data-roll="up"] { grid-area: 1/2; }
+.roof-pad [data-roll="left"] { grid-area: 2/1; }
+.roof-pad [data-roll="down"] { grid-area: 2/2; }
+.roof-pad [data-roll="right"] { grid-area: 2/3; }
+.roof-pad [data-hint] { background: #ffcb58; color: #653904; }
+.winter-play [data-hint] { filter: drop-shadow(0 0 5px #ffbe25b0); }
+@media (prefers-reduced-motion: no-preference) {
+  .red-sleigh:disabled { animation: sled-exit .33s .18s ease-in forwards; }
+  .parcel-drop { animation: parcel-drop .5s .23s ease-in forwards; transform-box: fill-box; transform-origin: center 72%; }
+  @keyframes sled-exit { to { transform: translateX(50%); opacity: 0; } }
+  @keyframes parcel-drop { to { transform: translateY(.4px) scale(.16); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .ice-piece { transition: none; } }
+@media (max-width:735px) {
+  .event-page[data-campaign="christmas"] .winter-category { display: none; }
+  .event-page[data-campaign="christmas"] .event-kicker { text-shadow: 0 1px 3px #073f36; }
+  .winter-tracks { grid-template-columns: 1fr; gap: 12px; }
+  .winter-prize { flex-wrap: wrap; gap: 8px; justify-content: center; padding: 12px 16px; margin: 12px 0; }
+  .winter-prize > div { min-width: 65%; }
+  .winter-prize > svg { display: none; }
+  .winter-prize :is(h2,strong) { font-size: .82rem; }
+  .winter-grid { margin: 14px 0; gap: 7px; }
+  .winter-grid > * { height: 50px; }
+  .winter-reward { --tag-size: clamp(10px,3vw,12px); }
+  .event-page[data-campaign="christmas"] .event-cover { min-height: 166px; }
+  .event-page[data-campaign="christmas"] .event-cover::before { left: 24%; right: 0; background-position: 85% center; mask-image: linear-gradient(to right,transparent 10%,black 46%); }
+  .winter-board { padding: 0 9px; }
+  .winter-actions { margin-top: 11px; gap: 6px; }
+  .winter-actions button { padding-inline: 10px; font-size: .8rem; gap: 4px; }
+  .winter-stats { font-size: .75rem; min-height: 43px; }
+  .winter-play .game-hint { padding: 11px 0; font-size: .85rem; }
+  .roof-scene > svg { height: min(90vw,43svh); }
+  .roof-key { font-size: .74rem; gap: 12px; }
+  .winter-feedback { font-size: .75rem; min-height: 37px; padding: 10px 0; }
+}
+@media (max-width:370px) {
+  .winter-endless > * { font-size: .83rem; gap: 5px; padding-inline: 8px; }
+  .winter-endless span { font-size: .73rem; }
+  .winter-actions button { padding-inline: 7px; font-size: .74rem; }
+  .winter-reward { gap: 6px; }
+  .winter-reward > span { font-size: .75rem; }
+}

@@ -94,7 +94,7 @@ export function BotMatch({ settings, stats, uid, leave, onSaved }: MatchProps) {
                 {earned ? (vi ? 'Vừa mở khóa' : 'Just unlocked') : vi ? 'Tiến độ tag' : 'Tag progress'}
                 <strong>{Math.min(wins, WINS_FOR_TAG)}/{WINS_FOR_TAG}</strong>
               </span>
-              <PlayerTag tagId={bot.tag} currentValue={wins}/>
+              <PlayerTag tagId={bot.tag} currentValue={wins} isUnlocked={wins >= WINS_FOR_TAG}/>
               {!uid && <small>{vi ? 'Chế độ khách · Chỉ lưu trên trình duyệt này' : 'Guest · Saved in this browser only'}</small>}
             </>}
         </div>}

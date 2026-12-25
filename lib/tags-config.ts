@@ -3,6 +3,34 @@ import { WINS_FOR_TAG } from './bots/roster';
 import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags';
 
 export const PLAYER_TAGS: Record<string, PlayerTag> = {
+  snowman: {
+    id: 'snowman', nameKey: 'tags.snowman.name', descriptionKey: 'tags.snowman.desc',
+    icon: 'Snowflake', rarity: 'elite', fixedFinish: 'silver', conditionType: 'christmas_sleigh', targetValue: 7,
+  },
+  rudolph: {
+    id: 'rudolph', nameKey: 'tags.rudolph.name', descriptionKey: 'tags.rudolph.desc',
+    icon: 'BellRing', rarity: 'epic', fixedFinish: 'gold', conditionType: 'christmas_sleigh', targetValue: 15,
+  },
+  jack_frost: {
+    id: 'jack_frost', nameKey: 'tags.jackFrost.name', descriptionKey: 'tags.jackFrost.desc',
+    icon: 'Snowflake', rarity: 'mythic', conditionType: 'christmas_sleigh_endless', targetValue: 10,
+  },
+  gingerbread: {
+    id: 'gingerbread', nameKey: 'tags.gingerbread.name', descriptionKey: 'tags.gingerbread.desc',
+    icon: 'Gift', rarity: 'elite', fixedFinish: 'silver', conditionType: 'christmas_chimney', targetValue: 5,
+  },
+  toymaker_elf: {
+    id: 'toymaker_elf', nameKey: 'tags.toymakerElf.name', descriptionKey: 'tags.toymakerElf.desc',
+    icon: 'Sparkles', rarity: 'epic', fixedFinish: 'gold', conditionType: 'christmas_chimney', targetValue: 10,
+  },
+  santa_claus: {
+    id: 'santa_claus', nameKey: 'tags.santaClaus.name', descriptionKey: 'tags.santaClaus.desc',
+    icon: 'Gift', rarity: 'mythic', conditionType: 'christmas_chimney_endless', targetValue: 10,
+  },
+  christmas_spirit: {
+    id: 'christmas_spirit', nameKey: 'tags.christmasSpirit.name', descriptionKey: 'tags.christmasSpirit.desc',
+    icon: 'TreePine', rarity: 'mythic', conditionType: 'christmas_total', targetValue: 25,
+  },
   first_contact: {
     id: 'first_contact', nameKey: 'tags.firstContact.name', descriptionKey: 'tags.firstContact.desc',
     icon: 'Radio', rarity: 'common', fixedFinish: 'bronze', conditionType: 'bot_nemo_wins', targetValue: WINS_FOR_TAG,
