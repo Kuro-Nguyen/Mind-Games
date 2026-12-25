@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { toast } from 'sonner'
-import { getTagFinish, PrestigeTag } from '@/components/ui/prestige-tag'
+import { getTagAppearance, PrestigeTag } from '@/components/ui/prestige-tag'
 import { PLAYER_TAGS } from '@/lib/tags-config'
 import { useLanguage } from '@/components/language-provider'
 import { useRouter } from 'next/navigation'
@@ -26,7 +26,7 @@ export function TagUnlockNotifier() {
           <div className="flex w-[min(360px,calc(100vw-2rem))] flex-wrap items-center gap-3 rounded-2xl border border-border/50 bg-card/95 p-4 shadow-xl backdrop-blur-sm animate-in slide-in-from-bottom-2 fade-in duration-300">
             <div className="min-w-0 max-w-full flex-auto">
               <h3 className="text-[11px] font-black uppercase tracking-wider text-primary">{t('tags.unlocked')}</h3>
-              <PrestigeTag tagId={tagId} finish={getTagFinish(tag)} label={tagName} className="mt-1" />
+              <PrestigeTag tagId={tagId} {...getTagAppearance(tag)} label={tagName} className="mt-1" />
             </div>
             <button
               onClick={() => {

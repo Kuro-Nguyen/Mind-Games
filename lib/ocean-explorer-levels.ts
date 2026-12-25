@@ -23,12 +23,20 @@ const manualLevels: OceanLevelConfig[] = [
   }
 ];
 
-// Dynamically but consistently generated levels (4-10) using Fixed Seeds
+// Fixed seeds for levels 4–10. Reuse the precomputed layouts for the two slow searches.
 export const OCEAN_LEVELS: OceanLevelConfig[] = [
   ...manualLevels,
   generateOceanLevel(4, 8, 4, 444),  // Level 4: 8x8, 4 fish, Seed 444
-  generateOceanLevel(5, 8, 5, 555),  // Level 5: 8x8, 5 fish, Seed 555
-  generateOceanLevel(6, 8, 5, 666),  // Level 6: 8x8, 5 fish, Seed 666
+  { // generateOceanLevel(5, 8, 5, 555)
+    level: 5, size: 8,
+    fishes: [{ id: 'f1', row: 2, col: 5 }, { id: 'f2', row: 4, col: 4 }, { id: 'f3', row: 2, col: 3 }, { id: 'f4', row: 2, col: 1 }, { id: 'f5', row: 7, col: 0 }],
+    ports: [{ id: 'p1', row: 4, col: 5, targetLength: 9 }, { id: 'p2', row: 3, col: 3, targetLength: 9 }, { id: 'p3', row: 3, col: 1, targetLength: 14 }, { id: 'p4', row: 6, col: 0, targetLength: 10 }, { id: 'p5', row: 1, col: 7, targetLength: 22 }]
+  },
+  { // generateOceanLevel(6, 8, 5, 666)
+    level: 6, size: 8,
+    fishes: [{ id: 'f1', row: 6, col: 3 }, { id: 'f2', row: 2, col: 2 }, { id: 'f3', row: 3, col: 5 }, { id: 'f4', row: 7, col: 6 }, { id: 'f5', row: 0, col: 5 }],
+    ports: [{ id: 'p1', row: 2, col: 3, targetLength: 11 }, { id: 'p2', row: 4, col: 5, targetLength: 14 }, { id: 'p3', row: 6, col: 6, targetLength: 9 }, { id: 'p4', row: 0, col: 6, targetLength: 10 }, { id: 'p5', row: 6, col: 0, targetLength: 20 }]
+  },
   generateOceanLevel(7, 10, 6, 777), // Level 7: 10x10, 6 fish, Seed 777
   generateOceanLevel(8, 10, 6, 888), // Level 8: 10x10, 6 fish, Seed 888
   generateOceanLevel(9, 10, 7, 999), // Level 9: 10x10, 7 fish, Seed 999

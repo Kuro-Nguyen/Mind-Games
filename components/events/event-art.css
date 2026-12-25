@@ -1,0 +1,108 @@
+[data-campaign="ocean"] {
+  --artwork: url('/ocean-expedition.svg');
+  --cover: #07314b;
+  --cover-text: #f2ffff;
+  --overline: #8fe9ed;
+  --button: #8ff0df;
+  --button-text: #06334a;
+}
+
+[data-campaign="bee"] {
+  --artwork: url('/bee-meadow.svg');
+  --cover: #ffdf8a;
+  --cover-text: #472709;
+  --overline: #7e450c;
+  --button: #522e12;
+  --button-text: #fff6d5;
+}
+
+.event-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.event-cover {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  color: var(--cover-text);
+  background-color: var(--cover);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px #4229000a, 0 2px 5px #18232e09;
+  font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
+}
+
+.event-cover::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 35%;
+  background: var(--artwork) center right / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 40%);
+}
+
+.event-kicker, .event-open {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.event-kicker {
+  font-size: .69rem;
+  font-weight: 700;
+  letter-spacing: .105em;
+  color: var(--overline);
+  text-transform: uppercase;
+}
+
+.event-cards .event-cover {
+  padding: 1.35rem 1.5rem;
+  min-height: 158px;
+}
+
+.event-cards h2 {
+  margin: .6rem 0 1.2rem;
+  max-width: 62%;
+  font-weight: 750;
+  font-size: clamp(1.2rem, 2.27vw, 1.52rem);
+  letter-spacing: -.03em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.event-open {
+  font-weight: 650;
+  font-size: .85rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  padding-bottom: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .event-cover::before, .event-open svg { transition: transform .32s ease; }
+  .event-cards a:hover::before { transform: scale(1.035); }
+  .event-cards a:hover svg:last-child { transform: translateX(3px); }
+}
+
+@media (max-width: 900px) {
+  .event-cards .event-cover { padding: 1.1rem; min-height: 142px; }
+  .event-cards h2 { margin: .45rem 0 .95rem; }
+}
+
+@media (max-width: 760px) {
+  .event-cards { grid-template-columns: 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+  .event-cards h2 { font-size: clamp(1.18rem, 4.8vw, 1.55rem); }
+  .event-cards .event-cover::before { left: max(33%, 100% - 320px); }
+}
+
+@media (max-width: 430px) {
+  .event-cards .event-cover { padding: .95rem; min-height: 132px; }
+  .event-cards h2 { max-width: 58%; }
+  .event-cards .event-cover::before { background-position: 68% center; }
+  .event-kicker { font-size: .62rem; gap: .35rem; }
+}

@@ -5,6 +5,7 @@ export interface PlayerTag {
   nameKey: string;
   descriptionKey: string;
   rarity: TagRarity;
+  fixedFinish?: 'bronze' | 'silver' | 'gold';
   icon: string; // Emoji or SVG icon identifier
   conditionType?: string; // Used later by the engine to check unlock conditions
   targetValue?: number; // The threshold needed to unlock

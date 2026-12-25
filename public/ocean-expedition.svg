@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none">
+  <defs>
+    <radialGradient id="water" cx=".7" cy="0" r=".96">
+      <stop stop-color="#6aebdf"/><stop offset=".42" stop-color="#10859e"/><stop offset="1" stop-color="#07314b"/>
+    </radialGradient>
+    <linearGradient id="beam" x2=".25" y2="1"><stop stop-color="#dffff6" stop-opacity=".44"/><stop offset="1" stop-color="#dcfff9" stop-opacity="0"/></linearGradient>
+    <linearGradient id="lamp"><stop stop-color="#aefff8" stop-opacity="0"/><stop offset="1" stop-color="#fff6be" stop-opacity=".82"/></linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffbbb"/><stop offset=".14" stop-color="#ffda67"/><stop offset=".6" stop-color="#ffad29"/><stop offset="1" stop-color="#dc6020"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#8cf6f9"/><stop offset=".5" stop-color="#218da6"/><stop offset="1" stop-color="#12354e"/></linearGradient>
+    <path id="fish" d="M0 0Q13-13 30-3L40-9L37 0L40 9L30 3Q13 13 0 0" fill="currentColor"/>
+    <path id="kelp" d="M0 0C16-34-25-60 0-100C-5-59 31-57 0 0M0 0Q8-59 36-63Q18-41 0 0M0 0Q-30-23-29-45Q-4-28 0 0" fill="currentColor"/>
+    <g id="reef" stroke="currentColor" stroke-linecap="round" stroke-width="8">
+      <path d="M0 0Q1-20-11-33T-18-61M-11-33Q-38-34-36-51M-2-15Q29-30 23-57M8-21Q34-20 41-36M0-62L-17-45"/>
+    </g>
+    <g id="bubble"><circle r="8" stroke="#c8fcff" stroke-width="1.6"/><path d="M-5 0q0-4 4-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>
+  </defs>
+  <path fill="url(#water)" d="M0 0h600v360H0z"/>
+  <path fill="url(#beam)" d="M345-20h54L93 272H0zm92 0h23L244 287h-57zm61 0h87L391 319h-71zm-170 0h-12L50 161z"/>
+  <g fill="#ddfffc" opacity=".28">
+    <path d="M150 25q59-18 140-9l44 5q-85-8-184 4M326 38q56-14 112-6t111-3q-57 17-131 8zM259 53q40-13 83-6zM390 8q67 9 135-5l75 6v8Q463 8 390 8"/>
+  </g>
+  <g color="#064969" opacity=".7">
+    <use href="#fish" transform="translate(112 147) scale(.8)"/><use href="#fish" transform="translate(165 128) scale(.58)"/>
+    <use href="#fish" transform="translate(149 163) scale(.42)"/><use href="#fish" transform="translate(496 86) scale(.72)"/>
+    <use href="#fish" transform="translate(539 72) scale(.45)"/><use href="#fish" transform="translate(527 102) scale(.5)"/>
+  </g>
+  <path fill="#07506b" d="M0 217q85-39 197 60t260-4l143-100v187H0"/>
+  <g color="#0a5770"><use href="#kelp" transform="translate(537 303) scale(1.4)"/><use href="#reef" transform="translate(103 287) scale(1.45)"/></g>
+  <path fill="#073651" d="M0 253q94-37 185 35t211 18q115-70 204-66v120H0"/>
+  <g color="#052d46"><use href="#kelp" transform="translate(584 284) scale(1.77)"/><use href="#kelp" transform="translate(231 345) scale(.84)"/></g>
+  <g opacity=".75">
+    <use href="#bubble" transform="translate(199 201) scale(.52)"/><use href="#bubble" transform="translate(206 91) scale(.94)"/>
+    <use href="#bubble" transform="translate(224 64) scale(.5)"/><use href="#bubble" transform="translate(483 170) scale(.62)"/>
+    <use href="#bubble" transform="translate(503 146) scale(1.12)"/><use href="#bubble" transform="translate(479 121) scale(.45)"/>
+    <use href="#bubble" transform="translate(504 200) scale(.33)"/><use href="#bubble" transform="translate(390 268) scale(.64)"/>
+  </g>
+  <!-- Brass exploration sub -->
+  <g transform="translate(347 181) rotate(-9)">
+    <path d="M-94-10L-295-81V78L-94 9z" fill="url(#lamp)"/>
+    <g stroke="#143952" stroke-width="6" stroke-linejoin="round">
+      <path d="M-14-55v-27h-23" stroke-width="16"/><path d="M-14-55v-27h-23" stroke="#f6ae43" stroke-width="7"/>
+      <rect x="-45" y="-93" width="12" height="22" rx="3" fill="#ffdc79"/>
+      <rect x="-36" y="-65" width="61" height="32" rx="13" fill="#f09430"/>
+      <path d="M33-34q33-26 61-19L80-14M33 33q33 26 61 19L80 14" fill="#fa7940"/>
+      <path d="M105 0q-8-37 8-37q15 2 0 37q9 34-5 37q-16-2-3-37" fill="#fbb241"/>
+      <rect x="67" y="-14" width="43" height="28" rx="7" fill="#4a8090"/>
+      <rect x="-104" y="-14" width="29" height="28" rx="9" fill="#fffcaf"/>
+      <path d="M-39-51H6Q64-51 86-13Q93 0 86 13Q64 51 6 51H-39A51 51 0 0 1-39-51Z" fill="url(#gold)"/>
+      <path d="M-76 31Q-10 52 76 24Q54 52 1 52H-39Q-64 52-76 31" fill="#e36d2e" stroke="none"/>
+      <circle cx="-33" r="36" fill="#f8c55e"/><circle cx="-33" r="28" stroke-width="5" fill="url(#glass)"/>
+      <g stroke="#edffff" stroke-linecap="round"><path d="M-51 1a18 18 0 0 1 19-19"/><path d="M-106-6V5" stroke-width="4"/></g>
+      <circle cx="31" r="15" fill="url(#glass)" stroke-width="5"/>
+      <path d="M-67-33Q-50-47-21-44H7" stroke="#fff6c6" stroke-linecap="round" stroke-width="4"/>
+      <path d="M56-7h11m-11 8h11m-11 8h11" stroke-linecap="round" stroke-width="4"/>
+    </g>
+  </g>
+  <g color="#0c8b91"><use href="#kelp" transform="translate(437 354) scale(.87)"/><use href="#kelp" transform="translate(155 357) scale(1.22)"/></g>
+  <g color="#ff8b68"><use href="#reef" transform="translate(500 335) scale(1.23)"/><use href="#reef" transform="translate(200 357) scale(.74)"/></g>
+  <path d="M0 300Q92 258 200 330T458 320Q526 303 600 268V360H0" fill="#05283e"/>
+  <g color="#0b6671"><use href="#kelp" transform="translate(574 352) scale(1.1)"/><use href="#kelp" transform="translate(82 341) scale(.85)"/></g>
+  <g color="#b9f5df"><use href="#fish" transform="translate(291 296) scale(.66)"/><use href="#fish" transform="translate(329 279) scale(.43)"/><use href="#fish" transform="translate(345 305) scale(.35)"/></g>
+</svg>

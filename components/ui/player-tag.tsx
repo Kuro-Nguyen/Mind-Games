@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/components/language-provider';
-import { getTagFinish, getTagTitle, PrestigeTag } from './prestige-tag';
+import { getTagAppearance, PrestigeTag } from './prestige-tag';
 
 interface PlayerTagProps {
   tagId: string;
@@ -52,9 +52,9 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
   const tag = PLAYER_TAGS[tagId];
   if (!tag) return null;
 
-  const finish = getTagFinish(tag, currentTier);
+  const appearance = getTagAppearance(tag, currentTier);
   const label = t(tag.nameKey);
-  const tagName = getTagTitle(label, finish);
+  const tagName = appearance.rank ? `${label} ${appearance.rank}` : label;
   const accessibleName = isUnlocked ? tagName : tagName + ', ' + t('tags.locked');
 
   const currentTierDef = tag.tiers?.find(t => t.level === currentTier);
@@ -73,7 +73,7 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
   const triggerElement = TagComponent ? (
     <TagComponent className={className} unlocked={isUnlocked} />
   ) : (
-    <PrestigeTag tagId={tagId} finish={finish} label={label} unlocked={isUnlocked} className={className} />
+    <PrestigeTag tagId={tagId} {...appearance} label={label} unlocked={isUnlocked} className={className} />
   );
 
   const contentBody = (

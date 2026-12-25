@@ -124,6 +124,16 @@
 }
 
 .mythic-comet { --motion: mythic-comet; --period: 4.7s; }
+.mythic-orbit { --motion: mythic-orbit; --period: 4.8s; }
+.mythic-ion { --motion: mythic-ion; --period: 2.8s; }
+@keyframes mythic-orbit {
+  0%,100% { transform: rotate(-7deg) scale(.91); opacity: .48; }
+  50% { transform: rotate(9deg) scale(1.1); opacity: .98; }
+}
+@keyframes mythic-ion {
+  0%,100% { transform: scaleX(.96); opacity: .15; }
+  46% { transform: scaleX(1.08); opacity: .96; }
+}
 .mythic-constellation { --motion: mythic-constellation; --period: 4.7s; }
 
 @keyframes mythic-comet {

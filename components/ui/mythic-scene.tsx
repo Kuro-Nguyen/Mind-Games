@@ -14,6 +14,19 @@ function Layer({ name, children }: { name: string; children: ReactNode }) {
 
 export function MythicScene({ id }: { id: string }) {
   switch (id) {
+    case 'singularity':
+      return (
+        <>
+          <Layer name="mythic-orbit">
+            <ellipse cx="83" cy="16" rx="54" ry="10" stroke="#ff4168" fill="none" strokeWidth="2" transform="rotate(-11 83 16)" />
+            <ellipse cx="83" cy="16" rx="31" ry="6" stroke="#ffe2bf" fill="none" strokeWidth=".9" transform="rotate(20 83 16)" />
+          </Layer>
+          <Layer name="mythic-ion">
+            <path d="M5 6h22l6 6h13m73 12h15l5-5h27" stroke="#ff886d" strokeWidth="1.6" fill="none"/>
+            <path d="M27 4v4m18 2v4m75 8v4m20-9v4" stroke="#fff" strokeWidth="4"/>
+          </Layer>
+        </>
+      )
     case 'leviatan':
       return (
         <>

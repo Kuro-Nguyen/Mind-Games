@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:bots": "tsc --outDir .next/bot-tests --target ES2022 --module commonjs --moduleResolution node --skipLibCheck --strict tests/bots.test.ts && node --test .next/bot-tests/tests/bots.test.js"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

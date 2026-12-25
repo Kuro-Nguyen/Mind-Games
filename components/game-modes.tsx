@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Bot } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
@@ -57,7 +58,7 @@ type Mode = {
 }
 
 export function GameModes() {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
   const [roomCode, setRoomCode] = useState('')
   const router = useRouter()
 
@@ -71,6 +72,16 @@ export function GameModes() {
       badge: t('lobby.warmUp'),
       badgeClass: 'text-pastel-blue-fg bg-pastel-blue',
       href: '/solo/practice',
+    },
+    {
+      title: locale === 'vi' ? 'Đấu với máy' : 'VS Bot',
+      description: locale === 'vi' ? 'Thử sức với 4 bot trong 15 trò chơi và mở khóa tag riêng.' : 'Challenge four bots across 15 games and unlock their unique tags.',
+      icon: Bot,
+      iconClass: 'text-pastel-yellow-fg bg-pastel-yellow',
+      borderClass: 'hover:border-pastel-yellow-fg/30',
+      badge: '1 vs 1',
+      badgeClass: 'text-pastel-yellow-fg bg-pastel-yellow',
+      href: '/bots',
     },
     {
       title: t('lobby.playFriends'),
@@ -92,7 +103,7 @@ export function GameModes() {
     }
   }
   return (
-    <section className="mx-auto max-w-5xl px-6 pt-24 pb-8">
+    <section className="mx-auto max-w-5xl px-6 pt-5 pb-8">
       <div className="max-w-2xl">
         <p className="mb-3 text-xs font-medium tracking-widest text-muted-foreground uppercase">
           {t('lobby.chooseArena')}
@@ -106,7 +117,7 @@ export function GameModes() {
         </p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
         {MODES.map((mode) => (
           <Link
             key={mode.title}

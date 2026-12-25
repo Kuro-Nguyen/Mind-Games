@@ -2,7 +2,7 @@
 
 import { useId, type CSSProperties } from 'react'
 import {
-  Bandage, Bolt, Bomb, Brain, BrainCircuit, Calculator, Candy, ChessKnight, Compass, Crown,
+  Bandage, Bolt, Bomb, Brain, BrainCircuit, Calculator, Candy, ChessKnight, Compass, Crown, Cpu, Radio, ScanEye,
   Database, DraftingCompass, Droplets, Eclipse, Eye, Flame, Flashlight, FlaskConical, Gem,
   Hexagon, Lightbulb, LockKeyhole, Medal, MoonStar, PawPrint, Route, Scale, ScrollText, Shield,
   Sigma, Skull, Sprout, Swords, TentTree, Terminal, WandSparkles, Waves, Wrench, Zap, type LucideIcon,
@@ -23,15 +23,16 @@ const finishes = {
 
 type Finish = keyof typeof finishes
 
-export function getTagFinish(tag: TagDefinition, tier = 1): Finish {
+function getTagFinish(tag: TagDefinition, tier: number): Finish {
   if (tag.rarity === 'mythic') return 'mythic'
+  if (tag.fixedFinish) return tag.fixedFinish
   if (tag.tiers?.length) return tier >= 3 ? 'gold' : tier === 2 ? 'silver' : 'bronze'
   return tag.rarity === 'event' ? 'event' : 'basic'
 }
 
-export function getTagTitle(label: string, finish: Finish) {
-  const rank = finishes[finish].rank
-  return rank ? `${label} ${rank}` : label
+export function getTagAppearance(tag: TagDefinition, tier = 1) {
+  const finish = getTagFinish(tag, tier)
+  return { finish, rank: tag.tiers?.length ? finishes[finish].rank : '' }
 }
 
 interface Design {
@@ -42,6 +43,10 @@ interface Design {
 }
 
 const designs: Record<string, Design> = {
+  first_contact: { color: '#62f2b9', icon: Radio },
+  machine_breaker: { color: '#69b1ff', icon: Cpu },
+  cyber_hunter: { color: '#b574ff', icon: ScanEye, art: '/tagbg/cyber-hunter.svg' },
+  singularity: { color: '#ff324e', metal: '#ffc195', art: '/tagbg/singularity.svg' },
   initiate: { color: '#74ca8c', icon: Sprout },
   devoted: { color: '#ff7556', icon: Flame },
   challenger: { color: '#92abe3', icon: Swords },
@@ -93,6 +98,8 @@ const designs: Record<string, Design> = {
 // Drawn at 24 units so the motifs also read at lobby size.
 function MythicSymbol({ id }: { id: string }) {
   switch (id) {
+    case 'singularity':
+      return <g><circle cx="12" cy="12" r="5" /><ellipse cx="12" cy="12" rx="11" ry="5.5" transform="rotate(-32 12 12)" stroke="currentColor" strokeWidth="2" fill="none" /><path d="m15 2 2 2-3 2zm-6 20-2-2 3-2z"/></g>
     case 'unstoppable':
       return <path d="M2 5 8 10 12 2 16 10 22 5 19 17H5ZM5 19H19V21H5Z" />
     case 'flawless':
@@ -158,13 +165,14 @@ interface PrestigeTagProps {
   tagId: string
   label: string
   finish: Finish
+  rank?: typeof finishes[Finish]['rank']
   unlocked?: boolean
   className?: string
 }
 
-export function PrestigeTag({ tagId, label, finish, unlocked = true, className }: PrestigeTagProps) {
+export function PrestigeTag({ tagId, label, finish, rank, unlocked = true, className }: PrestigeTagProps) {
   const design = designs[tagId] ?? { color: '#65cfff' }
-  const { metal, rank } = finishes[finish]
+  const { metal } = finishes[finish]
   const matte = finish === 'basic' || finish === 'event' || finish === 'bronze'
   const art = finish === 'gold' && designs[tagId]
     ? design.art ?? `/tagbg/${tagId}-bg.png`

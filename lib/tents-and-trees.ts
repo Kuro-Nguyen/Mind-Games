@@ -208,8 +208,12 @@ export function generateTentsAndTrees(difficulty: string): TentsState {
       return true
     }
 
+    // A new random layout is cheaper than exploring permutations of the
+    // same dead end on a large board.
+    let remaining = 2000
     const solve = (placed: number): boolean => {
       if (placed === targetTents) return true
+      if (--remaining < 0) return false
 
       // Find all valid candidate cells for a tent
       const candidates: [number, number][] = []
@@ -265,9 +269,15 @@ export function generateTentsAndTrees(difficulty: string): TentsState {
     }
   }
 
-  // If even after max retries we failed, fallback to whatever we generated (rare)
+  // A spaced lattice supplies a valid nonempty board even after the retry cap.
   if (finalGrid.length === 0) {
     finalGrid = Array.from({ length: size }, () => Array.from({ length: size }, () => 'empty' as TentsCell))
+    const pairs = Math.floor(size / 2)
+    for (let i = 0; i < targetTents; i++) {
+      const row = 2 * Math.floor(i / pairs), col = 2 * (i % pairs)
+      finalGrid[row][col] = 'tent'
+      finalGrid[row][col + 1] = 'tree'
+    }
   }
 
   // Calculate clues based on placed tents

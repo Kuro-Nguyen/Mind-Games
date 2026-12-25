@@ -115,32 +115,44 @@ function countSolutions(
     return true
   }
 
-  const solve = (pos: number): void => {
-    if (count >= maxCount) return
-    if (pos === n * n) {
+  // Branch on the smallest remaining domain. Row-major guesses can take
+  // minutes on sparse 8x8 grids, especially while checking uniqueness.
+  let remaining = 30000
+  const solve = (): void => {
+    if (--remaining < 0) {
+      count = maxCount // Inconclusive. Ask the generator for another clue.
+      return
+    }
+    let row = -1, col = -1
+    let best: number[] = []
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (grid[r][c] !== null) continue
+        const candidates: number[] = []
+        for (let v = 1; v <= n; v++) {
+          if (isValid(r, c, v)) candidates.push(v)
+        }
+        if (!candidates.length) return
+        if (row < 0 || candidates.length < best.length) {
+          row = r
+          col = c
+          best = candidates
+        }
+      }
+    }
+    if (row < 0) {
       count++
       return
     }
-
-    const r = Math.floor(pos / n)
-    const c = pos % n
-
-    if (grid[r][c] !== null) {
-      solve(pos + 1)
-      return
-    }
-
-    for (let v = 1; v <= n; v++) {
-      if (isValid(r, c, v)) {
-        grid[r][c] = v
-        solve(pos + 1)
-        grid[r][c] = null
-        if (count >= maxCount) return
-      }
+    for (const v of best) {
+      grid[row][col] = v
+      solve()
+      grid[row][col] = null
+      if (count >= maxCount) return
     }
   }
 
-  solve(0)
+  solve()
   return count
 }
 

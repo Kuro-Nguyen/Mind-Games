@@ -312,6 +312,10 @@ export const dictionaries = {
       }
     },
     tags: {
+      firstContact: { name: 'First Contact', desc: 'Win 5 matches against Nemo.' },
+      machineBreaker: { name: 'Machine Breaker', desc: 'Win 5 matches against Micky.' },
+      cyberHunter: { name: 'Cyber Hunter', desc: 'Win 5 matches against Rachael.' },
+      singularity: { name: 'Singularity', desc: 'Win 5 matches against AlphaMind.' },
       inventory: 'Tag Inventory',
       unequip: 'Unequip',
       equip: 'Equip',
@@ -449,6 +453,19 @@ export const dictionaries = {
       }
     },
     events: {
+      ui: {
+        events: 'Events', levels: 'levels', map: 'Map', mapTitle: 'Level map', rewards: 'Rewards',
+        signIn: 'Sign in to play', start: 'Start', continue: 'Continue', again: 'Play again',
+        depth: 'Depth', level: 'Level', complete: 'Complete', locked: 'Locked', play: 'Play',
+        cleared: 'Level complete!', earned: 'Tag earned', how: 'How to play', close: 'Close',
+        loadError: 'Could not load progress.', retry: 'Try again', seeMap: 'View map',
+        oceanHint: 'Draw a path from each fish to a port. Fill every cell.',
+        beeHint: 'Trace a path from green to red. Follow the numbered clues.',
+        ports: 'Ports', filled: 'Cells', clues: 'Clues',
+        endless: 'Endless', endlessNote: 'Complete depth 10 to unlock', reroll: 'Reload board',
+        invalid: 'Level unavailable', ready: 'Got it',
+        oceanWin: 'All fish have reached their ports.', beeWin: 'Your path matches every clue.',
+      },
       bee: {
         map: {
           backToHome: 'Back to Home',
@@ -478,18 +495,18 @@ export const dictionaries = {
           rule4: 'The path cannot intersect itself and cannot enter numbered cells.'
         },
         banner: {
-          title: 'Event: Bee Challenges',
-          description: 'Navigate the hexagonal maze and uncover the secrets of the hive.',
+          title: 'Bee Challenges',
+          description: 'Find your way through the hive using the numbers on the honeycomb.',
           button: 'Buzz In'
         }
       },
       ocean: {
-        title: 'Event: Ocean Explorer',
-        subtitle: 'Dive into the abyss and solve the deep sea puzzle to discover the mystery treasure',
+        title: 'Ocean Explorer',
+        subtitle: 'Guide the fish through the reef. Match each path to a numbered port.',
         tutorial: {
-          step1: { title: "Ocean Currents", desc: "Start from a sea creature (Fish) and draw a continuous path to its corresponding Energy Port." },
-          step2: { title: "Precise Depth", desc: "The number on the port is the EXACT total number of cells your path must cover." },
-          step3: { title: "Absolute Space", desc: "Paths cannot cross each other. You must cover 100% of the board's area to unlock the next depth." },
+          step1: { title: "Ocean currents", desc: "Drag from each fish to a numbered port. Move one cell at a time, horizontally or vertically." },
+          step2: { title: "Path length", desc: "Count every cell on the path, including the fish and the port." },
+          step3: { title: "Fill the board", desc: "Paths cannot cross. Cover every cell to unlock the next depth." },
           button: "Dive In!"
         },
         endless: {
@@ -812,6 +829,10 @@ export const dictionaries = {
       }
     },
     tags: {
+      firstContact: { name: 'First Contact', desc: 'Thắng Nemo 5 trận.' },
+      machineBreaker: { name: 'Machine Breaker', desc: 'Thắng Micky 5 trận.' },
+      cyberHunter: { name: 'Cyber Hunter', desc: 'Thắng Rachael 5 trận.' },
+      singularity: { name: 'Singularity', desc: 'Thắng AlphaMind 5 trận.' },
       inventory: 'Kho Thẻ',
       unequip: 'Gỡ thẻ',
       equip: 'Trang bị',
@@ -949,6 +970,19 @@ export const dictionaries = {
       }
     },
     events: {
+      ui: {
+        events: 'Sự kiện', levels: 'màn', map: 'Bản đồ', mapTitle: 'Bản đồ màn chơi', rewards: 'Phần thưởng',
+        signIn: 'Đăng nhập để chơi', start: 'Bắt đầu', continue: 'Tiếp tục', again: 'Chơi lại',
+        depth: 'Độ sâu', level: 'Màn', complete: 'Đã xong', locked: 'Đã khóa', play: 'Chơi',
+        cleared: 'Hoàn thành màn chơi!', earned: 'Thẻ đã nhận', how: 'Cách chơi', close: 'Đóng',
+        loadError: 'Không tải được tiến độ.', retry: 'Thử lại', seeMap: 'Xem bản đồ',
+        oceanHint: 'Nối mỗi chú cá với một cổng và lấp kín bàn chơi.',
+        beeHint: 'Nối điểm xanh với điểm đỏ theo gợi ý từ các ô số.',
+        ports: 'Cổng', filled: 'Số ô', clues: 'Ô số',
+        endless: 'Vô tận', endlessNote: 'Vượt độ sâu 10 để mở khóa', reroll: 'Tải lại bàn chơi',
+        invalid: 'Màn chơi không khả dụng', ready: 'Đã hiểu',
+        oceanWin: 'Tất cả cá đã đến cổng.', beeWin: 'Đường đi của bạn khớp với tất cả ô số.',
+      },
       bee: {
         map: {
           backToHome: 'Về Trang Chủ',
@@ -963,12 +997,12 @@ export const dictionaries = {
           'level 30': 'Vua Tổ Ong',
           level: 'Cấp',
           howToPlay: 'Cách Chơi',
-          clearPath: 'Xóa Đường',
-          start: 'Bắt Đầu',
-          end: 'Đích Đến',
+          clearPath: 'Xóa đường',
+          start: 'Bắt đầu',
+          end: 'Đích đến',
           tagUnlocked: 'Đã Mở Khóa Danh Hiệu',
           replay: 'Chơi Lại',
-          nextLevel: 'Màn Tiếp Theo',
+          nextLevel: 'Màn tiếp theo',
           errorHint: 'Chưa đúng — hãy kiểm tra lại các con số!'
         },
         tutorial: {
@@ -978,18 +1012,18 @@ export const dictionaries = {
           rule4: 'Đường đi không được tự cắt chéo và không được đi vào ô chứa số.'
         },
         banner: {
-          title: 'Sự kiện: Thử Thách Tổ Ong',
-          description: 'Vượt qua mê cung lục giác và giải mã những bí ẩn của bầy ong.',
+          title: 'Thử thách tổ ong',
+          description: 'Tìm đường qua mê cung tổ ong dựa vào những con số trên ô tam giác.',
           button: 'Tham Gia Ngay'
         }
       },
       ocean: {
-        title: 'Sự kiện: Khám phá Đại dương',
-        subtitle: 'Lặn sâu vào vực thẳm và giải mã các câu đố dưới đáy biển để khám phá kho báu bí ẩn.',
+        title: 'Khám phá đại dương',
+        subtitle: 'Dẫn đàn cá qua rạn san hô. Mỗi đường bơi phải dài đúng bằng số trên cổng.',
         tutorial: {
-          step1: { title: "Dòng Chảy Đại Dương", desc: "Bắt đầu từ sinh vật biển (Cá) và kéo đường nối đến các Trạm năng lượng (Cổng) tương ứng." },
-          step2: { title: "Độ Sâu Chuẩn Xác", desc: "Con số hiển thị trên Cổng chính là TỔNG SỐ Ô (chiều dài) mà đường đi của bạn bắt buộc phải tạo ra." },
-          step3: { title: "Không Gian Tuyệt Đối", desc: "Các đường nối không được cắt ngang nhau. Bạn phải lấp kín 100% diện tích bản đồ để mở khóa độ sâu tiếp." },
+          step1: { title: "Dòng chảy đại dương", desc: "Kéo từ mỗi chú cá đến một cổng có số. Đi từng ô theo chiều ngang hoặc dọc." },
+          step2: { title: "Độ dài đường đi", desc: "Số trên cổng là tổng số ô của đường đi, tính cả ô có cá và ô có cổng." },
+          step3: { title: "Lấp kín bàn chơi", desc: "Các đường không được cắt nhau. Lấp kín mọi ô để mở độ sâu tiếp theo." },
           button: "Lặn Xuống!"
         },
         endless: {

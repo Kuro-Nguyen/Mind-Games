@@ -164,7 +164,10 @@ function randomInt(max: number) {
   return Math.floor(Math.random() * max)
 }
 
-export function generateShiftMaze(difficulty: string): ShiftMazeState {
+export function generateShiftMaze(
+  difficulty: string,
+  onShift?: (axis: 'row' | 'col', index: number, direction: 1 | -1) => void,
+): ShiftMazeState {
   const diffKey = difficulty.toLowerCase() as keyof typeof DIFFICULTIES
   const config = DIFFICULTIES[diffKey] ?? DIFFICULTIES.medium
   const { rows, cols, shuffleCount, fakePathProb } = config
@@ -308,6 +311,7 @@ export function generateShiftMaze(difficulty: string): ShiftMazeState {
     const isRow = Math.random() > 0.5
     const index = randomInt(isRow ? rows : cols)
     const direction = Math.random() > 0.5 ? 1 : -1
+    onShift?.(isRow ? 'row' : 'col', index, direction)
     state = shiftGrid(state, isRow ? 'row' : 'col', index, direction)
   }
 

@@ -1,35 +1,15 @@
 'use client'
 
 import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { RotateCcw, Undo2 } from 'lucide-react'
 import type { MazeLevel, TriangleCell } from '@/lib/triangle-maze-engine'
 import { validatePath } from '@/lib/triangle-maze-engine'
 import { useLanguage } from '@/components/language-provider'
-import { cn } from '@/lib/utils'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 // Padding around the whole SVG so nothing clips
-const SVG_PADDING = 40
-// Radius of visual center dots for start/end
-const CELL_DOT_R = 4.5
-
-// ── Color tokens ─────────────────────────────────────────────────────────────
-
-const COLORS = {
-  // Triangle fills
-  cellDefault:   'rgba(245, 158, 11, 0.04)',   // faint amber
-  cellHover:     'rgba(245, 158, 11, 0.12)',
-  cellActive:    'rgba(245, 158, 11, 0.20)',
-  cellStroke:    'rgba(245, 158, 11, 0.30)',    // edge lines
-
-  // Drawn path
-  pathStroke:    '#f59e0b',                     // amber-400
-  pathGlow:      'rgba(245, 158, 11, 0.45)',
-
-  // Clue text
-  clueText:       '#fde68a',                   // amber-200
-}
+const SVG_PADDING = 10
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -75,9 +55,13 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
   const [isWrong, setIsWrong]           = useState(false)
   // Ref that holds the pending 500 ms win-delay timer so we can cancel it on reset.
   const winTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const svgRef = useRef<SVGSVGElement>(null)
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (winTimerRef.current) clearTimeout(winTimerRef.current)
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current)
+  }, [])
 
-  const { cells, edges, vertices, startCellId, endCellId } = levelData
+  const { cells, vertices, startCellId, endCellId } = levelData
 
   const cellMap = useMemo(() => {
     const map = new Map<string, TriangleCell>()
@@ -175,7 +159,8 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
     } else {
       setIsDrawing(false)
       setIsWrong(true)
-      setTimeout(() => setIsWrong(false), 800)
+      if (errorTimerRef.current) clearTimeout(errorTimerRef.current)
+      errorTimerRef.current = setTimeout(() => setIsWrong(false), 1400)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawnPath, endCellId, isSolved, levelData])
@@ -221,19 +206,22 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
     .filter(Boolean)
     .join(' ')
 
-  const pathColor = isSolved ? '#10b981' : isWrong ? '#ef4444' : COLORS.pathStroke
-  const pathGlow  = isSolved ? 'rgba(16,185,129,0.5)' : isWrong ? 'rgba(239,68,68,0.5)' : COLORS.pathGlow
-
-  // ── Render ────────────────────────────────────────────────────────────────
+  const pathColor = isSolved ? '#128058' : isWrong ? '#c43632' : '#a04a13'
+  const visited = new Set(drawnPath)
+  const clues = cells.filter(c => c.clueNumber !== null)
+  const counts = new Map(clues.map(c => [c.id, c.neighborCellIds.filter(n => visited.has(n)).length]))
+  const matched = clues.filter(c => c.clueNumber === counts.get(c.id)).length
 
   return (
-    <div className="relative flex flex-col items-center w-full select-none touch-none">
-
-      {/* SVG Board */}
+    <div className="game-surface hive-surface">
+      <div className="event-stats">
+        <span><i className="bee-start" />{t('events.bee.event.start')}</span>
+        <span><i className="bee-end" />{t('events.bee.event.end')}</span>
+        <span>{t('events.ui.clues')} <b>{matched} / {clues.length}</b></span>
+      </div>
       <svg
-        ref={svgRef}
         viewBox={viewBox}
-        className="w-full max-w-[600px] cursor-crosshair touch-none"
+        className="hive-grid"
         style={{ touchAction: 'none' }}
         onPointerMove={(e) => {
           if (!isDrawing) return
@@ -247,39 +235,37 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
         onPointerUp={() => stopDrawing()}
         onPointerCancel={() => stopDrawing()}
       >
-        <defs>
-          <filter id="path-glow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="4" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
 
         {/* ── Layer 1: Triangle cell fills ─────────────────────────────── */}
         <g className="cells">
           {cells.map(cell => {
             const pts = cellPoints(cell)
             if (!pts) return null
-            const isPath = drawnPath.includes(cell.id)
+            const isPath = visited.has(cell.id)
+            const clue = cell.clueNumber
+            const count = counts.get(cell.id) ?? 0
+            const fill = clue === null ? (isPath ? '#ffd575' : '#fff8e1')
+              : count > clue ? '#ffb29f' : count === clue ? '#a4dfb9' : '#ffdf98'
             return (
               <polygon
                 key={cell.id}
                 data-cell-id={cell.id}
                 points={pts}
-                fill={isPath ? COLORS.cellActive : COLORS.cellDefault}
-                stroke={COLORS.cellStroke}
-                strokeWidth="1"
+                fill={fill}
+                stroke="#c2934b"
+                strokeWidth="1.35"
                 strokeLinejoin="round"
                 pointerEvents="auto"
                 onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0 || disabled || isSolved) return
+                  setIsWrong(false)
                   if (!isDrawing && drawnPath.length > 0 && !drawnPath.includes(cell.id)) {
                      const lastCellId = drawnPath[drawnPath.length - 1]
                      const lastCell = cellMap.get(lastCellId)
                      if (lastCell && lastCell.neighborCellIds.includes(cell.id)) {
+                        if (cell.clueNumber !== null) return
                         setIsDrawing(true)
-                        extendPath(cell.id)
+                        setDrawnPath(prev => [...prev, cell.id])
                         return
                      }
                   }
@@ -316,8 +302,8 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
                 key={`bound-${eid}`}
                 x1={posA[0]} y1={posA[1]}
                 x2={posB[0]} y2={posB[1]}
-                stroke="#1f1f1f"
-                strokeWidth="6"
+                stroke="#976125"
+                strokeWidth="3.6"
                 strokeLinecap="round"
               />
             )
@@ -327,7 +313,7 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
         {/* ── Layer 2: Clue numbers ─────────────────────────────────────── */}
         <g className="clues" pointerEvents="none">
           {cells.map(cell => {
-            if (cell.clueNumber === null || cell.clueNumber === 0) return null
+            if (cell.clueNumber === null) return null
             return (
               <text
                 key={`clue-${cell.id}`}
@@ -338,7 +324,7 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
                 fontSize="22"
                 fontWeight="800"
                 fontFamily="'Inter', system-ui, sans-serif"
-                fill={COLORS.clueText}
+                fill="#482905"
                 letterSpacing="0"
               >
                 {cell.clueNumber}
@@ -355,11 +341,10 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
                 <polyline
                   points={pathPoints}
                   fill="none"
-                  stroke={pathGlow}
+                  stroke="#fff2c5"
                   strokeWidth="14"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  filter="url(#path-glow)"
                 />
                 <polyline
                   points={pathPoints}
@@ -391,161 +376,32 @@ export function TriangleMazeBoard({ levelData, disabled, onLevelComplete }: Tria
 
         {/* ── Layer 4: Start / End Nodes ────────────────────────────────── */}
         <g className="start-end-nodes" pointerEvents="none">
-          {[
-            { id: startCellId, color: '#10b981' }, // start
-            { id: endCellId,   color: '#ef4444' }, // end
-          ].map(({ id, color }) => {
+          {[startCellId, endCellId].map((id, i) => {
             const cell = cellMap.get(id)
             if (!cell) return null
+            const color = i ? '#c53b35' : '#12805f'
             return (
-              <circle
-                key={`node-${id}`}
-                cx={cell.cx}
-                cy={cell.cy}
-                r={CELL_DOT_R}
-                fill={color}
-              />
+              <g key={id}>
+                <circle cx={cell.cx} cy={cell.cy} r="12" fill="#fff" stroke={color} strokeWidth="2" />
+                <circle cx={cell.cx} cy={cell.cy} r="8.5" fill={color} />
+              </g>
             )
           })}
         </g>
       </svg>
-
-      {/* ── Controls ──────────────────────────────────────────────────────── */}
-      <div className="mt-4 flex items-center gap-3">
-        <button
-          onClick={resetPath}
-          disabled={drawnPath.length === 0 && !isSolved}
-          className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold
-                     border border-amber-600/40 text-amber-400 hover:border-amber-400 hover:bg-amber-400/10
-                     disabled:opacity-30 disabled:cursor-not-allowed transition-all"
-        >
-          <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <path d="M1 4v6h6M23 20v-6h-6" /><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15" />
-          </svg>
-          {t('events.bee.event.clearPath')}
+      <div className="game-tools">
+        <button disabled={!drawnPath.length || isSolved} onClick={() => {
+          stopDrawing()
+          setIsWrong(false)
+          setDrawnPath(path => path.slice(0, -1))
+        }}>
+          <Undo2 />{t('game.undo')}
         </button>
-
-        <div className="flex items-center gap-1.5 text-xs text-amber-600/70">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" />
-          {t('events.bee.event.start')}
-          <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_6px_#ef4444] ml-2" />
-          {t('events.bee.event.end')}
-        </div>
+        <button onClick={resetPath} disabled={!drawnPath.length || isSolved}>
+          <RotateCcw />{t('events.bee.event.clearPath')}
+        </button>
       </div>
-
-      {/* ── Solved / Wrong Overlays ───────────────────────────────────────── */}
-      <AnimatePresence>
-        {isWrong && (
-          <motion.div
-            key="wrong"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          >
-              <span className="px-4 py-2 bg-red-500/20 border border-red-500/50 rounded-xl
-                               text-red-400 font-bold text-sm backdrop-blur-sm">
-                {t('events.bee.event.errorHint')}
-              </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isWrong && <p className="clue-warning" role="status">{t('events.bee.event.errorHint')}</p>}
     </div>
-  )
-}
-
-// ── Win overlay (used by the event page wrapper) ──────────────────────────────
-
-interface WinOverlayProps {
-  level: number
-  isLastLevel: boolean
-  onNextLevel: () => void
-  onReset: () => void
-  unlockedTag?: string | null
-}
-
-export function HexaHiveWinOverlay({
-  level,
-  isLastLevel,
-  onNextLevel,
-  onReset,
-  unlockedTag,
-}: WinOverlayProps) {
-  const { t } = useLanguage()
-  const milestone = {
-    worker_bee: { 
-      icon: '🐝', 
-      label: t('tags.worker_bee.name'),
-      classes: 'bg-amber-100/10 border border-amber-700/40 text-amber-700'
-    },
-    nectar: { 
-      icon: '🍯', 
-      label: t('tags.nectar.name'),
-      classes: 'bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-400 text-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.3)] font-bold'
-    },
-    monarch: { 
-      icon: '👑', 
-      label: t('tags.monarch.name'),
-      classes: 'bg-black border border-yellow-400 text-yellow-400 uppercase tracking-widest shadow-[0_0_15px_rgba(250,204,21,0.5)] font-black'
-    },
-  }[unlockedTag ?? '']
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
-      animate={{ opacity: 1, backdropFilter: 'blur(6px)' }}
-      className="absolute inset-0 z-50 flex flex-col items-center justify-center
-                 bg-amber-950/60 rounded-2xl"
-    >
-      <motion.div
-        initial={{ scale: 0.7, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        transition={{ type: 'spring', damping: 14 }}
-        className="flex flex-col items-center gap-4 bg-amber-950/90 border border-amber-500/50
-                   rounded-2xl px-8 py-8 shadow-[0_0_40px_rgba(245,158,11,0.3)] max-w-xs text-center"
-      >
-        <span className="text-5xl">{isLastLevel ? '👑' : '🍯'}</span>
-        <h3 className="text-xl font-black text-amber-300 tracking-wide">
-          {isLastLevel ? t('events.bee.map.hiveConquered') : `${t('events.bee.event.level')} ${level} Complete!`}
-        </h3>
-        <p className="text-amber-500/70 text-sm">
-          {isLastLevel
-            ? 'You have conquered the Bee Challenges.'
-            : 'The bees are pleased. Keep going!'}
-        </p>
-
-        {/* Tag unlock notification */}
-        {milestone && (
-          <div className="flex flex-col items-center gap-2 mt-2 w-full">
-            <p className="text-xs font-bold text-amber-400 uppercase tracking-widest">
-              {t('events.bee.event.tagUnlocked')}
-            </p>
-            <div className={cn("px-4 py-2 rounded-xl flex items-center justify-center gap-2 w-full", milestone.classes)}>
-              <span className="text-xl">{milestone.icon}</span>
-              <span>{milestone.label}</span>
-            </div>
-          </div>
-        )}
-
-        <div className="flex gap-3 w-full mt-1">
-          <button
-            onClick={onReset}
-            className="flex-1 py-2 rounded-xl border border-amber-700/40 text-amber-500
-                       hover:bg-amber-900/40 text-sm font-semibold transition-colors"
-          >
-            {t('events.bee.event.replay')}
-          </button>
-          {!isLastLevel && (
-            <button
-              onClick={onNextLevel}
-              className="flex-1 py-2 rounded-xl bg-amber-500 text-amber-950 font-bold
-                         hover:bg-amber-400 text-sm transition-colors shadow-[0_0_12px_rgba(245,158,11,0.4)]"
-            >
-              {t('events.bee.event.nextLevel')} →
-            </button>
-          )}
-        </div>
-      </motion.div>
-    </motion.div>
   )
 }

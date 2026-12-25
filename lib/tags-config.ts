@@ -1,7 +1,24 @@
 import { PlayerTag } from '../types/tags';
+import { WINS_FOR_TAG } from './bots/roster';
 import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags';
 
 export const PLAYER_TAGS: Record<string, PlayerTag> = {
+  first_contact: {
+    id: 'first_contact', nameKey: 'tags.firstContact.name', descriptionKey: 'tags.firstContact.desc',
+    icon: 'Radio', rarity: 'common', fixedFinish: 'bronze', conditionType: 'bot_nemo_wins', targetValue: WINS_FOR_TAG,
+  },
+  machine_breaker: {
+    id: 'machine_breaker', nameKey: 'tags.machineBreaker.name', descriptionKey: 'tags.machineBreaker.desc',
+    icon: 'Cpu', rarity: 'elite', fixedFinish: 'silver', conditionType: 'bot_micky_wins', targetValue: WINS_FOR_TAG,
+  },
+  cyber_hunter: {
+    id: 'cyber_hunter', nameKey: 'tags.cyberHunter.name', descriptionKey: 'tags.cyberHunter.desc',
+    icon: 'ScanEye', rarity: 'epic', fixedFinish: 'gold', conditionType: 'bot_rachael_wins', targetValue: WINS_FOR_TAG,
+  },
+  singularity: {
+    id: 'singularity', nameKey: 'tags.singularity.name', descriptionKey: 'tags.singularity.desc',
+    icon: 'Orbit', rarity: 'mythic', conditionType: 'bot_alphamind_wins', targetValue: WINS_FOR_TAG,
+  },
   // CATEGORY: DEDICATION
   'initiate': {
     id: 'initiate',
