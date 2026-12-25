@@ -45,7 +45,7 @@ function EndlessDive({ uid }: { uid?: string }) {
     ...ENDLESS_LEVELS[depth % ENDLESS_LEVELS.length], level: depth + 1,
   }), [depth])
   const reward = cleared && milestones.find(m => m.depth === depth + 1)
-  const earned = milestones.filter(m => depth >= m.depth)
+  const completed = depth + Number(cleared)
 
   // Keep the solved board visible for a moment, then advance exactly once.
   useEffect(() => {
@@ -74,7 +74,10 @@ function EndlessDive({ uid }: { uid?: string }) {
           <div className="endless-progress" role="status">
             {cleared ? <strong>{t('events.ui.cleared')}</strong> :
               depth < 30 && t(depth < 15 ? 'events.ocean.endless.hint15' : 'events.ocean.endless.hint30')}
-            {earned.map(tag => <PlayerTag key={tag.id} tagId={tag.id} />)}
+            {milestones.map(tag => (
+              <PlayerTag key={tag.id} tagId={tag.id} isUnlocked={completed >= tag.depth}
+                currentValue={completed} progressTarget={tag.depth} />
+            ))}
           </div>
           {reward && (
             <div className="endless-reward" role="status">

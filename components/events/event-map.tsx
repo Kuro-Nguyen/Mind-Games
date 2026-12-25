@@ -134,7 +134,7 @@ export function CampaignMap({ id, progress, status, onSignIn, onRetry }: MapProp
             return (
               <div className="reward-row" key={tag}>
                 <div>{levelTitle(Number(at))}</div>
-                <PlayerTag tagId={tag} />
+                <PlayerTag tagId={tag} isUnlocked={reached} currentValue={progress} progressTarget={Number(at)} />
                 {reached ? <Check size={19} aria-label={t('events.ui.earned')} /> : <LockKeyhole size={15} aria-label={t('events.ui.locked')} />}
               </div>
             )

@@ -192,10 +192,14 @@ export function TagInventory({ userId, userStats, isPublicView = false }: TagInv
               if (tag.isSecret && !isUnlocked) return null;
               const isEquipped = localEquipped.includes(tag.id)
 
-              const currentValue = tag.conditionType ? (
+              const recordedValue = tag.conditionType ? (
                 (userStats.stats as Record<string, number>)?.[tag.conditionType] || 
                 (userStats as any)[tag.conditionType] || 0
               ) : 0;
+              // The Bee event stores its campaign counter separately from achievement stats.
+              const currentValue = tag.conditionType === 'hexa_hive_level'
+                ? Math.max(recordedValue, userStats.hexa_hive_progress ?? 0)
+                : recordedValue
               const currentTier = getTagTier(tag, currentValue);
 
               return (

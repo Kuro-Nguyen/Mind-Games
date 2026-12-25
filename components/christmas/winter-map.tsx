@@ -97,7 +97,7 @@ function TrackPanel({ track }: { track: Track }) {
       const Icon = milestone <= scores.length ? Check : LockKeyhole
       return <div key={id} className="winter-reward">
         <span><Icon size={14}/>{t('events.ui.level')} {milestone}</span>
-        <PlayerTag tagId={id}/>
+        <PlayerTag tagId={id} isUnlocked={scores.length >= milestone} currentValue={scores.length} progressTarget={milestone}/>
       </div>
     })}
     <div className="winter-endless">
@@ -107,7 +107,8 @@ function TrackPanel({ track }: { track: Track }) {
     </div>
     <div className="winter-reward">
       <span><RewardIcon size={14}/>{vi ? 'Tầng' : 'Floor'} {endlessTarget}</span>
-      <PlayerTag tagId={rewardIds.endless[track]}/>
+      <PlayerTag tagId={rewardIds.endless[track]} isUnlocked={floors >= endlessTarget}
+        currentValue={floors} progressTarget={endlessTarget}/>
     </div>
   </section>
 }
@@ -135,7 +136,7 @@ export function WinterMap() {
           <progress value={total} max={totalBasic} aria-label={t('events.bee.map.progress')}/>
         </div>
         <strong>{total} / {totalBasic}</strong>
-        <PlayerTag tagId={rewardIds.final}/>
+        <PlayerTag tagId={rewardIds.final} isUnlocked={total >= totalBasic} currentValue={total} progressTarget={totalBasic}/>
       </section>
       <div className="winter-tracks">{tracks.map(track => <TrackPanel key={track} track={track}/>)}</div>
       <p className="winter-note">

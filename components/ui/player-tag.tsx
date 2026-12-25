@@ -13,6 +13,8 @@ interface PlayerTagProps {
   className?: string;
   isUnlocked?: boolean;
   currentValue?: number;
+  /** Display goal for event milestones granted independently of the stats engine. */
+  progressTarget?: number;
   currentTier?: number;
 }
 
@@ -34,7 +36,7 @@ const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current
   );
 };
 
-export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, currentTier = 1 }: PlayerTagProps) {
+export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, currentTier = 1, progressTarget: goal }: PlayerTagProps) {
   const { t } = useLanguage();
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -67,7 +69,7 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
   const TagComponent = tag.component;
 
   const nextTier = tag.tiers?.find(tier => tier.level === (isUnlocked ? currentTier + 1 : 1));
-  const progressTarget = tag.tiers ? nextTier?.targetValue : !isUnlocked ? tag.targetValue : undefined;
+  const progressTarget = tag.tiers ? nextTier?.targetValue : !isUnlocked ? goal ?? tag.targetValue : undefined;
 
   const triggerClass = "inline-flex max-w-full items-center rounded-lg bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
   const triggerElement = TagComponent ? (
