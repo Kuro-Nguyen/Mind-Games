@@ -1,58 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
-  Grid3x3,
-  FlaskConical,
-  Shapes,
-  Calculator,
-  Crown,
-  Network,
-  ArrowRightLeft,
-  Waypoints,
-  ListOrdered,
-  Check,
-  Copy,
-  Link2,
-  Settings2,
-  Grid2x2,
-  Lightbulb,
-  Move,
-  Tent,
-  CloudFog,
-  Bomb,
-  Grip,
-} from 'lucide-react'
-
-import type { LucideIcon } from 'lucide-react'
+import { Check, Copy, Link2, Settings2, Grid2x2 } from 'lucide-react'
+import { GAMES, DIFFICULTIES } from '@/lib/games'
 import { useLanguage } from '@/components/language-provider'
 
 const FORMATS = ['Best of 1', 'Best of 3', 'Best of 5'] as const
-
-type GameOption = {
-  id: string
-  name: string
-  icon: LucideIcon
-  colorClass: string
-}
-
-const GAMES: GameOption[] = [
-  { id: 'sudoku', name: 'Classic Sudoku', icon: Grid3x3, colorClass: '' },
-  { id: 'water-sort', name: 'Water Sort', icon: FlaskConical, colorClass: '' },
-  { id: 'shikaku', name: 'Shikaku', icon: Shapes, colorClass: '' },
-  { id: 'kakuro', name: 'Kakuro', icon: Calculator, colorClass: '' },
-  { id: 'queens', name: 'Queens', icon: Crown, colorClass: '' },
-  { id: 'pipes', name: 'Pipes', icon: Network, colorClass: '' },
-  { id: 'binairo', name: 'Binairo', icon: ArrowRightLeft, colorClass: '' },
-  { id: 'bridges', name: 'Bridges', icon: Waypoints, colorClass: '' },
-  { id: 'futoshiki', name: 'Futoshiki', icon: ListOrdered, colorClass: '' },
-  { id: 'light-up', name: 'Light Up', icon: Lightbulb, colorClass: '' },
-  { id: 'shift-maze', name: 'Shift Maze', icon: Move, colorClass: '' },
-  { id: 'tents-and-trees', name: 'Tents & Trees', icon: Tent, colorClass: '' },
-  { id: 'fog-labyrinth', name: 'Fog Labyrinth', icon: CloudFog, colorClass: '' },
-  { id: 'minesweeper', name: 'Minesweeper', icon: Bomb, colorClass: '' },
-  { id: 'glyph-match', name: 'Glyph Match', icon: Grip, colorClass: '' },
-]
 
 interface RoomSettingsProps {
   roomId: string
@@ -66,8 +19,6 @@ interface RoomSettingsProps {
   format: string
   setFormat: (format: string) => void
 }
-
-const DIFFICULTIES = ['Easy', 'Medium', 'Hard', 'Extreme'] as const
 
 const TIME_LIMITS = [
   { label: '3 min', value: 180 },
@@ -245,7 +196,7 @@ export function RoomSettings({ roomId, isHost, timeLimit, setTimeLimit, difficul
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
                   <Icon className="h-4 w-4 text-foreground" />
                 </span>
-                <span className="flex-1 text-sm font-medium text-foreground">{game.name}</span>
+                <span className="flex-1 text-sm font-medium text-foreground">{game.title}</span>
                 <span
                   className={[
                     'flex h-5 w-5 items-center justify-center rounded-md border transition-colors',

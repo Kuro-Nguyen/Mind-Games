@@ -2,6 +2,7 @@
 
 import { useId, type CSSProperties } from 'react'
 import {
+  Cog, Origami, Shuffle, Spline, Sun,
   Bandage, Bolt, Bomb, Brain, BrainCircuit, Calculator, Candy, ChessKnight, Compass, Crown, Cpu, Radio, ScanEye,
   Database, DraftingCompass, Droplets, Eclipse, Eye, Flame, Flashlight, FlaskConical, Gem,
   Hexagon, Lightbulb, LockKeyhole, Medal, MoonStar, PawPrint, Route, Scale, ScrollText, Shield,
@@ -91,6 +92,11 @@ const designs: Record<string, Design> = {
   cryptographer: { color: '#e6b04e', icon: ScrollText },
   hacker: { color: '#3bfc95', icon: Terminal },
   plumber: { color: '#79cbf6', icon: Wrench },
+  sunburst: { color: '#ffb128', icon: Sun, art: '/tagbg/sunburst.svg' },
+  paper_crane: { color: '#ff827e', icon: Origami, art: '/tagbg/paper_crane.svg' },
+  clockwork: { color: '#aa89ff', icon: Cog, art: '/tagbg/clockwork.svg' },
+  switchmaster: { color: '#5abcff', icon: Shuffle, art: '/tagbg/switchmaster.svg' },
+  weaver: { color: '#3ce9bd', icon: Spline, art: '/tagbg/weaver.svg' },
   survivor: { color: '#ff833e', icon: Flashlight },
   unstoppable: { color: '#ff485c', metal: '#ffc873' },
   flawless: { color: '#d08eff', metal: '#f9d1ff' },

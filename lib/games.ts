@@ -1,3 +1,4 @@
+import { Sun, Origami, RotateCw, ArrowLeftRight, Spline } from 'lucide-react'
 import type { ComponentType } from 'react'
 import {
   MinesweeperIcon,
@@ -33,7 +34,7 @@ export type Game = {
   accent: AccentKey
   skills: SkillType[]
 }
-export const GAMES: Game[] = [
+export const BOT_GAMES: Game[] = [
   {
     id: 'minesweeper',
     title: 'Minesweeper',
@@ -154,6 +155,50 @@ export const GAMES: Game[] = [
     icon: GlyphMatchIcon,
     accent: 'rose',
     skills: ['observation', 'memory'],
+  },
+]
+
+export const GAMES: Game[] = [
+  ...BOT_GAMES,
+  {
+    id: 'flip',
+    title: 'Flip',
+    tagline: 'Light up every tile with cross-shaped flips.',
+    icon: Sun,
+    accent: 'amber',
+    skills: ['logic', 'observation'],
+  },
+  {
+    id: 'fold',
+    title: 'Fold',
+    tagline: 'Fold the paper along its seams to print the target pattern.',
+    icon: Origami,
+    accent: 'rose',
+    skills: ['logic', 'spatial'],
+  },
+  {
+    id: 'twiddle',
+    title: 'Twiddle',
+    tagline: 'Rotate groups of four to put the numbers in order.',
+    icon: RotateCw,
+    accent: 'violet',
+    skills: ['logic', 'spatial'],
+  },
+  {
+    id: 'grid-shift',
+    title: 'Grid Shift',
+    tagline: 'Slide rows and columns to put the numbers back in order.',
+    icon: ArrowLeftRight,
+    accent: 'cyan',
+    skills: ['logic', 'spatial'],
+  },
+  {
+    id: 'untangle',
+    title: 'Untangle',
+    tagline: 'Move knots into empty spaces to untangle the wires.',
+    icon: Spline,
+    accent: 'emerald',
+    skills: ['spatial', 'observation'],
   },
 ]
 

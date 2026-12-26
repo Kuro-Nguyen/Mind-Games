@@ -1,6 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { useResultReveal } from '@/hooks/useResultReveal'
 import { cn } from '@/lib/utils'
 import type { GameResult } from '@/hooks/useGameEngine'
 import { useLanguage } from '@/components/language-provider'
@@ -67,7 +68,8 @@ export function GameOverOverlay({
   const isMatchOver = matchResult !== null
   const activeResult = matchResult || roundResult
   
-  if (!activeResult) return null
+  const reveal = useResultReveal(!!activeResult)
+  if (!activeResult || !reveal) return null
   const cfg = RESULT_CONFIG[activeResult]
   const Icon = cfg.icon
 
@@ -84,7 +86,7 @@ export function GameOverOverlay({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md"
+      className="result-veil fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={`Game over: ${cfg.label}`}
@@ -92,7 +94,7 @@ export function GameOverOverlay({
       {/* Card */}
       <div
         className={cn(
-          'relative flex w-full max-w-sm flex-col items-center rounded-3xl border bg-card p-8 text-center shadow-2xl',
+          'result-drop relative flex w-full max-w-sm flex-col items-center rounded-3xl border bg-card p-8 text-center shadow-2xl',
           cfg.bgClass,
         )}
         style={cfg.glowStyle}

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useResultReveal } from '@/hooks/useResultReveal'
 import { ArrowRight, RotateCcw, Trophy } from 'lucide-react'
 import { PlayerTag } from '@/components/ui/player-tag'
 import { bots, initialScore, scoreRound, WINS_FOR_TAG, type Outcome, type Settings } from '@/lib/bots/roster'
@@ -22,6 +23,11 @@ export function BotMatch({ settings, stats, uid, leave, onSaved }: MatchProps) {
   const [score, setScore] = useState(initialScore)
   const [duration, setDuration] = useState(0)
   const [round, setRound] = useState<Outcome>()
+  const [previousScore, setPreviousScore] = useState(initialScore)
+  const reveal = useResultReveal(!!round)
+  useEffect(() => {
+    if (reveal) window.scrollTo(0, 0)
+  }, [reveal])
   const [match, setMatch] = useState<MatchRecord>()
   const [saving, setSaving] = useState<'idle' | 'saving' | 'failed'>('idle')
   const [earned, setEarned] = useState<string | null>(null)
@@ -43,10 +49,10 @@ export function BotMatch({ settings, stats, uid, leave, onSaved }: MatchProps) {
 
   function finish(outcome: Outcome, seconds: number) {
     const next = scoreRound(score, outcome, settings.format)
+    setPreviousScore(score)
     setRound(outcome)
     setDuration(duration + seconds)
     setScore(next.score)
-    window.scrollTo(0, 0)
     if (!next.match) return
     const record = {
       ...settings, score: next.score, result: next.match, date: Date.now(),
@@ -68,9 +74,11 @@ export function BotMatch({ settings, stats, uid, leave, onSaved }: MatchProps) {
 
   const game = GAMES.find(g => g.id === settings.game)!
   const outcome = match?.result ?? round
-  return <main className="bot-area race-area" style={{ '--bot': bot.color } as React.CSSProperties}>
-    {!outcome ? <Race settings={settings} score={score} onFinish={finish} leave={leave}/> :
-      <section className="bot-center bot-result" data-result={outcome}>
+  return <main className="bot-area race-area" inert={!!outcome && !reveal} style={{ '--bot': bot.color } as React.CSSProperties}>
+    {!outcome || !reveal ?
+      <Race settings={settings} score={outcome ? previousScore : score} onFinish={finish} leave={leave}/>
+    :
+      <section className="bot-center bot-result result-drop" data-result={outcome}>
         <p className="text-sm text-muted-foreground">{game.title} · {difficulty(settings.difficulty)} · BO{settings.format}</p>
         <BotAvatar id={settings.bot} size={124}/>
         <h1 className="font-serif text-4xl font-bold">

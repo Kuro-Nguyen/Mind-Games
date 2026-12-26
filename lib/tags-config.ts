@@ -2,6 +2,15 @@ import { PlayerTag } from '../types/tags';
 import { WINS_FOR_TAG } from './bots/roster';
 import { KrakenTag, AbyssKingTag } from '@/components/events/ocean/ocean-tags';
 
+function puzzleTag(id: string, icon: string, conditionType: string): PlayerTag {
+  return {
+    id, icon, conditionType, rarity: 'elite',
+    nameKey: `tags.${id}.name`, descriptionKey: `tags.${id}.desc`,
+    targetValue: 20,
+    tiers: [20, 50, 100].map((targetValue, i) => ({ level: i+1, targetValue })),
+  }
+}
+
 export const PLAYER_TAGS: Record<string, PlayerTag> = {
   snowman: {
     id: 'snowman', nameKey: 'tags.snowman.name', descriptionKey: 'tags.snowman.desc',
@@ -225,6 +234,11 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
   'hacker': { id: 'hacker', nameKey: 'tags.hacker.name', descriptionKey: 'tags.hacker.desc', rarity: 'elite', icon: '💻', conditionType: 'binairo_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
   'plumber': { id: 'plumber', nameKey: 'tags.plumber.name', descriptionKey: 'tags.plumber.desc', rarity: 'elite', icon: '🔧', conditionType: 'pipes_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
   'survivor': { id: 'survivor', nameKey: 'tags.survivor.name', descriptionKey: 'tags.survivor.desc', rarity: 'elite', icon: '🔦', conditionType: 'fog_labyrinth_wins', targetValue: 20, tiers: [{ level: 1, targetValue: 20 }, { level: 2, targetValue: 50 }, { level: 3, targetValue: 100 }] },
+  sunburst: puzzleTag('sunburst', '☀️', 'flip_wins'),
+  paper_crane: puzzleTag('paper_crane', '🪶', 'fold_wins'),
+  clockwork: puzzleTag('clockwork', '⚙️', 'twiddle_wins'),
+  switchmaster: puzzleTag('switchmaster', '🔀', 'grid_shift_wins'),
+  weaver: puzzleTag('weaver', '🧵', 'untangle_wins'),
   'polymath': { id: 'polymath', nameKey: 'tags.polymath.name', descriptionKey: 'tags.polymath.desc', rarity: 'elite', icon: '🧠', conditionType: 'all_games_played', targetValue: 1 },
   'veteran': { id: 'veteran', nameKey: 'tags.veteran.name', descriptionKey: 'tags.veteran.desc', rarity: 'elite', icon: '🏅', conditionType: 'total_wins', targetValue: 100 },
   'flawless': { id: 'flawless', nameKey: 'tags.flawless.name', descriptionKey: 'tags.flawless.desc', rarity: 'mythic', icon: '✨', conditionType: 'flawless_streak', targetValue: 10 },

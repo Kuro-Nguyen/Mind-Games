@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { GridExample } from '@/components/games/grid-example'
+import { isGridGame } from '@/lib/grid-puzzles'
 import { useLanguage } from '@/components/language-provider'
 
 // ── Game tutorial content ─────────────────────────────────────────────────────
@@ -20,6 +22,31 @@ interface TutorialContent {
 }
 
 const GAME_TUTORIALS: Record<string, TutorialContent> = {
+  'flip': {
+    title: 'Flip',
+    icon: '☀️',
+    pages: [1,2,3].map(n=>({ text: `tutorial.games.flip.page${n}`, isTip: n===3 })),
+  },
+  'fold': {
+    title: 'Fold',
+    icon: '📄',
+    pages: [1,2,3].map(n=>({ text: `tutorial.games.fold.page${n}`, isTip: n===3 })),
+  },
+  'twiddle': {
+    title: 'Twiddle',
+    icon: '🔄',
+    pages: [1,2,3].map(n=>({ text: `tutorial.games.twiddle.page${n}`, isTip: n===3 })),
+  },
+  'grid-shift': {
+    title: 'Grid Shift',
+    icon: '↔️',
+    pages: [1,2,3].map(n=>({ text: `tutorial.games.grid-shift.page${n}`, isTip: n===3 })),
+  },
+  'untangle': {
+    title: 'Untangle',
+    icon: '🧶',
+    pages: [1,2,3].map(n=>({ text: `tutorial.games.untangle.page${n}`, isTip: n===3 })),
+  },
   sudoku: {
     title: 'Sudoku',
     icon: '🔢',
@@ -350,6 +377,7 @@ export function TutorialModal({ gameId, open, onClose }: TutorialModalProps) {
         </div>
 
         <div className="overflow-y-auto px-5 py-4 flex flex-col items-center">
+          {currentPage===0 && isGridGame(gameId) && <GridExample id={gameId} />}
           {current.media && (
             <div className={`flex w-full gap-4 justify-center mb-4 ${Array.isArray(current.media) ? 'flex-row' : 'flex-col'}`}>
               {(Array.isArray(current.media) ? current.media : [current.media]).map((src, idx) => (

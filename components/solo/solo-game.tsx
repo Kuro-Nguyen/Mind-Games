@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowRight, Bomb, Eye, RotateCcw, Trophy } from 'lucide-react'
+import { useResultReveal } from '@/hooks/useResultReveal'
 import { ConfirmModal } from '@/components/confirm-modal'
 import { TutorialModal, useAutoTutorial } from '@/components/tutorial-modal'
 import Link from 'next/link'
@@ -53,6 +55,8 @@ import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
 import { generateTentsAndTrees, checkTentsWin } from '@/lib/tents-and-trees'
 import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
 import { generateFogLabyrinth, checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
+import { GridPuzzleBoard } from '@/components/games/grid-puzzle-board'
+import { buildGridPuzzle, gridWon, isGridGame } from '@/lib/grid-puzzles'
 import { GlyphMatchBoard } from '@/components/games/glyph-match-board'
 import { generateGlyphMatchBoard } from '@/lib/glyph-match'
 // ── Inline SVG Icons (spec-compliant, no Lucide) ──────────────────────────────
@@ -81,15 +85,6 @@ function IconShuffle({ className }: { className?: string }) {
       <polyline points="21 16 21 21 16 21"></polyline>
       <line x1="15" y1="15" x2="21" y2="21"></line>
       <line x1="4" y1="4" x2="9" y2="9"></line>
-    </svg>
-  )
-}
-
-function IconCheckCircle({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M8 12.5l3 3 5-5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -242,6 +237,8 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   const [paused, setPaused] = useState(false)
   const [gameSessionId, setGameSessionId] = useState(0)
   const [completed, setCompleted] = useState(false)
+  const reveal = useResultReveal(completed, gameState?.hitMine ? 500 : 1050)
+  const [review, setReview] = useState(false)
 
   // ── Modal state ────────────────────────────────────────────────────────────
   const [showResetConfirm, setShowResetConfirm] = useState(false)
@@ -274,7 +271,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     const activeGameId = targetGameId ?? effectiveGameId
     let initial
     const diffLower = difficulty.toLowerCase() as any
-    if (activeGameId === 'sudoku') {
+    if (isGridGame(activeGameId)) {
+      initial = buildGridPuzzle(activeGameId, difficulty).state
+    } else if (activeGameId === 'sudoku') {
       const { puzzle, solution } = generatePuzzle(diffLower)
       initial = { puzzle, board: puzzle.map((r) => [...r]), solution, gameType: 'sudoku' }
     } else if (activeGameId === 'minesweeper') {
@@ -327,6 +326,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     secondsRef.current = 0
     setSudokuSelected(null)
     setCompleted(false)
+    setReview(false)
     setPaused(false)
     setNotes({})
     setNotesMode(false)
@@ -370,7 +370,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       return
     }
     let initial = initialStateRef.current
-    if (effectiveGameId === 'sudoku') {
+    if (isGridGame(effectiveGameId)) {
+      initial = { ...gameState, board: gameState.initial, steps: 0 }
+    } else if (effectiveGameId === 'sudoku') {
       initial = { ...gameState, board: gameState.puzzle.map((row: number[]) => [...row]) }
     } else if (effectiveGameId === 'shikaku') {
       initial = { ...gameState, rectangles: [] }
@@ -476,7 +478,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   let boardComponent = null
   let tip = ''
   let conflictCount = 0
-  const hasUndo = ['queens', 'binairo', 'futoshiki', 'light-up', 'tents-and-trees'].includes(effectiveGameId)
+  const hasUndo = isGridGame(effectiveGameId) || ['queens', 'binairo', 'futoshiki', 'light-up', 'tents-and-trees'].includes(effectiveGameId)
 
   const isSudoku = effectiveGameId === 'sudoku' && (!gameState.gameType || gameState.gameType === 'sudoku')
 
@@ -771,6 +773,22 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       />
     )
     tip = t('tips.glyphMatch')
+  } else if (isGridGame(effectiveGameId)) {
+    boardComponent = (
+      <GridPuzzleBoard
+        state={gameState}
+        disabled={inputBlocked}
+        onUndoStateChange={handleUndoStateChange}
+        onStateChange={next => {
+          updateState(next, secondsRef.current)
+          if (gridWon(next)) {
+            setCompleted(true)
+            if (user) void markComplete(secondsRef.current)
+          }
+        }}
+      />
+    )
+    tip = t(`tips.${effectiveGameId}`)
   }
 
   return (
@@ -820,7 +838,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       <main className="flex flex-1 items-center justify-center px-3 py-5 select-none sm:px-6 sm:py-8">
         <div className="flex w-full max-w-7xl flex-col items-center justify-center gap-5 lg:flex-row lg:items-start lg:gap-8">
           <div className="relative min-w-0 max-w-full">
-            <div key={gameSessionId} className="max-w-full" inert={paused || completed}>
+            <div key={gameSessionId} className="max-w-full" data-finished={completed} inert={paused || completed}>
               {boardComponent}
             </div>
 
@@ -839,40 +857,54 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
               </div>
             )}
 
-            {completed && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 rounded-lg border border-border bg-background/95 backdrop-blur-md z-10">
-                <div className="flex flex-col items-center gap-2">
-                  <IconCheckCircle
-                    className="h-12 w-12 text-foreground"
-                  />
-                  <p className="text-lg font-semibold text-foreground">
-                    {gameState.hitMine ? t('solo.gameOver') : t('solo.puzzleComplete')}
-                  </p>
-                  <p className="font-mono text-2xl tabular-nums text-foreground">
-                    {formatTime(secondsRef.current)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t('solo.timeElapsed')}</p>
-                </div>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {isPracticeMode && (
-                    <button
-                      type="button"
-                      onClick={handleNextRandomGame}
-                      className="flex items-center gap-2 rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {t('solo.nextRandomGame')}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleNewGame()}
-                    className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {t('solo.newGameWithId').replace('{game}', gameTitle)}
-                  </button>
-                </div>
+            {reveal && (review ? (
+              <div className="mt-3 flex justify-center">
+                <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
+                  onClick={() => setReview(false)}>
+                  <Trophy size={16}/>{t('solo.showResult')}
+                </button>
               </div>
-            )}
+            ) : (
+              <div className="result-veil absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/35 backdrop-blur-[2px]">
+                <section aria-labelledby="solo-outcome" className="result-drop flex w-[min(310px,82vw)] shrink-0 flex-col items-center gap-4 rounded-3xl border border-border bg-card px-5 py-5 text-center shadow-[0_16px_56px_-12px_rgba(20,25,30,.28)]">
+                  <div className="flex flex-col items-center gap-2">
+                    {gameState.hitMine
+                      ? <Bomb size={30} className="text-rose-500" />
+                      : <span className="grid size-12 place-items-center rounded-2xl bg-amber-400/15 text-amber-600 ring-1 ring-amber-500/25 dark:text-amber-300"><Trophy size={26}/></span>}
+                    <h2 id="solo-outcome" role="status" className="text-xl font-bold tracking-tight">
+                      {gameState.hitMine ? t('solo.gameOver') : t('solo.puzzleComplete')}
+                    </h2>
+                    <p className="text-xs text-muted-foreground">{gameTitle} · {t(`lobby.difficulty.${difficulty.toLowerCase()}`)}</p>
+                  </div>
+                  <dl className="flex w-full divide-x divide-border rounded-xl bg-muted/65 py-2.5">
+                    <div className="flex-1">
+                      <dt className="text-xs text-muted-foreground">{t('solo.timeElapsed')}</dt>
+                      <dd className="mt-0.5 font-mono text-xl tabular-nums">{formatTime(secondsRef.current)}</dd>
+                    </div>
+                    {isGridGame(effectiveGameId) && <div className="flex-1">
+                      <dt className="text-xs text-muted-foreground">{t('solo.moveCount')}</dt>
+                      <dd className="mt-0.5 font-mono text-xl tabular-nums">{gameState.steps}</dd>
+                    </div>}
+                  </dl>
+                  <div className="flex w-full flex-col gap-2">
+                    {isPracticeMode && (
+                      <button type="button" onClick={handleNextRandomGame}
+                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl border text-sm font-semibold hover:bg-muted">
+                        {t('solo.nextRandomGame')} <ArrowRight size={16}/>
+                      </button>
+                    )}
+                    <button type="button" onClick={() => handleNewGame()}
+                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                      <RotateCcw size={16}/>{t('solo.newGameWithId').replace('{game}', gameTitle)}
+                    </button>
+                    <button type="button" onClick={() => setReview(true)}
+                      className="flex min-h-8 items-center justify-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+                      <Eye size={16}/>{t('solo.viewBoard')}
+                    </button>
+                  </div>
+                </section>
+              </div>
+            ))}
           </div>
 
           <aside className="flex w-full max-w-md shrink-0 flex-col gap-4 rounded-xl border border-border bg-card/60 p-3 sm:p-4 lg:w-64">

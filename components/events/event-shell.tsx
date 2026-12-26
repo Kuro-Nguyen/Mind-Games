@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowLeft, ArrowRight, CircleHelp, Trophy, X } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { useResultReveal } from '@/hooks/useResultReveal'
 import { PlayerTag } from '@/components/ui/player-tag'
 import { campaigns, type Campaign } from './campaigns'
 
@@ -101,6 +102,9 @@ export function EventResult({ id, level, reward, replay, next }: ResultProps) {
   const { t } = useLanguage()
   const { total, url } = campaigns[id]
   const last = level === total
+  // Triangle Maze already leaves the completed path onscreen for 500 ms.
+  const reveal = useResultReveal(true, id === 'bee' ? 550 : 1050)
+  if (!reveal) return null
   return (
     <Dialog open onOpenChange={open => { if (!open) replay() }}>
       <DialogContent data-campaign={id} className="event-modal event-result" showCloseButton={false}>

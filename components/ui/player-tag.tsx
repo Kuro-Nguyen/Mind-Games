@@ -59,17 +59,18 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
   const tagName = appearance.rank ? `${label} ${appearance.rank}` : label;
   const accessibleName = isUnlocked ? tagName : tagName + ', ' + t('tags.locked');
 
-  const currentTierDef = tag.tiers?.find(t => t.level === currentTier);
+  const nextTier = tag.tiers?.find(tier => tier.level === (isUnlocked ? currentTier + 1 : 1));
+  const progressTarget = tag.tiers ? nextTier?.targetValue : !isUnlocked ? goal ?? tag.targetValue : undefined;
+  // When a progress ring is present, describe the same milestone that it measures.
+  const upcoming = currentValue !== undefined && isUnlocked ? nextTier : undefined;
+  const describedTier = upcoming ?? tag.tiers?.find(tier => tier.level === currentTier);
   // A manual grant uses a flag. Its description can contain an unrelated depth or level.
   const baseDescription = t(tag.descriptionKey);
-  const displayDescription = currentTierDef
-    ? baseDescription.replace(/\d+/, String(currentTierDef.targetValue))
+  const displayDescription = describedTier
+    ? baseDescription.replace(/\d+/, String(describedTier.targetValue))
     : baseDescription;
 
   const TagComponent = tag.component;
-
-  const nextTier = tag.tiers?.find(tier => tier.level === (isUnlocked ? currentTier + 1 : 1));
-  const progressTarget = tag.tiers ? nextTier?.targetValue : !isUnlocked ? goal ?? tag.targetValue : undefined;
 
   const triggerClass = "inline-flex max-w-full items-center rounded-lg bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
   const triggerElement = TagComponent ? (
@@ -81,6 +82,11 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
   const contentBody = (
     <div className="flex items-center gap-4 p-2.5 bg-muted/60 border border-border/50 rounded-lg">
       <div className="flex-1">
+        {upcoming && (
+          <p className="mb-1 text-xs font-semibold text-muted-foreground">
+            {t('tags.nextTier')} {getTagAppearance(tag, upcoming.level).rank}
+          </p>
+        )}
         <p className="text-sm font-medium text-foreground/90">{displayDescription}</p>
       </div>
       {currentValue !== undefined && progressTarget !== undefined && progressTarget > 1 && (

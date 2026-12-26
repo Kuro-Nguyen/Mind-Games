@@ -170,7 +170,7 @@ export function OceanBoard({ levelConfig, onComplete, isEndless, onReload }: Boa
           <button onClick={undo} disabled={history.length <= 1 || isLevelComplete}>
             <Undo2 />{t('game.undo')}
           </button>
-          <button onClick={replay} disabled={isEndless && isLevelComplete}>
+          <button onClick={replay} disabled={isLevelComplete}>
             <RotateCcw />{t('game.reset')}
           </button>
           {onReload && <button onClick={onReload} disabled={isLevelComplete} aria-label={t('events.ui.reroll')} title={t('events.ui.reroll')}><RefreshCw /></button>}

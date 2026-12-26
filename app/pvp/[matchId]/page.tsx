@@ -32,6 +32,9 @@ import { TentsAndTreesBoard } from '@/components/solo/tents-and-trees-board'
 import { checkTentsWin } from '@/lib/tents-and-trees'
 import { FogLabyrinthBoard } from '@/components/solo/fog-labyrinth-board'
 import { checkFogLabyrinthWin } from '@/lib/fog-labyrinth'
+import { GridPuzzleBoard } from '@/components/games/grid-puzzle-board'
+import { GAMES } from '@/lib/games'
+import { isGridGame, gridWon } from '@/lib/grid-puzzles'
 import { GlyphMatchBoard } from '@/components/games/glyph-match-board'
 import { PvpChat } from '@/components/pvp/pvp-chat'
 
@@ -694,6 +697,27 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
       </div>
     )
+  } else if (isGridGame(gameState.gameType)) {
+    boardComponent = (
+      <div className="flex w-full flex-col items-center gap-4 px-3">
+        <h2 className="text-sm font-semibold tracking-wide">
+          {GAMES.find(game => game.id === gameState.gameType)?.title} · Blind Race
+        </h2>
+        <GridPuzzleBoard
+          key={`${currentRound}-${boardKey}`}
+          state={gameState}
+          disabled={disabled}
+          onUndoStateChange={handleUndoStateChange}
+          onStateChange={next => {
+            if (disabled) return
+            updateState(next)
+            if (gridWon(next)) void submitWin()
+          }}
+        />
+        <PvpControls canUndo={pvpCanUndo} onUndo={() => pvpUndoFnRef.current?.()}
+          onReset={handleReset} disabled={disabled} />
+      </div>
+    )
   }
 
   let countdownOverlay = null
@@ -724,7 +748,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         isUnlimited={gameState?.timeLimit === 0}
       />
 
-      <main className="flex flex-1 flex-col items-center justify-start sm:justify-center w-full max-w-[100vw] overflow-x-hidden py-10 sm:py-14 relative">
+      <main data-finished={!!(roundResult || matchResult)} inert={!!(roundResult || matchResult)} className="flex flex-1 flex-col items-center justify-start sm:justify-center w-full max-w-[100vw] overflow-x-hidden py-10 sm:py-14 relative">
         {boardComponent}
         {countdownOverlay}
       </main>

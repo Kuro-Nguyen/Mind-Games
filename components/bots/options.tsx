@@ -2,7 +2,7 @@ import { ChevronDown, History } from 'lucide-react'
 import { Dialog, DialogTrigger, DialogClose, DialogTitle, DialogContent, DialogDescription } from '@/components/ui/dialog'
 import type { BotStats } from '@/lib/bots/record'
 import { bots } from '@/lib/bots/roster'
-import { GAMES } from '@/lib/games'
+import { BOT_GAMES as GAMES } from '@/lib/games'
 import { BotAvatar } from './bot-avatar'
 import { useLabels, clock } from './labels'
 

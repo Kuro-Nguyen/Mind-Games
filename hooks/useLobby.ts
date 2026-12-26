@@ -47,6 +47,7 @@ import { generateLightUp } from '@/lib/light-up'
 import { generateShiftMaze } from '@/lib/shift-maze'
 import { generateTentsAndTrees } from '@/lib/tents-and-trees'
 import { generateFogLabyrinth } from '@/lib/fog-labyrinth'
+import { buildGridPuzzle, isGridGame } from '@/lib/grid-puzzles'
 import { generateGlyphMatchBoard } from '@/lib/glyph-match'
 
 // ─────────────────────────────────────────────────────────
@@ -405,7 +406,9 @@ export function useLobby(roomCode: string): LobbyState {
     const firstGame = gamesSequence[0] || 'sudoku'
     let board_state: Record<string, any>
 
-    if (firstGame === 'sudoku') {
+    if (isGridGame(firstGame)) {
+      board_state = { ...buildGridPuzzle(firstGame, difficulty).state, timeLimit }
+    } else if (firstGame === 'sudoku') {
       const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
       board_state = { puzzle, solution, timeLimit, gameType: firstGame }
     } else if (firstGame === 'minesweeper') {

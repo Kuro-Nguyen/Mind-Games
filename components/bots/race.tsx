@@ -82,6 +82,7 @@ function Running({ settings, round, score, onFinish, leave }: RaceProps & { roun
     const time = performance.now() - started.current
     if (time >= deadline || solved) {
       done.current = true
+      setElapsed(Math.min(time, deadline))
       const result = time < deadline ? 'win' : finish <= deadline ? 'loss' : 'draw'
       onFinish(result, Math.round(Math.min(time, deadline) / 1000))
     } else setElapsed(time)

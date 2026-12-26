@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test:grid": "tsc --outDir .next/grid-tests --target ES2022 --module commonjs --moduleResolution node --skipLibCheck --strict tests/grid-puzzles.test.ts && node --test .next/grid-tests/tests/grid-puzzles.test.js",
     "test:christmas": "tsc --outDir .next/winter-tests --target ES2022 --module commonjs --moduleResolution node --skipLibCheck --strict tests/christmas.test.ts && node --test .next/winter-tests/tests/christmas.test.js",
     "test:bots": "tsc --outDir .next/bot-tests --target ES2022 --module commonjs --moduleResolution node --skipLibCheck --strict tests/bots.test.ts && node --test .next/bot-tests/tests/bots.test.js"
   },

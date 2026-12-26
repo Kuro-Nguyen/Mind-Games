@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 50">
+  <defs>
+    <radialGradient id="dawn" cx="17%" cy="100%" r="95%">
+      <stop stop-color="#fff9ac"/><stop offset=".28" stop-color="#ef8724"/><stop offset="1" stop-color="#550f19"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="50" fill="url(#dawn)"/>
+  <path fill="#ffea83" d="M40 50 0 33V21ZM40 50 2 0H15ZM40 50 31 0H39ZM40 50 55 0H64ZM40 50 86 0H101ZM40 50 142 0H168ZM40 50 240 6V17ZM40 50 240 36V46Z"/>
+  <g fill="none" stroke="#fff6df">
+    <circle cx="40" cy="50" r="21" fill="#ffbe53"/><circle cx="40" cy="50" r="27"/>
+    <circle cx="40" cy="50" r="42" stroke-dasharray="1 4" stroke-width="3"/>
+    <path d="m186 13 2-8 2 8 8 2-8 2-2 8-2-8-8-2Z" fill="white"/>
+  </g>
+</svg>

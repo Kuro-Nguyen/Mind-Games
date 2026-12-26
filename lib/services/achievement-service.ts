@@ -65,7 +65,7 @@ export async function processGameCompletion(params: CompletionParams) {
       newStats[playedKey] = 1;
       newStats.unique_games_won = (newStats.unique_games_won || 0) + 1;
 
-      // Assuming 15 standard mini-games in the system
+      // Keep the existing milestone of 15 different wins.
       if (newStats.unique_games_won >= 15) {
         newStats.all_games_played = 1;
       }
@@ -96,6 +96,11 @@ export async function processGameCompletion(params: CompletionParams) {
       'futoshiki': 'futoshiki_wins',
       'shift-maze': 'shift_maze_wins',
       'glyph-match': 'glyph_match_wins',
+      'flip': 'flip_wins',
+      'fold': 'fold_wins',
+      'grid-shift': 'grid_shift_wins',
+      'twiddle': 'twiddle_wins',
+      'untangle': 'untangle_wins',
       'binairo': 'binairo_wins',
       'pipes': 'pipes_wins',
       'fog-labyrinth': 'fog_labyrinth_wins',

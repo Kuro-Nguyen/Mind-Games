@@ -58,16 +58,21 @@ function getGameSkillWeights(gameId: string) {
     case 'binairo':
       weights.logic = 3; weights.math = 2; weights.observation = 1; break;
     case 'minesweeper':
+    case 'flip':
     case 'light-up':
       weights.logic = 2; weights.observation = 3; break;
     case 'shikaku':
     case 'tents-and-trees':
     case 'queens':
       weights.logic = 3; weights.spatial = 2; break;
+    case 'twiddle':
+    case 'grid-shift':
+    case 'fold':
     case 'water-sort':
     case 'pipes':
     case 'bridges':
       weights.logic = 2; weights.spatial = 3; break;
+    case 'untangle':
     case 'shift-maze':
     case 'fog-labyrinth':
       weights.spatial = 3; weights.observation = 2; break;
@@ -111,7 +116,7 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
   // Create the lightweight summary for the recent matches history
   const matchSummary = {
     id: Date.now().toString(),
-    game: matchData.gameId.charAt(0).toUpperCase() + matchData.gameId.slice(1),
+    game: matchData.gameId.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
     mode: matchData.mode === 'pvp' ? 'PvP' : 'Solo',
     result: isWin ? 'Win' : 'Loss',
     opponent: matchData.opponent || '-',
@@ -175,6 +180,8 @@ export async function recordMatchResult(userId: string, matchData: MatchData) {
     gameId: matchData.gameId,
     mode: matchData.mode,
     difficulty: matchData.difficulty,
+    timeElapsed: matchData.timeSpent,
+    errorsMade: 0,
     isWin
   })
 

@@ -22,7 +22,7 @@ import {
 } from 'firebase/database'
 
 import { recordMatchResult } from '@/lib/services/user-stats'
-import { processGameCompletion } from '@/lib/services/achievement-service'
+import { buildGridPuzzle, isGridGame } from '@/lib/grid-puzzles'
 import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
 import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
 import { generatePuzzle as generateShikaku, DIFFICULTIES as SHIKAKU_DIFFS } from '@/lib/shikaku'
@@ -157,6 +157,9 @@ export function useGameEngine<TState>({
   const [opponentEvent, setOpponentEvent] = useState<string | null>(null)
 
   const hasWonRef = useRef(false)
+  // The page requests "mixed". Results must refer to the active seed,
+  // not the next entry of the one-based room sequence.
+  const roundInfo = useRef({ gameType, difficulty, startsAt: 0 })
   const matchResultRef = useRef<GameResult>(null)
   const roundResultRef = useRef<GameResult>(null)
   const roundScoresRef = useRef<RoundScores | null>(null)
@@ -272,36 +275,15 @@ export function useGameEngine<TState>({
     }
     await update(ref(db), updates)
     
-    // Record self win
-    const currentRoundIdx = roundScoresRef.current?.currentRound || 0
-    const currentGameType = roundScoresRef.current?.gamesSequence?.[currentRoundIdx] || gameType
     void recordMatchResult(user.uid, {
-      gameId: currentGameType,
+      gameId: roundInfo.current.gameType,
       mode: 'pvp',
-      difficulty: difficulty || 'Medium',
-      timeSpent: 60, // Mock time for PvP
+      difficulty: roundInfo.current.difficulty,
+      timeSpent: Math.max(0, Math.floor((Date.now()-roundInfo.current.startsAt)/1000)),
       isWin: true,
       opponent: opponentRef.current?.displayName || 'Opponent'
     })
 
-    // --- ADD THIS BLOCK: Evaluate achievements & tags ---
-    processGameCompletion({
-      userId: user.uid,
-      gameId: currentGameType,
-      mode: 'pvp',
-      difficulty: difficulty || 'Medium',
-      isWin: true,
-      timeElapsed: 60,
-      errorsMade: 0,
-    }).then((res) => {
-      if (res && res.newlyUnlockedTags?.length > 0) {
-        window.dispatchEvent(
-          new CustomEvent('achievements-unlocked', { detail: res.newlyUnlockedTags })
-        )
-      }
-    }).catch(console.error)
-    // --------------------------------------------------
-    
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchId, user?.uid, mode, gameType, difficulty])
 
@@ -460,6 +442,11 @@ export function useGameEngine<TState>({
       setIsPlayer1(myIsPlayer1)
       isPlayer1Ref.current = myIsPlayer1
 
+      roundInfo.current = {
+        gameType: (boardState as { gameType?: string }).gameType ?? metadata.gameType,
+        difficulty: metadata.difficulty ?? difficulty,
+        startsAt: Date.now()+3000,
+      }
       setGameState(boardState)
 
       // d) Read round scores
@@ -504,6 +491,7 @@ export function useGameEngine<TState>({
       const startedAtSnap = await get(ref(db, `rooms/${matchId}/state/startedAt`))
       const startedAt = startedAtSnap.val() as number | null
       if (startedAt) {
+        roundInfo.current.startsAt = startedAt+3000
         const matchTimeLimit = boardState.timeLimit ?? PVP_TIME_LIMIT_DEFAULT
         // 3 seconds countdown offset
         const elapsedSecs = Math.max(0, Math.floor((Date.now() - startedAt) / 1000) - 3)
@@ -634,27 +622,14 @@ export function useGameEngine<TState>({
                 setRoundScoresState({ ...roundScoresRef.current, scores: newScores })
               }
               
-              // Record self loss
-              const currentRoundIdx = roundScoresRef.current?.currentRound || 0
-              const currentGameType = roundScoresRef.current?.gamesSequence?.[currentRoundIdx] || gameType
               void recordMatchResult(user.uid, {
-                gameId: currentGameType,
+                gameId: roundInfo.current.gameType,
                 mode: 'pvp',
-                difficulty: difficulty || 'Medium',
-                timeSpent: 60, // Mock time
+                difficulty: roundInfo.current.difficulty,
+                timeSpent: Math.max(0, Math.floor((Date.now()-roundInfo.current.startsAt)/1000)),
                 isWin: false,
                 opponent: opponentRef.current?.displayName || 'Opponent'
               })
-
-              // --- ADD THIS BLOCK: Reset Streaks ---
-              processGameCompletion({
-                userId: user.uid,
-                gameId: currentGameType,
-                mode: 'pvp',
-                difficulty: difficulty || 'Medium',
-                isWin: false,
-              }).catch(console.error)
-              // -------------------------------------
             }
             break
           }
@@ -676,6 +651,7 @@ export function useGameEngine<TState>({
           case 'next_round_start': {
             setRoundResultState(null)
             setOpponentStatus('solving')
+            roundInfo.current = { ...roundInfo.current, gameType: event.payload.boardState.gameType, startsAt: Date.now()+3000 }
             setGameState(event.payload.boardState as TState)
             hasWonRef.current = false
 
@@ -788,7 +764,9 @@ export function useGameEngine<TState>({
 
     let nextBoardState: any
 
-    if (nextGame === 'sudoku') {
+    if (isGridGame(nextGame)) {
+      nextBoardState = { ...buildGridPuzzle(nextGame, roomDifficulty).state, timeLimit: roomTimeLimit }
+    } else if (nextGame === 'sudoku') {
       const { puzzle, solution } = generateSudoku(roomDifficulty)
       nextBoardState = { puzzle, solution, timeLimit: roomTimeLimit, gameType: nextGame }
     } else if (nextGame === 'minesweeper') {
@@ -860,6 +838,7 @@ export function useGameEngine<TState>({
     // Host also sets local
     setRoundResultState(null)
     hasWonRef.current = false
+    roundInfo.current = { ...roundInfo.current, gameType: nextBoardState.gameType, startsAt: Date.now()+3000 }
     setGameState(nextBoardState as TState)
     setRoundScoresState(newRoundScores)
     setSecondsLeft(roomTimeLimit === 0 ? Infinity : roomTimeLimit)
@@ -929,6 +908,10 @@ export function useGameEngine<TState>({
       // Extract the true gameType from the state payload to prevent closure stale bugs
       const actualGameType = (state as any).gameType || gameType;
       
+      // Bind immediately so even a quick first move cannot overwrite the previous board.
+      if (debounceTimer.current) clearTimeout(debounceTimer.current)
+      sessionIdRef.current = newSessionRef.key
+      setSessionId(newSessionRef.key)
       await set(newSessionRef, {
         gameType: actualGameType, // Use the extracted one!
         difficulty,
@@ -938,11 +921,6 @@ export function useGameEngine<TState>({
         updatedAt: serverTimestamp(),
         createdAt: serverTimestamp(),
       })
-
-      if (newSessionRef.key) {
-        setSessionId(newSessionRef.key)
-        sessionIdRef.current = newSessionRef.key
-      }
     },
     [mode, user, gameType, difficulty]
   )
@@ -975,24 +953,6 @@ export function useGameEngine<TState>({
         timeSpent: timeElapsed,
         isWin: true,
       })
-
-      // --- ADD THIS BLOCK: Evaluate achievements & tags ---
-      processGameCompletion({
-        userId: user.uid,
-        gameId: actualGameType,
-        mode: 'solo',
-        difficulty: difficulty || 'Medium',
-        isWin: true,
-        timeElapsed: timeElapsed,
-        errorsMade: 0, // Set default to 0 for now
-      }).then((res) => {
-        if (res && res.newlyUnlockedTags?.length > 0) {
-          window.dispatchEvent(
-            new CustomEvent('achievements-unlocked', { detail: res.newlyUnlockedTags })
-          )
-        }
-      }).catch(console.error)
-      // --------------------------------------------------
     },
     [mode, user, gameType, difficulty]
   )
