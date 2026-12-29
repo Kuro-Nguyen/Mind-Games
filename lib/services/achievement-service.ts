@@ -1,6 +1,4 @@
 import { PLAYER_TAGS } from '../tags-config'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
-import { firestore } from '../firebase'
 import type { UserStats } from './user-stats'
 
 export interface CompletionParams {
@@ -13,26 +11,11 @@ export interface CompletionParams {
   errorsMade?: number;  // Number of errors/undos used
 }
 
-// NOTE: Frontend components MUST pass `timeElapsed` and `errorsMade` in the payload 
-// when calling this service to properly increment the Speed Demon and Flawless tags.
-export async function processGameCompletion(params: CompletionParams) {
-  const { userId, gameId, mode, difficulty, isWin, timeElapsed, errorsMade } = params
-
-  if (!userId) return { newStats: {}, newlyUnlockedTags: [] }
-
-  const userRef = doc(firestore, 'users', userId)
-  const userSnap = await getDoc(userRef)
-
-  let currentStats: Record<string, number> = {}
-  let currentUnlockedTags: string[] = []
-  let userData: UserStats | null = null
-
-  if (userSnap.exists()) {
-    userData = userSnap.data() as UserStats
-    currentStats = userData.stats || {}
-    currentUnlockedTags = userData.unlockedTags || []
-  }
-
+// Pure calculation. Firestore may retry the caller without firing UI side effects.
+export function calculateCompletion(params: CompletionParams, userData?: UserStats) {
+  const { gameId, mode, difficulty, isWin, timeElapsed, errorsMade } = params
+  const currentStats = userData?.stats ?? {}
+  const currentUnlockedTags = userData?.unlockedTags ?? []
   // Step A: Update Stats
   const newStats: Record<string, number> = { ...currentStats }
   newStats.total_games = (newStats.total_games || 0) + 1
@@ -50,8 +33,8 @@ export async function processGameCompletion(params: CompletionParams) {
     // Flawless Logic (No errors made)
     if (errorsMade === 0) {
       newStats.flawless_streak = (newStats.flawless_streak || 0) + 1
-    } else if (errorsMade !== undefined && errorsMade > 0) {
-      newStats.flawless_streak = 0 // Reset on win with errors
+    } else {
+      newStats.flawless_streak = 0 // Missing evidence is not a flawless round.
     }
 
     // Speed Demon Logic (Under 60 seconds)
@@ -127,20 +110,13 @@ export async function processGameCompletion(params: CompletionParams) {
     if (tag.isSpooky) continue // Retired event tags remain in existing collections.
     if (!currentUnlockedTags.includes(tag.id)) {
       if (tag.conditionType && tag.targetValue !== undefined) {
-        const statValue = newStats[tag.conditionType] || (userData ? (userData as any)[tag.conditionType] : 0) || 0;
+        const statValue = newStats[tag.conditionType] ?? Number(userData?.[tag.conditionType as keyof UserStats] ?? 0);
         if (statValue >= tag.targetValue) {
           newlyUnlockedTags.push(tag.id)
         }
       }
     }
   }
-
-  // Step C: Database Update
-  const updatedTags = [...currentUnlockedTags, ...newlyUnlockedTags]
-
-  await setDoc(userRef, { stats: newStats, unlockedTags: updatedTags }, { merge: true })
-
-  console.log('✅ Achievements successfully tracked:', newStats)
 
   return { newStats, newlyUnlockedTags }
 }

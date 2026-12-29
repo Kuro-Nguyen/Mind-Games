@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Bot } from 'lucide-react'
+import { GAMES } from '@/lib/games'
 import { useLanguage } from '@/components/language-provider'
 
 // ── Inline SVG Icons ──────────────────────────────────────────────────────────
@@ -75,7 +76,7 @@ export function GameModes() {
     },
     {
       title: locale === 'vi' ? 'Đấu với máy' : 'VS Bot',
-      description: locale === 'vi' ? 'Thử sức với 4 bot trong 15 trò chơi và mở khóa tag riêng.' : 'Challenge four bots across 15 games and unlock their unique tags.',
+      description: locale === 'vi' ? `Thử sức với 4 bot trong ${GAMES.length} trò chơi và mở khóa tag riêng.` : `Challenge four bots across ${GAMES.length} games and unlock their unique tags.`,
       icon: Bot,
       iconClass: 'text-pastel-yellow-fg bg-pastel-yellow',
       borderClass: 'hover:border-pastel-yellow-fg/30',

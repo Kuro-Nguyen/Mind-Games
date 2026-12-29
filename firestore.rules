@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function mine(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    match /users/{uid} {
+      // Profiles are shared with signed-in players. Friend-code searches return one profile.
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit == 1;
+      allow create, update: if mine(uid)
+        && (!('uid' in request.resource.data) || request.resource.data.uid == uid);
+      allow delete: if mine(uid);
+
+      match /friends/{other} {
+        allow read: if mine(uid);
+        function accepting(id) {
+          let path = /databases/$(database)/documents/friend_requests/$(id);
+          let invite = get(path).data;
+          return mine(invite.receiverId) && invite.status == 'pending'
+            && getAfter(path).data.status == 'accepted'
+            && ((invite.senderId == other && invite.receiverId == uid)
+              || (invite.receiverId == other && invite.senderId == uid));
+        }
+        allow create, update: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'addedAt', 'requestId'])
+          && request.resource.data.uid == other
+          && request.resource.data.addedAt == request.time
+          && accepting(request.resource.data.requestId);
+      }
+    }
+    match /friend_requests/{id} {
+      allow read: if mine(resource.data.receiverId) || mine(resource.data.senderId);
+      allow create: if mine(request.resource.data.senderId)
+        && request.resource.data.keys().hasOnly(['senderId','receiverId','status','timestamp'])
+        && request.resource.data.receiverId is string
+        && request.resource.data.receiverId != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.timestamp == request.time;
+      allow update: if mine(resource.data.receiverId)
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'declined'];
+    }
+    // No wildcard grant. Chat is stored with Realtime Database membership checks.
+  }
+}

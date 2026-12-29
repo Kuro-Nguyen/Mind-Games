@@ -14,7 +14,8 @@ import {
   getFriendsList
 } from '@/lib/services/social-service'
 import { collection, query, where, getDocs } from 'firebase/firestore'
-import { ref, onValue, set, remove, serverTimestamp } from 'firebase/database'
+import { ref, onValue } from 'firebase/database'
+import { sendRoomInvite } from '@/lib/services/room-invite'
 import { firestore, db } from '@/lib/firebase'
 import type { UserStats } from '@/lib/services/user-stats'
 import { SkillRadarChart } from '@/components/profile/skill-radar-chart'
@@ -31,7 +32,7 @@ export default function PublicProfilePage() {
   
   const friendCode = (params.friendCode as string)?.toUpperCase()
   
-  const [profileUser, setProfileUser] = useState<UserStats | null>(null)
+  const [profileUser, setProfileUser] = useState<(UserStats & { uid: string }) | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [relationship, setRelationship] = useState<RelationshipStatus>('none')
   const [actionLoading, setActionLoading] = useState(false)
@@ -57,7 +58,7 @@ export default function PublicProfilePage() {
           return
         }
 
-        setProfileUser(foundUser as unknown as UserStats)
+        setProfileUser(foundUser as UserStats & { uid: string })
         
         // Determine relationship if logged in
         if (user) {
@@ -105,7 +106,7 @@ export default function PublicProfilePage() {
   // Presence listener for the profile user
   useEffect(() => {
     if (!profileUser) return
-    const targetUid = (profileUser as any).uid
+    const targetUid = profileUser.uid
     const presenceRef = ref(db, `presence/${targetUid}`)
     const unsubscribe = onValue(presenceRef, (snap) => {
       const data = snap.val()
@@ -128,7 +129,7 @@ export default function PublicProfilePage() {
     }
     setActionLoading(true)
     try {
-      const targetUid = (profileUser as any).uid
+      const targetUid = profileUser.uid
       await sendFriendRequest(user.uid, targetUid)
       setRelationship('pending_sent')
       toast.success("Friend request sent!")
@@ -140,41 +141,12 @@ export default function PublicProfilePage() {
     }
   }
 
-  const handleChallengePvP = () => {
+  const handleChallengePvP = async () => {
     if (!user || !profileUser) return
-    
-    const targetUid = (profileUser as any).uid
-    // Generate a short unique room code
-    const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase()
-    
-    const inviteRef = ref(db, `invites/${targetUid}`)
-    const roomRef = ref(db, `rooms/${roomCode}`)
-
-    // 1. Create the room
-    set(roomRef, {
-      host: user.uid,
-      status: 'waiting',
-      timestamp: serverTimestamp()
-    })
-
-    // 2. Send the invite
-    set(inviteRef, {
-      senderId: user.uid,
-      senderName: user.displayName || 'Player',
-      senderPhoto: user.photoURL || null,
-      roomCode,
-      timestamp: Date.now()
-    })
-
-    // 3. Set a local timeout to expire the invite if no response after 60s
-    setTimeout(() => {
-      // In a real app, you might want to check if the room is still waiting
-      // before deleting, but we can safely remove the invite node regardless.
-      remove(inviteRef)
-    }, 60000)
-
-    // 4. Redirect challenger to the lobby
-    router.push(`/lobby/${roomCode}`)
+    try {
+      const code = await sendRoomInvite(user, profileUser.uid)
+      router.push('/lobby/' + code)
+    } catch { toast.error('Could not send the invite.') }
   }
 
   if (isLoading || authLoading) {
@@ -203,9 +175,9 @@ export default function PublicProfilePage() {
     )
   }
 
-  const displayName = (profileUser as any).displayName || 'Player'
+  const displayName = profileUser.displayName || 'Player'
   const avatarInitial = displayName.charAt(0).toUpperCase()
-  const photoURL = (profileUser as any).photoURL
+  const photoURL = profileUser.photoURL
 
   return (
     <main className="min-h-screen bg-background">
@@ -295,7 +267,7 @@ export default function PublicProfilePage() {
             <h2 className="mb-4 text-lg font-semibold tracking-tight">Equipped Tags</h2>
             {/* We render a simplified read-only TagInventory, or reuse the component if it supports read-only */}
             <div className="pointer-events-none opacity-90">
-              <TagInventory userId={(profileUser as any).uid} userStats={profileUser} isPublicView={true} />
+              <TagInventory userId={profileUser.uid} userStats={profileUser} isPublicView={true} />
             </div>
           </section>
         )}

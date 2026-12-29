@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { collection, query, where, onSnapshot } from 'firebase/firestore'
-import { ref, onValue, set, serverTimestamp, remove } from 'firebase/database'
+import { ref, onValue } from 'firebase/database'
+import { sendRoomInvite } from '@/lib/services/room-invite'
 import { firestore, db } from '@/lib/firebase'
 import { useAuth } from '@/components/auth-provider'
 import {
@@ -106,34 +107,37 @@ export function SocialHub() {
       }
     })
     return () => { active = false }
-  }, [user?.uid])
+  }, [user])
 
   // Listen to friends' presence
+  const friendIds = JSON.stringify(friends.map(friend => friend.uid))
   useEffect(() => {
+    const ids: string[] = JSON.parse(friendIds)
     const unsubscribes: (() => void)[] = []
     
-    friends.forEach((friend) => {
-      if (!friend.uid) return
-      const presenceRef = ref(db, `presence/${friend.uid}`)
+    ids.forEach(uid => {
+      if (!uid) return
+      const presenceRef = ref(db, `presence/${uid}`)
       const unsub = onValue(presenceRef, (snap) => {
         const val = snap.val()
         const status = val?.status || 'offline'
         setFriends(prev => {
           const next = [...prev]
-          const idx = next.findIndex(f => f.uid === friend.uid)
+          const idx = next.findIndex(f => f.uid === uid)
           if (idx !== -1 && next[idx].status !== status) {
             next[idx] = { ...next[idx], status }
+            return next
           }
-          return next
+          return prev
         })
-      })
+      }, () => setFriendsUnavailable(true))
       unsubscribes.push(unsub)
     })
 
     return () => {
       unsubscribes.forEach(unsub => unsub())
     }
-  }, [friends.map(f => f.uid).join(',')])
+  }, [friendIds])
 
   const handleSendRequest = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -193,39 +197,13 @@ export function SocialHub() {
     }
   }
 
-  const handleChallengePvP = (friendUid: string) => {
+  const handleChallengePvP = async (friendUid: string) => {
     if (!user) return
-    
-    // Generate a short unique room code
-    const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase()
-    
-    const inviteRef = ref(db, `invites/${friendUid}`)
-    const roomRef = ref(db, `rooms/${roomCode}`)
-
-    // 1. Create the room
-    set(roomRef, {
-      host: user.uid,
-      status: 'waiting',
-      timestamp: serverTimestamp()
-    })
-
-    // 2. Send the invite
-    set(inviteRef, {
-      senderId: user.uid,
-      senderName: (user as any).displayName || 'Player',
-      senderPhoto: (user as any).photoURL || null,
-      roomCode,
-      timestamp: Date.now()
-    })
-
-    // 3. Set a local timeout to expire the invite if no response after 60s
-    setTimeout(() => {
-      remove(inviteRef)
-    }, 60000)
-
-    // 4. Redirect challenger to the lobby and close sheet
-    setOpen(false)
-    router.push(`/lobby/${roomCode}`)
+    try {
+      const code = await sendRoomInvite(user, friendUid)
+      setOpen(false)
+      router.push('/lobby/' + code)
+    } catch { toast.error('Could not send the invite.') }
   }
 
   if (!user) return null

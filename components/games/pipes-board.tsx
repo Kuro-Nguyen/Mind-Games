@@ -12,9 +12,14 @@ interface PipesBoardProps {
   disabled?: boolean
 }
 
-export function PipesBoard({ state, onStateChange, disabled = false }: PipesBoardProps) {
-  const { settings } = useUserSettings()
+export function PipesBoard(props: PipesBoardProps) {
+  const { state } = props
   if (!state?.grid) return null
+  return <PipesBoardContent {...props} />
+}
+
+function PipesBoardContent({ state, onStateChange, disabled = false }: PipesBoardProps) {
+  const { settings } = useUserSettings()
   const conflicts = getPipesConflicts(state)
 
   const handleCellClick = useCallback((r: number, c: number) => {

@@ -1,5 +1,7 @@
 'use client'
 
+import NextImage from 'next/image'
+
 import { useEffect, useState } from 'react'
 import { GridExample } from '@/components/games/grid-example'
 import { isGridGame } from '@/lib/grid-puzzles'
@@ -381,7 +383,7 @@ export function TutorialModal({ gameId, open, onClose }: TutorialModalProps) {
           {current.media && (
             <div className={`flex w-full gap-4 justify-center mb-4 ${Array.isArray(current.media) ? 'flex-row' : 'flex-col'}`}>
               {(Array.isArray(current.media) ? current.media : [current.media]).map((src, idx) => (
-                <img
+                <NextImage width={320} height={256} unoptimized
                   key={idx}
                   src={src}
                   alt={`Tutorial step ${currentPage + 1} - ${idx}`}

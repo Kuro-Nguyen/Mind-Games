@@ -34,7 +34,7 @@ export type Game = {
   accent: AccentKey
   skills: SkillType[]
 }
-export const BOT_GAMES: Game[] = [
+export const GAMES: Game[] = [
   {
     id: 'minesweeper',
     title: 'Minesweeper',
@@ -156,10 +156,6 @@ export const BOT_GAMES: Game[] = [
     accent: 'rose',
     skills: ['observation', 'memory'],
   },
-]
-
-export const GAMES: Game[] = [
-  ...BOT_GAMES,
   {
     id: 'flip',
     title: 'Flip',

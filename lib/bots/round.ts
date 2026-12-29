@@ -19,6 +19,8 @@ import { solvePipes, solveBridges } from './networks'
 import { solveMines, exploreFog, solveGlyphs } from './hidden'
 import { solveWater, solveShift } from './paths'
 import type { Move } from './moves'
+import { isGridGame, type GridState, type GridGame } from '../grid-puzzles'
+import { prepareGridRound } from './grid'
 import { bots, type Settings, type Bot } from './roster'
 
 export function generateBoard({ game, difficulty }: Settings, route: Move[] = []) {
@@ -61,9 +63,10 @@ export function generateBoard({ game, difficulty }: Settings, route: Move[] = []
   }
 }
 
-export type Board = ReturnType<typeof generateBoard>
+type ClassicBoard = ReturnType<typeof generateBoard>
+export type Board = ClassicBoard | GridState
 
-function solve(board: Board, bot: Bot, route: Move[]): Move[] {
+function solve(board: ClassicBoard, bot: Bot, route: Move[]): Move[] {
   switch (board.gameType) {
     case 'sudoku': return solveSudoku(board.puzzle)
     case 'minesweeper': return solveMines(board.board, board.mines, bot)
@@ -83,11 +86,11 @@ function solve(board: Board, bot: Bot, route: Move[]): Move[] {
   }
 }
 
-export function plan(board: Board, bot: Bot, route: Move[] = []) {
+export function plan(board: ClassicBoard, bot: Bot, route: Move[] = []) {
   return solve(structuredClone(board), bot, route)
 }
 
-const effort: Record<Board['gameType'], number> = {
+const effort: Record<ClassicBoard['gameType'], number> = {
   sudoku: 1.65, shikaku: 1.8, minesweeper: .48, 'water-sort': 1.45, kakuro: 2.25,
   queens: 3.8, pipes: .41, binairo: .94, bridges: 1.75, futoshiki: 1.75,
   'light-up': 2.25, 'shift-maze': 2.7, 'tents-and-trees': 2.45, 'fog-labyrinth': .15, 'glyph-match': .95,
@@ -96,11 +99,11 @@ const effort: Record<Board['gameType'], number> = {
 export interface Tick {
   at: number
   percent: number
-  action: Move['action'] | 'think' | 'revise'
+  action: Move['action'] | GridGame | 'think' | 'revise'
   count: number
 }
 
-export function timeline(board: Board, moves: Move[], bot: Bot) {
+export function timeline(board: ClassicBoard, moves: Move[], bot: Bot) {
   const [min, max] = bot.pace
   const ticks: Tick[] = [{ at: 0, percent: 0, action: 'think', count: 0 }]
   let at = 1200
@@ -128,6 +131,7 @@ export interface Round { board: Board, ticks: Tick[] }
 
 export function prepareRound(settings: Settings): Round {
   const bot = bots[settings.bot]
+  if (isGridGame(settings.game)) return prepareGridRound(settings.game, settings.difficulty, bot)
   for (let attempt = 0; attempt < 8; attempt++) {
     const route: Move[] = []
     const board = generateBoard(settings, route)

@@ -25,7 +25,7 @@ export function GameTimer({ seconds, isUnlimited }: GameTimerProps) {
       </span>
       <div
         className={cn(
-          'relative rounded-xl border px-5 py-2 transition-colors',
+          'relative rounded-xl border px-2.5 py-1.5 transition-colors sm:px-5 sm:py-2',
           isUrgent
             ? 'border-red-600 dark:border-red-500 bg-red-600/10 dark:bg-red-500/10'
             : 'border-border bg-card',
@@ -33,12 +33,12 @@ export function GameTimer({ seconds, isUnlimited }: GameTimerProps) {
       >
         <span
           className={cn(
-            'font-mono text-2xl tabular-nums tracking-wider transition-colors',
+            'font-mono text-xl sm:text-2xl tabular-nums tracking-wider transition-colors',
             isUrgent ? 'font-bold text-red-600 dark:text-red-500' : 'font-semibold text-foreground',
             isUrgent && safeSeconds <= 30 && 'animate-pulse',
           )}
           aria-live="polite"
-          aria-label={`Time remaining: ${minutes} minutes ${secs} seconds`}
+          aria-label={isUnlimited ? 'Unlimited' : `Time remaining: ${minutes} minutes ${secs} seconds`}
         >
           {formatted}
         </span>

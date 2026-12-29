@@ -4,6 +4,8 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { RotateCcw, Undo2 } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import type { Board } from '@/lib/bots/round'
+import { gridWon, isGridGame } from '@/lib/grid-puzzles'
+import { GridPuzzleBoard } from '@/components/games/grid-puzzle-board'
 import { checkGlyphMatchWin } from '@/lib/glyph-match'
 import { PvpPuzzleBoard } from '@/components/pvp/puzzle-board'
 import { isBoardComplete } from '@/lib/sudoku'
@@ -69,7 +71,7 @@ function Play({ initial, onWin, reset }: BoardProps & { reset: () => void }) {
   }, [frozen])
 
   const pageUndo = ['shikaku', 'pipes', 'bridges', 'shift-maze'].includes(board.gameType)
-  const ownUndo = ['queens', 'binairo', 'futoshiki', 'light-up', 'tents-and-trees'].includes(board.gameType)
+  const ownUndo = isGridGame(board.gameType) || ['queens', 'binairo', 'futoshiki', 'light-up', 'tents-and-trees'].includes(board.gameType)
   const resettable = !['minesweeper', 'glyph-match', 'fog-labyrinth'].includes(board.gameType)
 
   function update(next: Board, won: boolean) {
@@ -92,6 +94,13 @@ function Play({ initial, onWin, reset }: BoardProps & { reset: () => void }) {
 
   function renderBoard() {
     switch (board.gameType) {
+      case 'flip':
+      case 'fold':
+      case 'twiddle':
+      case 'grid-shift':
+      case 'untangle':
+        return <GridPuzzleBoard state={board} disabled={false} onUndoStateChange={onUndoStateChange}
+          onStateChange={next => update(next, gridWon(next))} />
       case 'sudoku':
         return <PvpPuzzleBoard puzzle={board.puzzle} board={board.board} onWin={onWin}
           onBoardChange={next => update({ ...board, board: next }, isBoardComplete(next))} />

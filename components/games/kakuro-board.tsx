@@ -10,6 +10,7 @@ import { NumPad } from '@/components/solo/num-pad'
 
 interface KakuroBoardProps {
   state: KakuroState
+  onUndo?: () => void
   onStateChange: (state: KakuroState) => void
   disabled?: boolean
   notesMode?: boolean
@@ -18,7 +19,13 @@ interface KakuroBoardProps {
 
 type Move = { row: number; col: number; prev: number | null }
 
-export function KakuroBoard({ state, onStateChange, disabled = false, notesMode = false, onToggleNotes }: KakuroBoardProps) {
+export function KakuroBoard(props: KakuroBoardProps) {
+  const { state } = props
+  if (!state?.grid) return null
+  return <KakuroBoardContent {...props} />
+}
+
+function KakuroBoardContent({ state, onStateChange, onUndo, disabled = false, notesMode = false, onToggleNotes }: KakuroBoardProps) {
   const { t } = useLanguage()
   const [selected, setSelected] = useState<{ row: number; col: number } | null>(null)
   const [history, setHistory] = useState<Move[]>([])
@@ -26,7 +33,6 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
   
   const conflicts = getKakuroConflicts(state?.grid || [])
 
-  if (!state?.grid) return null
 
   const handleInput = useCallback((value: number | null) => {
     if (!selected || disabled) return
@@ -61,8 +67,9 @@ export function KakuroBoard({ state, onStateChange, disabled = false, notesMode 
     const nextGrid = state.grid.map(r => [...r])
     nextGrid[last.row][last.col] = { type: 'white', value: last.prev }
     setHistory(h => h.slice(0, -1))
+    onUndo?.()
     onStateChange({ ...state, grid: nextGrid })
-  }, [history, disabled, state, onStateChange])
+  }, [onUndo, history, disabled, state, onStateChange])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

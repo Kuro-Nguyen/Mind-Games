@@ -4,6 +4,7 @@ import {
   getDocs,
   getDoc,
   query,
+  limit,
   where,
   setDoc,
   serverTimestamp,
@@ -35,13 +36,13 @@ export async function getUserByFriendCode(code: string) {
   
   const q = query(
     collection(firestore, 'users'),
-    where('friendCode', '==', code.toUpperCase())
+    where('friendCode', '==', code.toUpperCase()), limit(1)
   )
   const snap = await getDocs(q)
   if (snap.empty) return null
 
   const userDoc = snap.docs[0]
-  return { uid: userDoc.id, ...userDoc.data() }
+  return { ...userDoc.data(), uid: userDoc.id }
 }
 
 /**
@@ -52,7 +53,7 @@ export async function getUserProfile(uid: string) {
   if (!uid) return null
   const snap = await getDoc(doc(firestore, 'users', uid))
   if (snap.exists()) {
-    return { uid, ...snap.data() }
+    return { ...snap.data(), uid }
   }
   return null
 }
@@ -98,11 +99,11 @@ export async function acceptFriendRequest(requestId: string, senderId: string, r
 
   // 2. Add receiver to sender's friends list
   const senderFriendRef = doc(firestore, 'users', senderId, 'friends', receiverId)
-  batch.set(senderFriendRef, { uid: receiverId, addedAt: serverTimestamp() })
+  batch.set(senderFriendRef, { uid: receiverId, requestId, addedAt: serverTimestamp() })
 
   // 3. Add sender to receiver's friends list
   const receiverFriendRef = doc(firestore, 'users', receiverId, 'friends', senderId)
-  batch.set(receiverFriendRef, { uid: senderId, addedAt: serverTimestamp() })
+  batch.set(receiverFriendRef, { uid: senderId, requestId, addedAt: serverTimestamp() })
 
   await batch.commit()
 }

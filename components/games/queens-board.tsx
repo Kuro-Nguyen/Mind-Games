@@ -45,7 +45,13 @@ interface QueensBoardProps {
   onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function QueensBoard({ state, onStateChange, disabled = false, onUndoStateChange }: QueensBoardProps) {
+export function QueensBoard(props: QueensBoardProps) {
+  const { state } = props
+  if (!state?.grid) return null
+  return <QueensBoardContent {...props} />
+}
+
+function QueensBoardContent({ state, onStateChange, disabled = false, onUndoStateChange }: QueensBoardProps) {
   const { pushState, undo, canUndo } = useGameHistory<QueensState>(state)
 
   useEffect(() => {
@@ -54,7 +60,6 @@ export function QueensBoard({ state, onStateChange, disabled = false, onUndoStat
       if (prevState) onStateChange(prevState)
     })
   }, [canUndo, undo, onStateChange, onUndoStateChange])
-  if (!state?.grid) return null
   const conflicts = getQueensConflicts(state)
 
   const handleCellClick = useCallback((r: number, c: number) => {

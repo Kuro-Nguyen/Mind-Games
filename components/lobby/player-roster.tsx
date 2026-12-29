@@ -8,7 +8,8 @@ import { PlayerTag } from '@/components/ui/player-tag'
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/components/auth-provider'
 import { db } from '@/lib/firebase'
-import { ref, onValue, set, remove } from 'firebase/database'
+import { ref, onValue } from 'firebase/database'
+import { sendRoomInvite } from '@/lib/services/room-invite'
 import { getFriendsList, getUserProfile, FriendData } from '@/lib/services/social-service'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
@@ -60,50 +61,43 @@ export function PlayerRoster({ host, guest, roomId }: PlayerRosterProps) {
       }
     })
     return () => { active = false }
-  }, [user?.uid])
+  }, [user])
 
+  const friendIds = JSON.stringify(friends.map(friend => friend.uid))
   useEffect(() => {
+    const ids: string[] = JSON.parse(friendIds)
     const unsubscribes: (() => void)[] = []
     
-    friends.forEach((friend) => {
-      if (!friend.uid) return
-      const presenceRef = ref(db, `presence/${friend.uid}`)
+    ids.forEach(uid => {
+      if (!uid) return
+      const presenceRef = ref(db, `presence/${uid}`)
       const unsub = onValue(presenceRef, (snap) => {
         const val = snap.val()
         const status = val?.status || 'offline'
         setFriends(prev => {
           const next = [...prev]
-          const idx = next.findIndex(f => f.uid === friend.uid)
+          const idx = next.findIndex(f => f.uid === uid)
           if (idx !== -1 && next[idx].status !== status) {
             next[idx] = { ...next[idx], status }
+            return next
           }
-          return next
+          return prev
         })
-      })
+      }, () => setFriendsUnavailable(true))
       unsubscribes.push(unsub)
     })
 
     return () => {
       unsubscribes.forEach(unsub => unsub())
     }
-  }, [friends.map(f => f.uid).join(',')])
+  }, [friendIds])
 
-  const handleInvite = (targetUid: string) => {
+  const handleInvite = async (targetUid: string) => {
     if (!user || !roomId) return
-    const inviteRef = ref(db, `invites/${targetUid}`)
-    set(inviteRef, {
-      senderId: user.uid,
-      senderName: user.displayName || 'Player',
-      senderPhoto: user.photoURL || null,
-      roomCode: roomId,
-      timestamp: Date.now()
-    })
-    
-    setTimeout(() => {
-      remove(inviteRef)
-    }, 60000)
-
-    toast.success("Invite sent!")
+    try {
+      await sendRoomInvite(user, targetUid, roomId)
+      toast.success('Invite sent!')
+    } catch { toast.error('Could not send the invite.') }
   }
 
   const onlineFriends = friends.filter(f => f.status === 'online')

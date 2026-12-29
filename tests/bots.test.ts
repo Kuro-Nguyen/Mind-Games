@@ -4,6 +4,8 @@ import { bots, botIds, type Settings, initialScore, scoreRound } from '../lib/bo
 import { emptyStats, addMatch, type BotStats, type MatchRecord } from '../lib/bots/record'
 import { prepareRound, generateBoard, timeline, plan, type Board } from '../lib/bots/round'
 import { checkQueensWin } from '../lib/queens'
+import { buildGridPuzzle, GRID_GAMES, gridWon, moveGrid } from '../lib/grid-puzzles'
+import { gridTimeline, planGrid } from '../lib/bots/grid'
 
 const settings: Settings = { bot: 'nemo', game: 'queens', difficulty: 'Easy', limit: 600, format: 1 }
 
@@ -64,6 +66,7 @@ test('both players start at the safe reveal and mines add five seconds', () => {
 const games = [
   'minesweeper', 'sudoku', 'water-sort', 'shikaku', 'kakuro', 'queens', 'pipes', 'binairo',
   'bridges', 'futoshiki', 'light-up', 'shift-maze', 'tents-and-trees', 'fog-labyrinth', 'glyph-match',
+  ...GRID_GAMES,
 ] satisfies Board['gameType'][]
 
 for (const game of games) {
@@ -84,3 +87,53 @@ for (const game of games) {
     }
   })
 }
+
+for (const game of GRID_GAMES) {
+  test(game + ' · legal bot solutions, tempo and privacy on identical positions', () => {
+    let seed = 1741
+    const random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296)
+    const previous = botIds.map(() => 0)
+    for (const difficulty of ['Easy', 'Medium', 'Hard', 'Extreme'] as const) {
+      const { state, solution } = buildGridPuzzle(game, difficulty, random)
+      const before = structuredClone(state)
+      let slower = Infinity
+      for (const [index, id] of botIds.entries()) {
+        const bot = bots[id]
+        const path = planGrid(state, bot, solution)
+        let position = state
+        for (const move of path) {
+          assert.equal(gridWon(position), false)
+          const after = moveGrid(position, move)
+          assert.notEqual(position, after)
+          position = after
+        }
+        assert.ok(gridWon(position))
+        assert.deepEqual(state, before)
+        const ticks = gridTimeline(state, path, bot, difficulty, () => .5)
+        const finish = ticks.at(-1)!
+        assert.equal(finish.count, position.steps)
+        assert.equal(finish.percent, 100)
+        assert.ok(ticks.slice(0, -1).every(t => t.percent < 100))
+        assert.ok(finish.at < slower, id + ' should be faster than the previous bot')
+        assert.ok(finish.at > previous[index], difficulty + ' should require more time')
+        previous[index] = finish.at
+        slower = finish.at
+        const revisions = gridTimeline(state, path, bot, difficulty, () => 0)
+        assert.ok(revisions.some(t => t.action === 'revise'))
+        assert.ok(revisions.at(-1)!.at > finish.at)
+        for (const tick of revisions) {
+          assert.deepEqual(Object.keys(tick).sort(), ['action', 'at', 'count', 'percent'])
+        }
+      }
+    }
+  })
+}
+
+test('grid races require a real finish and never include the private route', () => {
+  const { board } = prepareRound({ ...settings, game: 'fold' })
+  if (board.gameType !== 'fold') throw Error()
+  assert.deepEqual(board.board, board.initial)
+  assert.ok(!('solution' in board))
+  assert.throws(() => gridTimeline(board, [], bots.nemo, 'Easy'))
+  assert.throws(() => gridTimeline(board, [{ kind: 'fold', axis: 'row', crease: 0 }], bots.nemo, 'Easy'))
+})

@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { User, onAuthStateChanged, signOut as firebaseSignOut } from 'firebase/auth'
 import { auth, firestore } from '@/lib/firebase'
-import { doc, getDoc, setDoc, collection, query, where, getDocs } from 'firebase/firestore'
+import { doc, getDoc, setDoc, collection, query, where, getDocs, limit } from 'firebase/firestore'
 import { usePresence } from '@/hooks/usePresence'
 import { useGlobalNotifications } from '@/hooks/useGlobalNotifications'
 
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             code = Math.random().toString(36).substring(2, 8).toUpperCase()
             
             // Check for collisions
-            const q = query(collection(firestore, 'users'), where('friendCode', '==', code))
+            const q = query(collection(firestore, 'users'), where('friendCode', '==', code), limit(1))
             const querySnapshot = await getDocs(q)
             if (querySnapshot.empty) {
               isUnique = true

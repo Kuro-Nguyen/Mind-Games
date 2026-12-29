@@ -6,14 +6,13 @@ import { useAuth } from '@/components/auth-provider'
 import { generateHexaHiveLevel } from '@/lib/triangle-maze-engine'
 import type { MazeLevel } from '@/lib/triangle-maze-engine'
 import { TriangleMazeBoard } from './triangle-maze-board'
-import { unlockUserTag, updateHexaHiveProgress } from '@/lib/services/user-stats'
+import { updateHexaHiveProgress } from '@/lib/services/user-stats'
 import { AlertTriangle, X } from 'lucide-react'
 import { EventResult, EventShell } from '../event-shell'
 import { campaigns, rewardAt } from '../campaigns'
 import confetti from 'canvas-confetti'
 import { useLanguage } from '@/components/language-provider'
 
-const TAG_MILESTONES = campaigns.bee.rewards
 const TOTAL_LEVELS = campaigns.bee.total
 
 interface HexaHiveEventProps {
@@ -55,58 +54,14 @@ export default function HexaHiveEvent({ startLevel = 1 }: Partial<HexaHiveEventP
     loadLevel(currentLevel)
   }, [currentLevel, loadLevel])
 
-  // ── Firebase sync helper ─────────────────────────────────────────────────
-  //
-  // Broken into three independent try/catch blocks so a failure in one step
-  // (e.g. a transient network error during tag unlock) doesn't prevent the
-  // others from running.
-
   const syncWinToFirebase = useCallback(async (level: number) => {
     if (!user) return
-
-    // Step A — persist progress (high-water mark; never decrements)
-    let newProgress = level
     try {
-      newProgress = await updateHexaHiveProgress(user.uid, level)
-    } catch (err) {
-      console.error('[HexaHive] Step A — failed to save progress:', err)
-      setSyncError('Progress could not be saved. Your internet may be offline.')
-      // Do NOT return — still try to unlock tags with the locally known level.
-    }
-
-    // Step B — check tag milestones and unlock if earned
-    const tagId = rewardAt('bee', level)
-    if (tagId) {
-      try {
-        await unlockUserTag(user.uid, tagId)
-        setUnlockedTag(tagId)
-      } catch (err) {
-        console.error('[HexaHive] Step B — failed to unlock tag:', tagId, err)
-        setSyncError(prev =>
-          prev
-            ? prev + ' Tag unlock also failed.'
-            : 'Tag could not be unlocked. Please try again later.',
-        )
-      }
-    }
-
-    // Step C — fallback tag grants for players who reach later milestones
-    //          without having completed the earlier ones in this session
-    //          (e.g. they already had progress saved and continue today).
-    //          We attempt every tag whose milestone is ≤ newProgress.
-    if (newProgress > level) {
-      // They had prior progress beyond the current level — check previous milestones.
-      for (const [milestoneStr, mTagId] of Object.entries(TAG_MILESTONES)) {
-        const milestone = Number(milestoneStr)
-        if (milestone <= newProgress && mTagId !== tagId) {
-          try {
-            await unlockUserTag(user.uid, mTagId)
-          } catch (err) {
-            // Non-critical — tag already unlocked or network issue
-            console.warn('[HexaHive] Step C — could not ensure tag:', mTagId, err)
-          }
-        }
-      }
+      await updateHexaHiveProgress(user.uid, level)
+      setSyncError(null)
+      setUnlockedTag(rewardAt('bee', level) ?? null)
+    } catch {
+      setSyncError('Progress could not be saved. Please reconnect and retry.')
     }
   }, [user])
 
@@ -153,6 +108,7 @@ export default function HexaHiveEvent({ startLevel = 1 }: Partial<HexaHiveEventP
           <div role="alert" className="bee-error">
             <AlertTriangle size={17} />
             {syncError}
+            {showWin && <button onClick={() => void syncWinToFirebase(currentLevel)}>{t('events.ui.retry')}</button>}
             {levelData ? (
               <button aria-label={t('events.ui.close')} onClick={() => setSyncError(null)}><X size={18} /></button>
             ) : <button onClick={handleReset}>{t('events.ui.retry')}</button>}

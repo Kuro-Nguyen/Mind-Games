@@ -20,36 +20,18 @@ import { useAuth } from '@/components/auth-provider'
 import { db } from '@/lib/firebase'
 import {
   ref,
-  set,
   get,
   update,
   onValue,
   onDisconnect,
-  off,
+  runTransaction,
   serverTimestamp,
-  remove,
 } from 'firebase/database'
 import { firestore } from '@/lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
 import { PLAYER_TAGS, getTagTier } from '@/lib/tags-config'
 
-import { generatePuzzle as generateSudoku } from '@/lib/sudoku'
-import { generateBoard as generateMinesweeper, DIFFICULTIES as MINESWEEPER_DIFFS } from '@/lib/minesweeper'
-import { generatePuzzle as generateShikaku, DIFFICULTIES as SHIKAKU_DIFFS } from '@/lib/shikaku'
-import { generateKakuro } from '@/lib/kakuro'
-import { generateWaterSort } from '@/lib/watersort'
-import { generateQueens } from '@/lib/queens'
-import { generatePipes } from '@/lib/pipes'
-import { generateBinairo } from '@/lib/binairo'
-import { generateBridges } from '@/lib/bridges'
-import { generateFutoshiki } from '@/lib/futoshiki'
-import { generateLightUp } from '@/lib/light-up'
-import { generateShiftMaze } from '@/lib/shift-maze'
-import { generateTentsAndTrees } from '@/lib/tents-and-trees'
-import { generateFogLabyrinth } from '@/lib/fog-labyrinth'
-import { buildGridPuzzle, isGridGame } from '@/lib/grid-puzzles'
-import { generateGlyphMatchBoard } from '@/lib/glyph-match'
-
+import { roundSeed } from '@/lib/round-seed'
 // ─────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────
@@ -139,9 +121,8 @@ export function useLobby(roomCode: string): LobbyState {
   // RTDB path helpers
   const roomRef = () => ref(db, `rooms/${CODE}`)
   const metadataRef = () => ref(db, `rooms/${CODE}/metadata`)
-  const playersRef = () => ref(db, `rooms/${CODE}/players`)
   const playerRef = (uid: string) => ref(db, `rooms/${CODE}/players/${uid}`)
-  const statusRef = () => ref(db, `rooms/${CODE}/metadata/status`)
+
 
   // ── helpers ──────────────────────────────────────────────
 
@@ -166,11 +147,26 @@ export function useLobby(roomCode: string): LobbyState {
       return
     }
 
+    if (!/^[A-Z0-9]{6}$/.test(CODE)) {
+      setIsLoading(false)
+      setError('Room not found.')
+      return
+    }
+    isNavigatingToGameRef.current = false
     let cancelled = false
     // Collect unsubscribe functions for cleanup
     const unsubs: (() => void)[] = []
 
-    async function setup() {
+    setError(null)
+    setIsLoading(true)
+    let joined = false
+    const fail = () => {
+      if (cancelled) return
+      setError('Could not connect to the room. Check your connection and retry.')
+      setIsLoading(false)
+    }
+    const timeout = setTimeout(fail, 15000)
+    async function setup(): Promise<void> {
       if (!user) return
 
       // Fetch display name from Firebase user profile (denormalize into RTDB)
@@ -201,6 +197,7 @@ export function useLobby(roomCode: string): LobbyState {
         console.error("Failed to fetch equippedTags", e)
       }
 
+      if (cancelled) return
       // a) Check if room already exists
       const metaSnap = await get(metadataRef())
       if (cancelled) return
@@ -211,7 +208,7 @@ export function useLobby(roomCode: string): LobbyState {
         // b) Host: create the room
         currentIsHost = true
 
-        await set(roomRef(), {
+        const created = await runTransaction(roomRef(), room => room?.metadata ? undefined : ({
           metadata: {
             hostId: user.uid,
             status: 'waiting',
@@ -232,7 +229,11 @@ export function useLobby(roomCode: string): LobbyState {
               online: true,
             } satisfies PlayerNode,
           },
-        })
+        }), { applyLocally: false })
+        if (!created.committed) {
+          if (!cancelled) await setup()
+          return
+        }
       } else {
         // c) Room exists — check if we're the host or a guest
         const metadata = metaSnap.val() as MetadataNode
@@ -245,55 +246,64 @@ export function useLobby(roomCode: string): LobbyState {
         setFormatState(metadata.format ?? 'Best of 1')
 
         // If match already started, redirect directly
-        if (metadata.status === 'playing' || metadata.status === 'finished') {
+        if (metadata.status !== 'waiting') {
           isNavigatingToGameRef.current = true
           router.push(`/pvp/${CODE}`)
           return
         }
 
-        // Write our player node (idempotent for returning host)
-        await update(playerRef(user.uid), {
-          displayName,
-          photoURL: user.photoURL || null, // null removes it if undefined
-          equippedTags,
-          isHost: currentIsHost,
-          online: true,
-        })
+        // Claim the guest seat and publish our own profile in one atomic write.
+        try {
+          await update(roomRef(), {
+            ...(currentIsHost ? {} : { guestId: user.uid }),
+            ['players/' + user.uid]: {
+              displayName, photoURL: user.photoURL || null, equippedTags,
+              isHost: currentIsHost, isReady: false, online: true, disconnectedAt: null,
+            },
+          })
+        } catch (cause) {
+          if (currentIsHost || (cause as { code?: string }).code !== 'PERMISSION_DENIED') throw cause
+          if (!cancelled) {
+            clearTimeout(timeout)
+            setError('This room already has two players.')
+            setIsLoading(false)
+          }
+          return
+        }
       }
 
       if (cancelled) return
-
+      joined = true
       isHostRef.current = currentIsHost
       setIsHost(currentIsHost)
       setMatchId(CODE)
 
       // d) Set up onDisconnect for presence
       const myRef = playerRef(user.uid)
-      onDisconnect(myRef).update({ online: false, isReady: false })
+      const disconnect = onDisconnect(myRef)
+      unsubs.push(onValue(ref(db, '.info/connected'), snap => {
+        if (snap.val() !== true) return
+        void disconnect.update({ online: false, isReady: false, disconnectedAt: serverTimestamp() })
+          .then(() => {
+            if (!cancelled) return update(myRef, { online: true, disconnectedAt: null })
+          }).catch(fail)
+      }, fail))
 
-      // e) Listen to .info/connected to re-assert presence on reconnect
-      const connectedRef = ref(db, '.info/connected')
-      const connUnsub = onValue(connectedRef, (snap) => {
-        if (snap.val() === true) {
-          // Re-assert online status + set up onDisconnect again
-          update(myRef, { online: true })
-          onDisconnect(myRef).update({ online: false, isReady: false })
-        }
-      })
-      unsubs.push(() => off(connectedRef))
-
-      // f) Listen to players/ for roster changes
-      const playersUnsub = onValue(playersRef(), (snap) => {
+      // Keep a complete snapshot for match start and ignore abandoned seats.
+      const playersUnsub = onValue(roomRef(), (snap) => {
         if (!snap.exists()) return
-        const players = snap.val() as Record<string, PlayerNode>
+        const { players = {}, guestId } = snap.val() as { players?: Record<string, PlayerNode>; guestId?: string }
 
+        guestUserIdRef.current = null
+        myReadyRef.current = players[user.uid]?.isReady ?? false
+        setMyReadyState(myReadyRef.current)
         let foundHost: PlayerInfo | null = null
         let foundGuest: PlayerInfo | null = null
 
         for (const [uid, node] of Object.entries(players)) {
           if (node.isHost) {
             foundHost = playerNodeToInfo(uid, node)
-          } else {
+          } else if (uid === guestId) {
             foundGuest = playerNodeToInfo(uid, node)
             guestUserIdRef.current = uid
           }
@@ -301,8 +311,8 @@ export function useLobby(roomCode: string): LobbyState {
 
         setHost(foundHost)
         setGuest(foundGuest)
-      })
-      unsubs.push(() => off(playersRef()))
+      }, fail)
+      unsubs.push(playersUnsub)
 
       // g) Listen to metadata/ for settings sync (Guest reads host's changes)
       const metaUnsub = onValue(metadataRef(), (snap) => {
@@ -323,19 +333,25 @@ export function useLobby(roomCode: string): LobbyState {
           setSelectedGamesState(meta.selectedGames ?? ['sudoku'])
           setFormatState(meta.format ?? 'Best of 1')
         }
-      })
-      unsubs.push(() => off(metadataRef()))
-
+      }, fail)
+      unsubs.push(metaUnsub)
+      clearTimeout(timeout)
+      setError(null)
       setIsLoading(false)
     }
 
-    setup()
-
+    void setup().catch(fail)
     return () => {
       cancelled = true
-      unsubs.forEach((fn) => fn())
-      if (user && !isNavigatingToGameRef.current) {
-        remove(playerRef(user.uid)).catch(console.error)
+      clearTimeout(timeout)
+      unsubs.forEach(fn => fn())
+      if (joined && user && !isNavigatingToGameRef.current) {
+        const own = playerRef(user.uid)
+        void onDisconnect(own).cancel().catch(console.error)
+        void update(roomRef(), {
+          ['players/' + user.uid]: null,
+          ...(!isHostRef.current ? { guestId: null } : {}),
+        }).catch(console.error)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -348,7 +364,7 @@ export function useLobby(roomCode: string): LobbyState {
     const newReady = !myReadyRef.current
     myReadyRef.current = newReady
     setMyReadyState(newReady)
-    await update(playerRef(user.uid), { isReady: newReady })
+    await update(playerRef(user.uid), { isReady: newReady }).catch(() => setError('Room update failed. Please reconnect.'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.uid, CODE])
 
@@ -357,35 +373,35 @@ export function useLobby(roomCode: string): LobbyState {
   const setTimeLimit = useCallback(async (limit: number) => {
     if (!isHostRef.current) return
     setTimeLimitState(limit)
-    await update(metadataRef(), { timeLimit: limit })
+    await update(metadataRef(), { timeLimit: limit }).catch(() => setError('Room update failed. Please reconnect.'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [CODE])
 
   const setDifficulty = useCallback(async (diff: 'Easy' | 'Medium' | 'Hard' | 'Extreme') => {
     if (!isHostRef.current) return
     setDifficultyState(diff)
-    await update(metadataRef(), { difficulty: diff })
+    await update(metadataRef(), { difficulty: diff }).catch(() => setError('Room update failed. Please reconnect.'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [CODE])
 
   const setSelectedGames = useCallback(async (games: string[]) => {
     if (!isHostRef.current) return
     setSelectedGamesState(games)
-    await update(metadataRef(), { selectedGames: games })
+    await update(metadataRef(), { selectedGames: games }).catch(() => setError('Room update failed. Please reconnect.'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [CODE])
 
   const setFormat = useCallback(async (newFormat: string) => {
     if (!isHostRef.current) return
     setFormatState(newFormat)
-    await update(metadataRef(), { format: newFormat })
+    await update(metadataRef(), { format: newFormat }).catch(() => setError('Room update failed. Please reconnect.'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [CODE])
 
   // ── 4. startMatch — called by the host ───────────────────
 
   async function startMatch() {
-    if (!isHostRef.current || hasStartedRef.current || !user) return
+    if (!isHostRef.current || hasStartedRef.current || !user || !selectedGames.length || !host?.isReady || !guest?.isReady) return
     hasStartedRef.current = true
 
     // Generate Best of N sequence
@@ -403,100 +419,41 @@ export function useLobby(roomCode: string): LobbyState {
       }
     }
 
-    const firstGame = gamesSequence[0] || 'sudoku'
-    let board_state: Record<string, any>
-
-    if (isGridGame(firstGame)) {
-      board_state = { ...buildGridPuzzle(firstGame, difficulty).state, timeLimit }
-    } else if (firstGame === 'sudoku') {
-      const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
-      board_state = { puzzle, solution, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'minesweeper') {
-      const diff = MINESWEEPER_DIFFS[difficulty.toLowerCase() as keyof typeof MINESWEEPER_DIFFS]
-      const board = generateMinesweeper(diff.rows, diff.cols, diff.mines, 0, 0)
-      board_state = { board, mines: diff.mines, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'shikaku') {
-      const { grid, solutionRects } = generateShikaku(SHIKAKU_DIFFS[difficulty.toLowerCase() as keyof typeof SHIKAKU_DIFFS].size)
-      board_state = { grid, solutionRects, rectangles: [], timeLimit, gameType: firstGame }
-    } else if (firstGame === 'kakuro') {
-      const state = generateKakuro(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'water-sort') {
-      const state = generateWaterSort(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'queens') {
-      const state = generateQueens(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'pipes') {
-      const state = generatePipes(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'binairo') {
-      const state = generateBinairo(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'bridges') {
-      const state = generateBridges(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'futoshiki') {
-      const state = generateFutoshiki(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-
-    } else if (firstGame === 'light-up') {
-      const state = generateLightUp(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'shift-maze') {
-      const state = generateShiftMaze(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'tents-and-trees') {
-      const state = generateTentsAndTrees(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'fog-labyrinth') {
-      const state = generateFogLabyrinth(difficulty.toLowerCase())
-      board_state = { ...state, timeLimit, gameType: firstGame }
-    } else if (firstGame === 'glyph-match') {
-      const state = generateGlyphMatchBoard(difficulty)
-      board_state = { ...state, timeLimit }
-    } else {
-      const { puzzle, solution } = generateSudoku(difficulty.toLowerCase() as 'easy' | 'medium' | 'hard' | 'extreme')
-      board_state = { puzzle, solution, timeLimit, gameType: 'sudoku' }
-    }
-
-    // Initialize round_scores for series tracking
-    const round_scores: Record<string, any> = {
-      format: n,
-      currentRound: 1,
-      gamesSequence,
-      selectedGames,
-      scores: {
-        [user.uid]: 0,
-        ...(guestUserIdRef.current ? { [guestUserIdRef.current]: 0 } : {}),
-      },
-      readyForNext: {
-        [user.uid]: false,
-        ...(guestUserIdRef.current ? { [guestUserIdRef.current]: false } : {}),
-      },
-      rematch: {},
-    }
-
     try {
-      // Write the game seed + round scores + update status atomically
-      await update(ref(db, `rooms/${CODE}`), {
-        'state/seed': board_state,
-        'state/startedAt': serverTimestamp(),
-        'state/roundScores': round_scores,
-        'metadata/status': 'playing',
-        'metadata/gameType': board_state.gameType,
-      })
-    } catch (err) {
-      console.error('Failed to start match:', err)
-      hasStartedRef.current = false
-      window.alert('Failed to start match: ' + (err as Error).message)
-      return
-    }
+      const board_state = roundSeed(gamesSequence[0], difficulty, timeLimit)
+      // Initialize round_scores for series tracking
+      const round_scores: Record<string, any> = {
+        format: n,
+        currentRound: 1,
+        gamesSequence,
+        selectedGames,
+        scores: {
+          [user.uid]: 0,
+          ...(guestUserIdRef.current ? { [guestUserIdRef.current]: 0 } : {}),
+        },
+        readyForNext: {
+          [user.uid]: false,
+          ...(guestUserIdRef.current ? { [guestUserIdRef.current]: false } : {}),
+        },
+        rematch: {},
+      }
 
-    // Navigation happens via the metadata listener (status → 'playing')
-    // but we also push explicitly for the host as a safety net
-    isNavigatingToGameRef.current = true
-    router.push(`/pvp/${CODE}`)
+      const started = await runTransaction(roomRef(), current => {
+        if (!current || current.metadata?.status !== 'waiting' || current.metadata.hostId !== user.uid) return
+        const ids = [current.metadata.hostId, current.guestId]
+        if (ids.length !== 2 || !ids.includes(guest.userId) || !ids.every(id => current.players[id]?.online && current.players[id].isReady)) return
+        return {
+          ...current,
+          players: Object.fromEntries(ids.map(id => [id, current.players[id]])),
+          state: { seed: board_state, startedAt: serverTimestamp(), roundScores: round_scores },
+          metadata: { ...current.metadata, status: 'playing', gameType: board_state.gameType, difficulty, timeLimit },
+        }
+      }, { applyLocally: false })
+      if (!started.committed) hasStartedRef.current = false
+    } catch {
+      hasStartedRef.current = false
+      setError('Could not start this match. Please reconnect and try again.')
+    }
   }
 
   return {

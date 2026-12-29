@@ -2,7 +2,8 @@ import { ChevronDown, History } from 'lucide-react'
 import { Dialog, DialogTrigger, DialogClose, DialogTitle, DialogContent, DialogDescription } from '@/components/ui/dialog'
 import type { BotStats } from '@/lib/bots/record'
 import { bots } from '@/lib/bots/roster'
-import { BOT_GAMES as GAMES } from '@/lib/games'
+import { GAMES } from '@/lib/games'
+import { isGridGame } from '@/lib/grid-puzzles'
 import { BotAvatar } from './bot-avatar'
 import { useLabels, clock } from './labels'
 
@@ -44,12 +45,19 @@ export function GamePicker({ game, pick }: { game: string, pick: (id: string) =>
       </DialogTrigger>
       <DialogContent className="max-h-[88dvh] overflow-y-auto p-4 sm:max-w-2xl sm:p-6" aria-describedby={undefined}>
         <DialogTitle>{vi ? 'Chọn trò chơi' : 'Choose a game'}</DialogTitle>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {GAMES.map(g => <DialogClose key={g.id} data-choice={g.id} className="bot-choice"
-            aria-pressed={g.id === game} onClick={() => pick(g.id)}>
-            <g.icon className="size-8"/>{g.title}
-          </DialogClose>)}
-        </div>
+        {[true, false].map(recent => <section key={String(recent)}>
+          <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+            {recent ? (vi ? 'Mới trong VS Bot' : 'New in VS Bot') : (vi ? 'Các trò khác' : 'More games')}
+          </h3>
+          <div className={recent
+            ? "grid grid-cols-6 gap-2 max-sm:[&>button]:col-span-2 max-sm:[&>button:nth-child(n+4)]:col-span-3 sm:grid-cols-5"
+            : "grid grid-cols-2 gap-2 sm:grid-cols-5"}>
+            {GAMES.filter(g => isGridGame(g.id) === recent).map(g => <DialogClose key={g.id} data-choice={g.id} className="bot-choice"
+              aria-pressed={g.id === game} onClick={() => pick(g.id)}>
+              <g.icon className="size-8"/>{g.title}
+            </DialogClose>)}
+          </div>
+        </section>)}
       </DialogContent>
     </Dialog>
   </div>

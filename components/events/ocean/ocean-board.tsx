@@ -9,6 +9,7 @@ import { useLanguage } from '@/components/language-provider'
 import { EventResult, OceanFish } from '../event-shell'
 import { campaigns, rewardAt } from '../campaigns'
 import { useAuth } from '@/components/auth-provider'
+import { saveWithRetry } from '@/lib/services/save-result'
 import { updateOceanProgress } from '@/lib/services/user-stats'
 
 const pathColors = ['#72e1d4', '#ffb570', '#ada9ff', '#f88ead', '#70caff', '#ffde70', '#b3e889', '#faa4f2']
@@ -45,7 +46,7 @@ export function OceanBoard({ levelConfig, onComplete, isEndless, onReload }: Boa
       hasCompletedRef.current = true;
       if (onComplete) onComplete();
       if (user && !isEndless) {
-        updateOceanProgress(user.uid, levelConfig.level).catch(console.error)
+        void saveWithRetry(() => updateOceanProgress(user.uid, levelConfig.level))
       }
     }
   }, [isLevelComplete, levelConfig.level, user, isEndless, onComplete])

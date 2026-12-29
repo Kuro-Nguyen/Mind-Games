@@ -18,3 +18,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .vercel
+
+# Firebase CLI logs and emulator state
+.firebase/
+*-debug.log*

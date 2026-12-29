@@ -13,7 +13,13 @@ interface TentsAndTreesBoardProps {
   onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function TentsAndTreesBoard({ state, disabled, onStateChange, onCellClick, onUndoStateChange }: TentsAndTreesBoardProps) {
+export function TentsAndTreesBoard(props: TentsAndTreesBoardProps) {
+  const { state } = props
+  if (!state || !state.grid || !Array.isArray(state.grid)) return null
+  return <TentsAndTreesBoardContent {...props} />
+}
+
+function TentsAndTreesBoardContent({ state, disabled, onStateChange, onCellClick, onUndoStateChange }: TentsAndTreesBoardProps) {
   const { pushState, undo, canUndo } = useGameHistory<TentsState>(state)
 
   useEffect(() => {
@@ -23,7 +29,6 @@ export function TentsAndTreesBoard({ state, disabled, onStateChange, onCellClick
     })
   }, [canUndo, undo, onStateChange, onUndoStateChange])
 
-  if (!state || !state.grid || !Array.isArray(state.grid)) return null
 
   const { grid, cols, rowClues, colClues } = state
 

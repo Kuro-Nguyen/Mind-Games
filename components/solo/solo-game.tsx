@@ -14,6 +14,7 @@ import { NumPad } from '@/components/solo/num-pad'
 import { useAuth } from '@/components/auth-provider'
 import { useLanguage } from '@/components/language-provider'
 import { useUserSettings } from '@/hooks/useUserSettings'
+import { ConnectionError } from '@/components/connection-error'
 import { useGameEngine } from '@/hooks/useGameEngine'
 import {
   generatePuzzle,
@@ -224,6 +225,8 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
 
   const {
     isLoading,
+    error,
+    flagMistake,
     gameState,
     updateState,
     createSession,
@@ -352,7 +355,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
   }, [isPracticeMode, gameId, handleNextRandomGame])
 
   useEffect(() => {
-    if (isLoading) return
+    if (isLoading || error) return
 
     if (gameState) {
       initialStateRef.current = gameState  // Capture restored state for Reset
@@ -378,6 +381,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
       initial = { ...gameState, rectangles: [] }
     }
     if (!initial) return
+    flagMistake()
     updateState(initial, 0)
     secondsRef.current = 0
     setNotes({})
@@ -463,7 +467,9 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
     }
   }
 
-  if (!gameReady || !gameState || !isStateMatching()) {
+  if (error) return <ConnectionError message={error} />
+
+  if (isLoading || !gameReady || !gameState || !isStateMatching()) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
         <IconLoader className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -519,6 +525,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
             newState.board = revealAllMines(newBoard)
             updateState(newState, secondsRef.current)
             setCompleted(true) // Game over (lost)
+            if (user) void markComplete(secondsRef.current, false)
           } else {
             updateState(newState, secondsRef.current)
             if (checkMinesweeperWin(newBoard)) {
@@ -577,6 +584,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
 
     boardComponent = (
       <KakuroBoard
+        onUndo={flagMistake}
         state={gameState}
         notesMode={notesMode}
         onToggleNotes={() => setNotesMode(m => !m)}
@@ -940,7 +948,7 @@ export function SoloGame({ gameId = 'sudoku' }: SoloGameProps) {
                   <ToolButton
                     icon={IconUndo}
                     label={t('game.undo')}
-                    onClick={() => undoActionRef.current?.()}
+                    onClick={() => { flagMistake(); undoActionRef.current?.() }}
                     disabled={paused || completed || !canUndo}
                   />
                 )}

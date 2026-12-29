@@ -69,24 +69,24 @@ export function useGlobalNotifications(user: User | null) {
     const unsubscribe = onValue(invitesRef, (snapshot) => {
       const data = snapshot.val()
       
-      if (data && data.roomCode) {
+      if (data?.roomCode && Date.now() - data.timestamp < 60000) {
         const inviteId = data.roomCode 
         if (!notifiedInvites.current.has(inviteId)) {
           notifiedInvites.current.add(inviteId)
           
           currentToastId = toast(`⚔️ ${data.senderName || 'A player'} challenged you to PvP!`, {
-            duration: 60000, // Trust the sender's timeout window
+            duration: Math.max(1000, data.timestamp + 60000 - Date.now()),
             action: {
               label: 'Accept',
               onClick: () => {
-                remove(invitesRef)
+                void remove(invitesRef).catch(console.error)
                 router.push(`/lobby/${data.roomCode}`)
               }
             },
             cancel: {
               label: 'Decline',
               onClick: () => {
-                remove(invitesRef)
+                void remove(invitesRef).catch(console.error)
               }
             }
           })

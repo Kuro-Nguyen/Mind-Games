@@ -4,3 +4,6 @@
 *.tsbuildinfo
 *.docx
 tests/
+.firebase/
+*-debug.log*
+prototypes/

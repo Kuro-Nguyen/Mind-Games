@@ -29,7 +29,7 @@ export function PlayerCard({
     <div className="relative shrink-0">
       <div
         className={cn(
-          'flex size-11 items-center justify-center overflow-hidden rounded-full ring-1 text-sm font-bold',
+          'flex size-8 items-center sm:size-11 justify-center overflow-hidden rounded-full ring-1 text-sm font-bold',
           isYou
             ? 'bg-primary/20 text-foreground ring-primary/50'
             : 'bg-secondary text-foreground ring-border',
@@ -48,8 +48,8 @@ export function PlayerCard({
   )
 
   const info = (
-    <div className={cn('flex min-w-0 flex-col', align === 'right' && 'items-end text-right')}>
-      <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+    <div className={cn('flex min-w-0 max-w-full flex-col items-center', align === 'right' ? 'sm:items-end sm:text-right' : 'sm:items-start')}>
+      <span title={name} className="max-w-full truncate text-xs font-semibold text-foreground sm:text-sm">{name}</span>
       <span className="text-xs text-muted-foreground">{subtitle}</span>
       <div className={cn('mt-1 flex items-center gap-1.5', align === 'right' && 'flex-row-reverse')}>
         <span
@@ -69,7 +69,7 @@ export function PlayerCard({
   )
 
   return (
-    <div className={cn('flex items-center gap-3', align === 'right' && 'flex-row-reverse')}>
+    <div className={cn('flex min-w-0 max-w-full flex-col items-center gap-1 sm:gap-3', align === 'right' ? 'sm:flex-row-reverse' : 'sm:flex-row')}>
       {avatar}
       {info}
     </div>

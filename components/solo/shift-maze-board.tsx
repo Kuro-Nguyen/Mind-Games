@@ -44,8 +44,13 @@ type ShiftMazeBoardProps = {
   disabled?: boolean
 }
 
-export function ShiftMazeBoard({ state, onStateChange, disabled }: ShiftMazeBoardProps) {
+export function ShiftMazeBoard(props: ShiftMazeBoardProps) {
+  const { state } = props
   if (!state?.grid) return null
+  return <ShiftMazeBoardContent {...props} />
+}
+
+function ShiftMazeBoardContent({ state, onStateChange, disabled }: ShiftMazeBoardProps) {
   const { grid, rows, cols } = state
 
   // Compute connected pipes from Start node

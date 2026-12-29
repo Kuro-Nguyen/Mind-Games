@@ -1,5 +1,7 @@
 'use client'
 
+import NextImage from 'next/image'
+
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { Camera, Loader2, X } from 'lucide-react'
@@ -49,7 +51,7 @@ export function EditProfileModal({ open, user, onClose, onSuccess }: EditProfile
     setFailedPreview('')
     modal.showModal()
     return () => modal.close()
-  }, [open, user?.uid])
+  }, [open, user])
 
   useEffect(() => {
     if (!file || !open) return
@@ -145,7 +147,7 @@ export function EditProfileModal({ open, user, onClose, onSuccess }: EditProfile
                 }}
                 onPointerMove={move} onLostPointerCapture={() => { drag.current = null }} />
             ) : preview && preview !== failedPreview ? (
-              <img src={preview} alt={copy('photo')} className="size-full object-cover" referrerPolicy="no-referrer"
+              <NextImage width={144} height={144} unoptimized src={preview} alt={copy('photo')} className="size-full object-cover" referrerPolicy="no-referrer"
                 onError={() => setFailedPreview(preview)} />
             ) : (
               <span className="text-4xl font-bold text-muted-foreground">{name.trim()[0]?.toUpperCase() || '?'}</span>

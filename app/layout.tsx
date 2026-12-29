@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 export const metadata: Metadata = {
   title: 'Mind Games — Train Your Brain',
   description:
-    'A focused, distraction-free arena for 15 logic puzzles. Solo practice, PvP matchmaking, ranked play, and custom rooms.',
+    'A focused, distraction-free arena for 20 logic puzzles. Solo practice, PvP matchmaking, ranked play, and custom rooms.',
   keywords: ['logic puzzles', 'minesweeper', 'sudoku', 'brain training', 'pvp'],
 }
 

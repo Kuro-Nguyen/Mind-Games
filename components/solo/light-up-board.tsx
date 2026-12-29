@@ -55,7 +55,13 @@ type LightUpBoardProps = {
 
 // ── Board component ───────────────────────────────────────────────────────────
 
-export function LightUpBoard({ state, onStateChange, disabled, onUndoStateChange }: LightUpBoardProps) {
+export function LightUpBoard(props: LightUpBoardProps) {
+  const { state } = props
+  if (!state?.grid) return null
+  return <LightUpBoardContent {...props} />
+}
+
+function LightUpBoardContent({ state, onStateChange, disabled, onUndoStateChange }: LightUpBoardProps) {
   const { pushState, undo, canUndo } = useGameHistory<LightUpState>(state)
 
   useEffect(() => {
@@ -65,7 +71,6 @@ export function LightUpBoard({ state, onStateChange, disabled, onUndoStateChange
     })
   }, [canUndo, undo, onStateChange, onUndoStateChange])
 
-  if (!state?.grid) return null
 
   const { rows, cols } = state
 

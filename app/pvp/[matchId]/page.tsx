@@ -5,6 +5,8 @@ import { useAuth } from '@/components/auth-provider'
 import { Scoreboard } from '@/components/pvp/scoreboard'
 import { PvpPuzzleBoard } from '@/components/pvp/puzzle-board'
 import { GameOverOverlay } from '@/components/pvp/game-over-overlay'
+import { ConnectionError } from '@/components/connection-error'
+import { useLanguage } from '@/components/language-provider'
 import { useGameEngine } from '@/hooks/useGameEngine'
 import { isBoardComplete } from '@/lib/sudoku'
 import { checkWinCondition as checkMinesweeperWin, revealCell, flagCell } from '@/lib/minesweeper'
@@ -98,6 +100,7 @@ interface PvPPageProps {
 export default function PvPPage({ params }: PvPPageProps) {
   const { matchId } = use(params)
   const { user } = useAuth()
+  const vi = useLanguage().locale === 'vi'
   
   const {
     isLoading,
@@ -107,6 +110,10 @@ export default function PvPPage({ params }: PvPPageProps) {
     opponent,
     myDisplayName,
     secondsLeft,
+    connected,
+    elapsed: timeElapsed,
+    reconnectSeconds,
+    flagMistake,
     
     matchResult,
     roundResult,
@@ -196,10 +203,11 @@ export default function PvPPage({ params }: PvPPageProps) {
   // Reset board to the initial puzzle state and remount to flush internal history.
   const handleReset = useCallback(() => {
     if (!initialStateRef.current) return
+    flagMistake()
     updateState(structuredClone(initialStateRef.current))
     setMoveHistory([])
     setBoardKey(k => k + 1)
-  }, [updateState])
+  }, [updateState, flagMistake])
 
   // Callback for boards that expose onUndoStateChange.
   const handleUndoStateChange = useCallback((canUndo: boolean, doUndo: () => void) => {
@@ -215,19 +223,9 @@ export default function PvPPage({ params }: PvPPageProps) {
     )
   }
 
-  if (error || !gameState) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground">
-        <div className="mb-6 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive-foreground">
-          {error || 'Failed to load game state.'}
-        </div>
-        <a href="/" className="text-muted-foreground hover:text-foreground hover:underline">Return Home</a>
-      </main>
-    )
-  }
+  if (error || !gameState) return <ConnectionError message={error || 'Failed to load game state.'} guest={!user} />
 
-  const timeElapsed = (gameState.timeLimit || 600) - secondsLeft
-  const disabled = matchResult !== null || roundResult !== null || secondsLeft <= 0 || countdown !== null
+  const disabled = !connected || matchResult !== null || roundResult !== null || secondsLeft <= 0 || countdown !== null
 
   const myScore = roundScores?.scores?.[user?.uid || ''] || 0
   const opponentScore = roundScores?.scores?.[opponent?.userId || ''] || 0
@@ -247,6 +245,7 @@ export default function PvPPage({ params }: PvPPageProps) {
     boardComponent = (
       <div className="flex flex-col items-center gap-2">
         <PvpPuzzleBoard
+          onUndo={flagMistake}
           key={boardKey}
           puzzle={gameState.puzzle}
           board={currentBoard}
@@ -288,6 +287,7 @@ export default function PvPPage({ params }: PvPPageProps) {
                 // Mine hit penalty
                 newBoard[r][c].isFlagged = true
                 setFrozenTime(5)
+                flagMistake()
                 setMyEvent('mine_hit')
                 updateState({ ...gameState, board: newBoard })
               } else {
@@ -383,6 +383,7 @@ export default function PvPPage({ params }: PvPPageProps) {
           Kakuro · Blind Race
         </div>
         <KakuroBoard
+          onUndo={flagMistake}
           key={boardKey}
           state={gameState}
           disabled={disabled}
@@ -427,7 +428,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
         <PvpControls
           canUndo={pvpCanUndo}
-          onUndo={() => pvpUndoFnRef.current?.()}
+          onUndo={() => { flagMistake(); pvpUndoFnRef.current?.() }}
           onReset={handleReset}
           disabled={disabled}
         />
@@ -501,7 +502,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
         <PvpControls
           canUndo={pvpCanUndo}
-          onUndo={() => pvpUndoFnRef.current?.()}
+          onUndo={() => { flagMistake(); pvpUndoFnRef.current?.() }}
           onReset={handleReset}
           disabled={disabled}
         />
@@ -591,7 +592,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
         <PvpControls
           canUndo={pvpCanUndo}
-          onUndo={() => pvpUndoFnRef.current?.()}
+          onUndo={() => { flagMistake(); pvpUndoFnRef.current?.() }}
           onReset={handleReset}
           disabled={disabled}
         />
@@ -650,7 +651,7 @@ export default function PvPPage({ params }: PvPPageProps) {
         />
         <PvpControls
           canUndo={pvpCanUndo}
-          onUndo={() => pvpUndoFnRef.current?.()}
+          onUndo={() => { flagMistake(); pvpUndoFnRef.current?.() }}
           onReset={handleReset}
           disabled={disabled}
         />
@@ -714,7 +715,7 @@ export default function PvPPage({ params }: PvPPageProps) {
             if (gridWon(next)) void submitWin()
           }}
         />
-        <PvpControls canUndo={pvpCanUndo} onUndo={() => pvpUndoFnRef.current?.()}
+        <PvpControls canUndo={pvpCanUndo} onUndo={() => { flagMistake(); pvpUndoFnRef.current?.() }}
           onReset={handleReset} disabled={disabled} />
       </div>
     )
@@ -748,7 +749,17 @@ export default function PvPPage({ params }: PvPPageProps) {
         isUnlimited={gameState?.timeLimit === 0}
       />
 
-      <main data-finished={!!(roundResult || matchResult)} inert={!!(roundResult || matchResult)} className="flex flex-1 flex-col items-center justify-start sm:justify-center w-full max-w-[100vw] overflow-x-hidden py-10 sm:py-14 relative">
+      {!matchResult && (!connected || reconnectSeconds !== null) && (
+        <div className="fixed inset-x-4 top-4 z-[80] mx-auto flex w-fit max-w-[92vw] items-center gap-3 rounded-2xl border border-amber-500/40 bg-card px-4 py-3 text-sm shadow-lg">
+          <span className="size-2 shrink-0 rounded-full bg-amber-500 motion-safe:animate-pulse" />
+          <span role="status">{!connected
+            ? (vi ? 'Đang kết nối lại · Đồng hồ vẫn chạy' : 'Reconnecting · The clock is still running')
+            : (vi ? 'Chờ đối thủ kết nối lại' : 'Waiting for opponent to reconnect')}</span>
+          {connected && <strong className="tabular-nums">{reconnectSeconds}s</strong>}
+        </div>
+      )}
+
+      <main data-finished={!!(roundResult || matchResult)} inert={!connected || !!(roundResult || matchResult)} className="flex flex-1 flex-col items-center justify-start sm:justify-center w-full max-w-[100vw] overflow-x-hidden py-10 sm:py-14 relative">
         {boardComponent}
         {countdownOverlay}
       </main>

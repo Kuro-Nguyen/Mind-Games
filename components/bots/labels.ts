@@ -9,9 +9,13 @@ export function useLabels() {
   const difficulty = (d: Settings['difficulty']) => vi ? { Easy: 'Dễ', Medium: 'Vừa', Hard: 'Khó', Extreme: 'Cực khó' }[d] : d
   const result = vi ? { win: 'Thắng', loss: 'Thua', draw: 'Hòa' } : { win: 'Win', loss: 'Loss', draw: 'Draw' }
   const status: Record<Tick['action'], string> = vi ? {
+    flip: 'Đang lật ô', fold: 'Đang gấp giấy', twiddle: 'Đang xoay ô',
+    'grid-shift': 'Đang trượt dãy', untangle: 'Đang gỡ nút',
     play: 'Đang giải', mine: 'Trúng mìn · 5s', miss: 'Lật sai cặp', match: 'Đã ghép cặp', turn: 'Đang xoay ống',
     walk: 'Đang dò đường', flag: 'Đánh dấu mìn', think: 'Đang suy nghĩ', revise: 'Đang kiểm tra lại',
   } : {
+    flip: 'Flipping tiles', fold: 'Folding paper', twiddle: 'Rotating tiles',
+    'grid-shift': 'Shifting lines', untangle: 'Untangling knots',
     play: 'Solving', mine: 'Mine hit · 5s', miss: 'Missed pair', match: 'Pair found', turn: 'Rotating pipes',
     walk: 'Exploring', flag: 'Flagging mines', think: 'Thinking', revise: 'Double-checking',
   }

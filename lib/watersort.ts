@@ -1,6 +1,7 @@
 export type WaterSortState = {
   tubes: string[][]
   capacity: number
+  tubeCount?: number
 }
 
 const COLORS = [
@@ -18,74 +19,54 @@ const COLORS = [
   '#f43f5e', // rose
 ]
 
-export function generateWaterSort(difficulty: string): WaterSortState {
-  const normalizedDiff = (difficulty || '').toLowerCase()
-  let numColors = 3
-  let numEmpty = 2
-  if (normalizedDiff === 'medium') {
-    numColors = 5
-    numEmpty = 2
-  } else if (normalizedDiff === 'hard') {
-    numColors = 8
-    numEmpty = 2
-  } else if (normalizedDiff === 'extreme') {
-    numColors = 12
-    numEmpty = 2
-  }
+type PourStep = { from: number; to: number }
 
+// The database omits empty children, including empty tubes at the end.
+export function restoreTubes(state: WaterSortState): string[][] {
+  const entries = Object.entries(state.tubes ?? {})
+  const occupied = entries.reduce((total, [, t]) => total + (t?.length ?? 0), 0)
+  const legacyCount = Math.ceil(occupied / state.capacity) + 2
+  const length = Math.max(state.tubeCount ?? legacyCount, ...entries.map(([i]) => Number(i) + 1))
+  return Array.from({ length }, (_, i) => state.tubes[i] ?? [])
+}
+
+export function buildWaterSort(difficulty: string, random = Math.random) {
+  const colors = ({ medium: 5, hard: 8, extreme: 12 } as Record<string, number>)[difficulty.toLowerCase()] ?? 3
   const capacity = 4
-  const tubes: string[][] = []
-
-  // Create sorted tubes
-  for (let i = 0; i < numColors; i++) {
-    tubes.push(Array(capacity).fill(COLORS[i]))
-  }
-  for (let i = 0; i < numEmpty; i++) {
-    tubes.push([])
-  }
-
-  // Scramble backward (ensures solubility)
-  const scrambleMoves = numColors * 50
-  for (let i = 0; i < scrambleMoves; i++) {
-    const validMoves: { sourceIdx: number; destIdx: number; count: number }[] = []
-    
-    for (let s = 0; s < tubes.length; s++) {
-      if (tubes[s].length === 0) continue
-      
-      const sourceColor = tubes[s][tubes[s].length - 1]
-      let count = 0
-      for (let j = tubes[s].length - 1; j >= 0; j--) {
-        if (tubes[s][j] === sourceColor) count++
-        else break
-      }
-      
-      for (let d = 0; d < tubes.length; d++) {
-        if (s === d) continue
-        
-        const space = capacity - tubes[d].length
-        if (space === 0) continue
-        
-        const destColor = tubes[d].length > 0 ? tubes[d][tubes[d].length - 1] : null
-        if (destColor === sourceColor) continue
-        
-        for (let k = 1; k <= Math.min(count, space); k++) {
-          validMoves.push({ sourceIdx: s, destIdx: d, count: k })
+  const tubes: string[][] = Array.from({ length: colors + 2 }, (_, i) =>
+    i < colors ? Array<string>(capacity).fill(COLORS[i]) : [])
+  const solution: PourStep[] = []
+  // Each backwards step must be exactly reversible by the game's maximal pour.
+  // Never uncover a different color or merge onto the same color.
+  for (let step = 0; step < colors * 5; step++) {
+    const moves: Array<PourStep & { count: number; priority: number }> = []
+    for (const [from, src] of tubes.entries()) {
+      if (!src.length) continue
+      const color = src.at(-1)
+      let group = 1
+      while (group < src.length && src[src.length - group - 1] === color) group++
+      for (const [to, target] of tubes.entries()) {
+        if (target.at(-1) === color || target.length === capacity) continue
+        for (let count = 1; count <= Math.min(group, capacity - target.length); count++) {
+          if (count === group && (count < src.length || !target.length)) continue
+          // Keep making new boundaries instead of moving uniform tubes around.
+          const priority = target.length ? 3 : 0
+          moves.push({ from, to, count, priority: priority + Number(count < src.length) })
         }
       }
     }
-    
-    if (validMoves.length === 0) break
-    
-    const move = validMoves[Math.floor(Math.random() * validMoves.length)]
-    for (let k = 0; k < move.count; k++) {
-      tubes[move.destIdx].push(tubes[move.sourceIdx].pop()!)
-    }
+    if (!moves.length) break
+    const best = Math.max(...moves.map(m => m.priority))
+    const choices = moves.filter(m => m.priority === best)
+    const { from, to, count } = choices[Math.floor(random() * choices.length)]
+    tubes[to].push(...tubes[from].splice(-count))
+    solution.unshift({ from: to, to: from })
   }
+  return { state: { tubes, capacity, tubeCount: tubes.length }, solution }
+}
 
-  return {
-    tubes,
-    capacity,
-  }
+export function generateWaterSort(difficulty: string): WaterSortState {
+  return buildWaterSort(difficulty).state
 }
 
 export function canPour(source: string[], dest: string[], capacity: number): boolean {

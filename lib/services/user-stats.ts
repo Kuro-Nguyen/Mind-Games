@@ -1,4 +1,5 @@
-import { doc, getDoc, setDoc, updateDoc, increment, arrayUnion } from 'firebase/firestore'
+import { doc, getDoc, increment, arrayUnion, runTransaction } from 'firebase/firestore'
+import { calculateCompletion } from './achievement-service'
 import { firestore } from '@/lib/firebase'
 
 export interface MatchData {
@@ -8,6 +9,8 @@ export interface MatchData {
   timeSpent: number // seconds
   isWin: boolean
   opponent?: string
+  resultId: string
+  errorsMade?: number
 }
 
 export interface UserStats {
@@ -37,6 +40,7 @@ export interface UserStats {
   photoURL?: string
   unlockedTags?: string[]
   equippedTags?: string[]
+  recentResultIds?: string[]
   stats?: {
     totalGamesPlayed: number
     pvpWins: number
@@ -97,155 +101,80 @@ function getDifficultyMultiplier(difficulty: string) {
   }
 }
 
-import { processGameCompletion } from './achievement-service'
+function notify(tags: string[]) {
+  if (tags.length && typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: tags }))
+  }
+}
 
 export async function recordMatchResult(userId: string, matchData: MatchData) {
-  if (!userId) return
-
-  const userDocRef = doc(firestore, 'users', userId)
-  const userDocSnap = await getDoc(userDocRef)
-
-  // XP Calculation
-  const isWin = matchData.isWin
-  const diffMult = getDifficultyMultiplier(matchData.difficulty)
-  const baseXP = isWin ? 10 : 2 // Give a little XP even on loss
-  const totalXP = baseXP * diffMult
-  
-  const weights = getGameSkillWeights(matchData.gameId)
-  
-  // Create the lightweight summary for the recent matches history
-  const matchSummary = {
-    id: Date.now().toString(),
-    game: matchData.gameId.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
-    mode: matchData.mode === 'pvp' ? 'PvP' : 'Solo',
+  if (!userId || !matchData.resultId) return
+  const userRef = doc(firestore, 'users', userId)
+  const { gameId, isWin, difficulty, mode, resultId } = matchData
+  const totalXP = (isWin ? 10 : 2) * getDifficultyMultiplier(difficulty)
+  const weights = getGameSkillWeights(gameId)
+  const summary = {
+    id: resultId,
+    game: gameId.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+    mode: mode === 'pvp' ? 'PvP' : 'Solo',
     result: isWin ? 'Win' : 'Loss',
     opponent: matchData.opponent || '-',
-    date: new Date().toISOString().split('T')[0] // YYYY-MM-DD
+    date: new Date().toISOString().split('T')[0],
   }
-
-  if (!userDocSnap.exists()) {
-    // Create new user stats document
-    const initialStats: UserStats = {
-      totalMatches: 1,
-      pvpWins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
-      totalPvpMatches: matchData.mode === 'pvp' ? 1 : 0,
-      logicXP: weights.logic * totalXP,
-      mathXP: weights.math * totalXP,
-      spatialXP: weights.spatial * totalXP,
-      observationXP: weights.observation * totalXP,
-      speedXP: weights.speed * totalXP,
-      memoryXP: weights.memory * totalXP,
-      recentMatches: [matchSummary],
-      unlockedTags: [],
-      equippedTags: [],
-      stats: {
-        totalGamesPlayed: 1,
-        pvpWins: (matchData.mode === 'pvp' && isWin) ? 1 : 0,
-        ...(isWin && matchData.gameId === 'sudoku' && matchData.difficulty === 'Extreme' ? { sudoku_extreme_wins: 1 } : {}),
-        ...(isWin && matchData.gameId === 'event_mid_autumn' ? { event_mid_autumn: 1 } : {})
-      }
-    }
-    await setDoc(userDocRef, initialStats)
-  } else {
-    // Ensure recentMatches array doesn't exceed 10 items.
-    const currentData = userDocSnap.data() as UserStats
-    const currentHistory = currentData.recentMatches || []
-    
-    const newHistory = [matchSummary, ...currentHistory].slice(0, 10)
-
-    const updates: any = {
+  const earned = await runTransaction(firestore, async tx => {
+    const current = (await tx.get(userRef)).data() as UserStats | undefined
+    const ids = current?.recentResultIds ?? []
+    if (ids.includes(resultId)) return []
+    const { newStats, newlyUnlockedTags } = calculateCompletion({
+      userId, gameId, mode, difficulty, isWin, timeElapsed: matchData.timeSpent, errorsMade: matchData.errorsMade,
+    }, current)
+    tx.set(userRef, {
       totalMatches: increment(1),
-      logicXP: increment(weights.logic * totalXP),
-      mathXP: increment(weights.math * totalXP),
-      spatialXP: increment(weights.spatial * totalXP),
-      observationXP: increment(weights.observation * totalXP),
-      speedXP: increment(weights.speed * totalXP),
-      memoryXP: increment(weights.memory * totalXP),
-      recentMatches: newHistory
-    }
-
-    if (matchData.mode === 'pvp') {
-      updates.totalPvpMatches = increment(1)
-      if (isWin) {
-        updates.pvpWins = increment(1)
-      }
-    }
-
-    await updateDoc(userDocRef, updates)
-  }
-
-  // Fire achievement engine
-  const { newlyUnlockedTags } = await processGameCompletion({
-    userId,
-    gameId: matchData.gameId,
-    mode: matchData.mode,
-    difficulty: matchData.difficulty,
-    timeElapsed: matchData.timeSpent,
-    errorsMade: 0,
-    isWin
+      ...(mode === 'pvp' ? { totalPvpMatches: increment(1), pvpWins: increment(isWin ? 1 : 0) } : {}),
+      ...Object.fromEntries(Object.entries(weights).map(([skill, weight]) => [skill + 'XP', increment(weight * totalXP)])),
+      recentMatches: [summary, ...(current?.recentMatches ?? [])].slice(0, 10),
+      // Bounded retry window keeps the profile document from growing without limit.
+      recentResultIds: [resultId, ...ids].slice(0, 100),
+      stats: newStats,
+      ...(newlyUnlockedTags.length ? { unlockedTags: arrayUnion(...newlyUnlockedTags) } : {}),
+    }, { merge: true })
+    return newlyUnlockedTags
   })
-
-  if (newlyUnlockedTags.length > 0) {
-    // Optionally fire a window event for the UI to pick up
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newlyUnlockedTags }))
-    }
-  }
-
-  return { newlyUnlockedTags }
+  notify(earned)
+  return { newlyUnlockedTags: earned }
 }
 
-export async function updateOceanProgress(userId: string, levelCleared: number) {
-  if (!userId) return;
-  const userDocRef = doc(firestore, 'users', userId)
-  const userDocSnap = await getDoc(userDocRef)
-  
-  if (userDocSnap.exists()) {
-    const data = userDocSnap.data() as UserStats;
-    const currentProgress = data.event_ocean_progress || 0;
-    
-    const unlockedTags = data.unlockedTags || [];
-    const newTagsUnlocked: string[] = [];
-    
-    if (levelCleared >= 5 && !unlockedTags.includes('tsunami')) {
-      newTagsUnlocked.push('tsunami');
-    }
-    if (levelCleared >= 10 && !unlockedTags.includes('leviatan')) {
-      newTagsUnlocked.push('leviatan');
-    }
+const milestones = {
+  event_ocean_progress: { 5: 'tsunami', 10: 'leviatan' },
+  event_ocean_endless_progress: { 15: 'kraken', 30: 'abyss_king' },
+  hexa_hive_progress: { 10: 'worker_bee', 20: 'nectar', 30: 'monarch' },
+} as const
 
-    const updates: any = {};
-    if (levelCleared >= currentProgress) {
-      updates.event_ocean_progress = levelCleared;
+async function saveProgress(userId: string, field: keyof typeof milestones, level: number) {
+  if (!userId || !Number.isSafeInteger(level) || level < 1) throw new Error('Invalid progress')
+  const player = doc(firestore, 'users', userId)
+  const result = await runTransaction(firestore, async tx => {
+    const data = (await tx.get(player)).data() as UserStats | undefined
+    const prior = data?.[field] ?? 0
+    const best = Math.max(prior, level)
+    const earned = Object.entries(milestones[field])
+      .filter(([threshold, tag]) => best >= Number(threshold) && !data?.unlockedTags?.includes(tag))
+      .map(([, tag]) => tag)
+    if (prior < best || earned.length) {
+      tx.set(player, {
+        [field]: best,
+        ...(earned.length ? { unlockedTags: arrayUnion(...earned) } : {}),
+      }, { merge: true })
     }
-    if (newTagsUnlocked.length > 0) {
-      updates.unlockedTags = arrayUnion(...newTagsUnlocked);
-    }
-
-    if (Object.keys(updates).length > 0) {
-      await updateDoc(userDocRef, updates);
-    }
-    
-    if (newTagsUnlocked.length > 0 && typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newTagsUnlocked }));
-    }
-  } else {
-    const newTagsUnlocked: string[] = [];
-    if (levelCleared >= 5) newTagsUnlocked.push('tsunami');
-    if (levelCleared >= 10) newTagsUnlocked.push('leviatan');
-
-    const data: any = { event_ocean_progress: levelCleared };
-    if (newTagsUnlocked.length > 0) {
-      data.unlockedTags = newTagsUnlocked;
-    }
-
-    await setDoc(userDocRef, data, { merge: true });
-    
-    if (newTagsUnlocked.length > 0 && typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: newTagsUnlocked }));
-    }
-  }
+    return { best, earned }
+  })
+  notify(result.earned)
+  return result.best
 }
+
+export const updateOceanProgress = (uid: string, level: number) => saveProgress(uid, 'event_ocean_progress', level)
+export const updateEndlessProgress = (uid: string, level: number) => saveProgress(uid, 'event_ocean_endless_progress', level)
+export const updateHexaHiveProgress = (uid: string, level: number) => saveProgress(uid, 'hexa_hive_progress', level)
 
 export async function getEndlessProgress(userId: string): Promise<number> {
   if (!userId) return 0;
@@ -256,74 +185,4 @@ export async function getEndlessProgress(userId: string): Promise<number> {
     return data.event_ocean_endless_progress || 0;
   }
   return 0;
-}
-
-export async function updateEndlessProgress(userId: string, newScore: number) {
-  if (!userId) return;
-  const userDocRef = doc(firestore, 'users', userId);
-  const userDocSnap = await getDoc(userDocRef);
-  
-  if (userDocSnap.exists()) {
-    const data = userDocSnap.data() as UserStats;
-    const currentScore = data.event_ocean_endless_progress || 0;
-    if (newScore > currentScore) {
-      await updateDoc(userDocRef, { event_ocean_endless_progress: newScore });
-    }
-  } else {
-    await setDoc(userDocRef, { event_ocean_endless_progress: newScore }, { merge: true });
-  }
-}
-
-export async function unlockUserTag(userId: string, tagId: string) {
-  if (!userId) return;
-  const userDocRef = doc(firestore, 'users', userId);
-  const snap = await getDoc(userDocRef);
-  if (snap.exists()) {
-    const data = snap.data() as UserStats;
-    const unlockedTags = data.unlockedTags || [];
-    if (!unlockedTags.includes(tagId)) {
-      await updateDoc(userDocRef, {
-        unlockedTags: arrayUnion(tagId)
-      });
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('achievements-unlocked', { detail: [tagId] }));
-      }
-    }
-  }
-}
-
-// ── Bee Challenges Progress ─────────────────────────────────────────────────
-
-/**
- * Persists Bee Challenges campaign progress to Firestore.
- *
- * Uses a high-water-mark pattern: the stored value only ever increases, so
- * replaying an already-completed level does not overwrite a higher score.
- *
- * @param userId    Firebase user UID.
- * @param level     The level number just completed (1-based, max 30).
- * @returns         The new persisted progress value (may equal `level` or an
- *                  existing higher value if already surpassed).
- * @throws          Re-throws Firestore errors so the caller can handle them.
- */
-export async function updateHexaHiveProgress(
-  userId: string,
-  level: number,
-): Promise<number> {
-  if (!userId) throw new Error('updateHexaHiveProgress: userId is required');
-
-  const userDocRef = doc(firestore, 'users', userId);
-  const snap = await getDoc(userDocRef);
-
-  const existingProgress: number = snap.exists()
-    ? (snap.data() as UserStats).hexa_hive_progress ?? 0
-    : 0;
-
-  // Only write if we have a new personal best.
-  if (level > existingProgress) {
-    await setDoc(userDocRef, { hexa_hive_progress: level }, { merge: true });
-    return level;
-  }
-
-  return existingProgress;
 }

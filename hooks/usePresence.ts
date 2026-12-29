@@ -16,6 +16,7 @@ export function usePresence(userId: string | undefined | null) {
     const connectedRef = ref(db, '.info/connected')
     const presenceRef = ref(db, `presence/${userId}`)
 
+    let active = true
     const unsubscribe = onValue(connectedRef, (snap) => {
       if (snap.val() === true) {
         const onDisconnectRef = onDisconnect(presenceRef)
@@ -23,13 +24,13 @@ export function usePresence(userId: string | undefined | null) {
           .then(() => {
             // Once the onDisconnect hook is successfully queued on the server,
             // we can safely set our status to online.
-            set(presenceRef, { status: 'online', lastChanged: serverTimestamp() })
-          })
+            if (active) return set(presenceRef, { status: 'online', lastChanged: serverTimestamp() })
+          }).catch(console.error)
       }
-    })
+    }, console.error)
 
     return () => {
-      // Unmount / Logout cleanup
+      active = false
       unsubscribe()
     }
   }, [userId])

@@ -12,8 +12,13 @@ type BridgesBoardProps = {
   disabled?: boolean
 }
 
-export function BridgesBoard({ state, onStateChange, disabled }: BridgesBoardProps) {
+export function BridgesBoard(props: BridgesBoardProps) {
+  const { state } = props
   if (!state?.islands || !state?.connections) return null
+  return <BridgesBoardContent {...props} />
+}
+
+function BridgesBoardContent({ state, onStateChange, disabled }: BridgesBoardProps) {
   const { islands, connections, gridWidth, gridHeight } = state
   const [selectedIsland, setSelectedIsland] = useState<number | null>(null)
   const conflicts = useMemo(() => getBridgesConflicts(state), [state])

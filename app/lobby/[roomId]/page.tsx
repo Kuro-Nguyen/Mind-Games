@@ -5,6 +5,8 @@ import { Lock, Play } from 'lucide-react'
 import { LobbyHeader } from '@/components/lobby/lobby-header'
 import { RoomSettings } from '@/components/lobby/room-settings'
 import { PlayerRoster } from '@/components/lobby/player-roster'
+import { ConnectionError } from '@/components/connection-error'
+import { useAuth } from '@/components/auth-provider'
 import { useLobby } from '@/hooks/useLobby'
 import { useLanguage } from '@/components/language-provider'
 import { PvpChat } from '@/components/pvp/pvp-chat'
@@ -16,6 +18,7 @@ interface LobbyPageProps {
 export default function LobbyPage({ params }: LobbyPageProps) {
   const { roomId } = use(params)
   const { t } = useLanguage()
+  const { user } = useAuth()
   
   const {
     isLoading,
@@ -44,18 +47,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     )
   }
 
-  if (error) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="mb-6 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive-foreground">
-            {error}
-          </div>
-          <a href="/" className="text-muted-foreground hover:text-foreground hover:underline">{t('pvp.returnHome')}</a>
-        </div>
-      </main>
-    )
-  }
+  if (error) return <ConnectionError message={error} guest={!user} />
 
   const bothReady = host?.isReady && guest?.isReady
 

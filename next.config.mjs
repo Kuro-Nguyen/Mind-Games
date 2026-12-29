@@ -4,9 +4,6 @@ const nextConfig = {
   async redirects() {
     return [{ source: '/events/halloween', destination: '/', permanent: false }]
   },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     unoptimized: true,
   },

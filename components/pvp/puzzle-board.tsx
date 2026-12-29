@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 interface PvpPuzzleBoardProps {
   puzzle: SudokuGrid
   board: SudokuGrid
+  onUndo?: () => void
   onBoardChange: (board: SudokuGrid) => void
   /** Called immediately when the board is validly completed */
   onWin: () => void
@@ -33,6 +34,7 @@ export function PvpPuzzleBoard({
   puzzle,
   board,
   onBoardChange,
+  onUndo,
   onWin,
   disabled = false,
 }: PvpPuzzleBoardProps) {
@@ -93,8 +95,9 @@ export function PvpPuzzleBoard({
     const next = board.map((r) => [...r])
     next[last.row][last.col] = last.prev
     setHistory((h) => h.slice(0, -1))
+    onUndo?.()
     onBoardChange(next)
-  }, [history, disabled, board, onBoardChange])
+  }, [onUndo, history, disabled, board, onBoardChange])
 
   // ── Keyboard support ────────────────────────────────────────
 
@@ -139,7 +142,6 @@ export function PvpPuzzleBoard({
       className="flex flex-col items-center gap-6"
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
       role="application"
       aria-label="Sudoku puzzle"
     >

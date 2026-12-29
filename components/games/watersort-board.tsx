@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useLanguage } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
-import { canPour, pour, checkWaterSortWin, type WaterSortState } from '@/lib/watersort'
+import { restoreTubes, canPour, pour, checkWaterSortWin, type WaterSortState } from '@/lib/watersort'
 
 // ── Inline SVG: Undo (replaces Lucide Undo2) ─────────────────────────────────
 function IconUndo({ className }: { className?: string }) {
@@ -30,7 +30,7 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
   if (!state?.tubes) return null
 
   // Defensive check: Rehydrate any empty arrays stripped by database serialization
-  const safeTubes = Array.from(state.tubes || [], tube => tube || [])
+  const safeTubes = restoreTubes(state)
 
   const handleTubeClick = (index: number) => {
     if (disabled) return
@@ -53,7 +53,7 @@ export function WaterSortBoard({ state, onStateChange, onWin, disabled = false }
           newTubes[selectedTube] = newSource
           newTubes[index] = newDest
 
-          const nextState = { ...state, tubes: newTubes }
+          const nextState = { ...state, tubes: newTubes, tubeCount: newTubes.length }
 
           setHistory((h) => [...h, state])
           onStateChange(nextState)

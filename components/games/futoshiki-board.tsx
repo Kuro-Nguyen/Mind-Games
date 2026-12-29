@@ -14,7 +14,13 @@ type FutoshikiBoardProps = {
   onUndoStateChange?: (canUndo: boolean, doUndo: () => void) => void
 }
 
-export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChange }: FutoshikiBoardProps) {
+export function FutoshikiBoard(props: FutoshikiBoardProps) {
+  const { state } = props
+  if (!state?.grid || !state?.inequalities) return null
+  return <FutoshikiBoardContent {...props} />
+}
+
+function FutoshikiBoardContent({ state, onStateChange, disabled, onUndoStateChange }: FutoshikiBoardProps) {
   const { t } = useLanguage()
   const { pushState, undo, canUndo } = useGameHistory<FutoshikiState>(state)
 
@@ -24,7 +30,6 @@ export function FutoshikiBoard({ state, onStateChange, disabled, onUndoStateChan
       if (prevState) onStateChange(prevState)
     })
   }, [canUndo, undo, onStateChange, onUndoStateChange])
-  if (!state?.grid || !state?.inequalities) return null
   const { grid, inequalities, size } = state
   const [selected, setSelected] = useState<{ r: number; c: number } | null>(null)
   const conflicts = useMemo(() => getFutoshikiConflicts(state), [state])

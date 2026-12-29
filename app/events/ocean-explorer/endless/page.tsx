@@ -7,7 +7,8 @@ import { OceanBoard } from '@/components/events/ocean/ocean-board'
 import { PlayerTag } from '@/components/ui/player-tag'
 import { useLanguage } from '@/components/language-provider'
 import { useAuth } from '@/components/auth-provider'
-import { getEndlessProgress, updateEndlessProgress, unlockUserTag } from '@/lib/services/user-stats'
+import { saveWithRetry } from '@/lib/services/save-result'
+import { getEndlessProgress, updateEndlessProgress } from '@/lib/services/user-stats'
 
 const milestones = [{ depth: 15, id: 'kraken' }, { depth: 30, id: 'abyss_king' }]
 
@@ -30,11 +31,7 @@ function EndlessDive({ uid }: { uid?: string }) {
       const saved = uid ? await getEndlessProgress(uid).catch(() => 0) : 0
       if (!active) return
       setScore(saved)
-      if (uid) {
-        for (const tag of milestones) {
-          if (saved >= tag.depth) unlockUserTag(uid, tag.id).catch(console.error)
-        }
-      }
+      if (uid && saved >= 15) void updateEndlessProgress(uid, saved).catch(console.error)
     }
     load()
     return () => { active = false }
@@ -60,9 +57,7 @@ function EndlessDive({ uid }: { uid?: string }) {
   function complete() {
     setCleared(true)
     if (!uid) return
-    updateEndlessProgress(uid, depth + 1).catch(console.error)
-    const tag = milestones.find(m => m.depth === depth + 1)
-    if (tag) unlockUserTag(uid, tag.id).catch(console.error)
+    void saveWithRetry(() => updateEndlessProgress(uid, depth + 1))
   }
 
   return (
