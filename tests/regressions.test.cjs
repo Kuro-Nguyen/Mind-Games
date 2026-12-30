@@ -384,3 +384,50 @@ test('PvP replays a saved result once and recovers readiness on reload', async t
   assert.equal(results[0].timeSpent, 6)
   assert.equal(results[0].isWin, false)
 })
+
+const inventory = loader({ '@/components/events/ocean/ocean-tags': {} })
+const { inventoryItems, selectTags, RARITIES } = inventory('./tag-inventory')
+const { getAllTags } = inventory('./tags-config')
+const inventoryFor = stats => inventoryItems(getAllTags(), stats, key => key)
+
+test('Inventory hides unearned secrets before counting, grouping, searching and pagination', () => {
+  const items = inventoryFor({ unlockedTags: ['kraken', 'kraken'], stats: { manual_grant: 999 } })
+  assert.equal(items.filter(item => item.tag.id === 'kraken').length, 1)
+  assert.deepEqual(items.filter(item => item.tag.isSecret).map(item => item.tag.id), ['kraken'])
+  assert.equal(selectTags(items, 'pioneer', 'all', 'az', 'en').length, 0)
+  const grouped = RARITIES.flatMap(rarity => items.filter(item => item.tag.rarity === rarity))
+  assert.equal(grouped.length, items.length)
+  assert.equal(new Set(grouped.map(item => item.tag.id)).size, items.length)
+})
+
+test('Inventory uses actual Bee, bot, Christmas and tier progress and preserves awarded tags', () => {
+  const data = { hexa_hive_progress: 20, bot_nemo_wins: 4, christmas_sleigh: 7,
+    unlockedTags: ['flawless'], stats: { fold_wins: 52, flawless_streak: 0 } }
+  const items = inventoryFor(data)
+  const entry = id => items.find(item => item.tag.id === id)
+  assert.equal(entry('nectar').unlocked, true)
+  assert.equal(entry('monarch').unlocked, false)
+  assert.equal(entry('monarch').value, 20)
+  assert.equal(entry('snowman').unlocked, true)
+  assert.equal(entry('flawless').unlocked, true)
+  assert.equal(entry('paper_crane').tier, 2)
+  assert.equal(entry('paper_crane').goal, 100)
+  const locked = selectTags(items, '', 'locked', 'progress', 'en')
+  assert.equal(locked[0].tag.id, 'first_contact')
+  assert.ok(locked.every(item => !item.unlocked))
+  const owned = selectTags(items, '', 'owned', 'rarity', 'en')
+  assert.equal(owned.length + locked.length, items.length)
+  assert.ok(owned.every(item => item.unlocked))
+})
+
+test('Inventory searches Vietnamese names without accents and sorts by the translated label', () => {
+  const names = ['Ong Thợ', 'Đấu sĩ', 'Anh hùng']
+  const items = names.map((name, index) => ({ name, unlocked: index === 1 }))
+  const find = (term, order) => selectTags(items, term, 'all', order, 'vi').map(item => item.name)
+  assert.deepEqual(find('  DAU si ', 'az'), ['Đấu sĩ'])
+  assert.deepEqual(find('ong tho', 'az'), ['Ong Thợ'])
+  assert.deepEqual(find('', 'az'), ['Anh hùng', 'Đấu sĩ', 'Ong Thợ'])
+  assert.deepEqual(find('', 'za'), ['Ong Thợ', 'Đấu sĩ', 'Anh hùng'])
+  assert.equal(find('', 'rarity')[0], 'Đấu sĩ')
+  assert.deepEqual(items.map(item => item.name), names)
+})

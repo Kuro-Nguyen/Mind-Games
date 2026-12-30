@@ -126,8 +126,8 @@ export default function ProfilePage() {
         </section>
 
         {/* Tag Inventory Section */}
-        <section className="mb-12">
-          {userStats && <TagInventory userId={user.uid} userStats={userStats} />}
+        <section className="-mx-3 mb-12 sm:mx-0">
+          {userStats && <TagInventory key={user.uid} userId={user.uid} userStats={userStats} />}
         </section>
 
         {/* Stats Section */}

@@ -1,0 +1,35 @@
+.inventory {
+  --tag-size: 11.5px;
+}
+
+/* Keep the full name legible without changing badges elsewhere in the game. */
+.inventory :global(.prestige-tag[data-finish="mythic"] .prestige-title) {
+  letter-spacing: .02em;
+}
+
+.inventory :global(.prestige-tag[data-finish="mythic"] .prestige-plate) {
+  gap: .35em;
+  padding-right: .6em;
+}
+
+.inventory li {
+  --tag-size: 11px;
+}
+
+@media (max-width: 639px) {
+  .inventory, .inventory li {
+    --tag-size: 10.5px;
+  }
+
+  .inventory :global(.prestige-tag[data-finish="mythic"] .prestige-title) {
+    letter-spacing: normal;
+  }
+
+  .inventory :global(.prestige-tag[data-finish="mythic"] .prestige-crest) {
+    width: 3.25em;
+  }
+
+  .inventory :global(.prestige-tag[data-finish="mythic"] .prestige-finial) {
+    display: none;
+  }
+}

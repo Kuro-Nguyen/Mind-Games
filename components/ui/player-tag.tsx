@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { PLAYER_TAGS } from '@/lib/tags-config';
 import { cn } from '@/lib/utils';
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/components/language-provider';
 import { getTagAppearance, PrestigeTag } from './prestige-tag';
 
@@ -16,6 +16,7 @@ interface PlayerTagProps {
   /** Display goal for event milestones granted independently of the stats engine. */
   progressTarget?: number;
   currentTier?: number;
+  equipment?: { active: boolean; onToggle: () => void; disabled: boolean; full: boolean };
 }
 
 const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current: number, target: number, size?: number, strokeWidth?: number }) => {
@@ -36,7 +37,7 @@ const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current
   );
 };
 
-export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, currentTier = 1, progressTarget: goal }: PlayerTagProps) {
+export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, currentTier = 1, progressTarget: goal, equipment }: PlayerTagProps) {
   const { t } = useLanguage();
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -114,6 +115,19 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
             </div>
           </DialogHeader>
           {contentBody}
+          {equipment && isUnlocked && (
+            equipment.full && !equipment.active ? (
+              <p className="text-center text-sm text-muted-foreground">{t('tags.full')}</p>
+            ) : (
+              <DialogClose
+                disabled={equipment.disabled}
+                onClick={equipment.onToggle}
+                className="min-h-11 rounded-xl bg-primary text-sm font-medium text-primary-foreground disabled:opacity-50"
+              >
+                {t(equipment.active ? 'tags.unequip' : 'tags.equip')}
+              </DialogClose>
+            )
+          )}
         </DialogContent>
       </Dialog>
     );
@@ -122,7 +136,12 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger aria-label={accessibleName} className={cn(triggerClass, "cursor-help")}>
+        <TooltipTrigger
+          aria-label={accessibleName}
+          aria-pressed={equipment?.active}
+          onClick={equipment?.onToggle}
+          className={cn(triggerClass, equipment && !equipment.disabled ? 'cursor-pointer' : 'cursor-help')}
+        >
           {triggerElement}
         </TooltipTrigger>
         <TooltipContent sideOffset={9} className="flex-col items-stretch gap-2 rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg [&>[data-side]]:hidden">
