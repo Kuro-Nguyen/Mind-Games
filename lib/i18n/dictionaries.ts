@@ -405,7 +405,7 @@ export const dictionaries = {
       },
       gladiator: {
         name: 'Gladiator',
-        description: 'Won 50 PvP matches.'
+        description: 'Win 50 PvP matches in total.'
       },
       sudokuMind: {
         name: 'Sudoku Mind',
@@ -473,7 +473,21 @@ export const dictionaries = {
       hacker: { name: 'Hacker', desc: 'Win 20 Binairo games.' },
       plumber: { name: 'Plumber', desc: 'Win 20 Pipes games.' },
       survivor: { name: 'Survivor', desc: 'Win 20 Fog Labyrinth games.' },
-      polymath: { name: 'Polymath', desc: 'Win at least 1 game in all modes.' },
+      first_solve: { name: 'First Solve', desc: 'Win your first Solo or PvP game.' },
+      curious_mind: { name: 'Curious Mind', desc: 'Win at least once in 5 different games.' },
+      explorer: { name: 'Explorer', desc: 'Win at least once in 10 different games.' },
+      all_rounder: { name: 'All-Rounder', desc: 'Win at least once in 15 different games.' },
+      quick_thinker: { name: 'Quick Thinker', desc: 'Win 10 games in 60 seconds or less each.' },
+      lightning_reflex: { name: 'Lightning Reflex', desc: 'Win 50 games in 60 seconds or less each.' },
+      arena_rookie: { name: 'Arena Rookie', desc: 'Finish 5 PvP matches with a win or loss.' },
+      duelist: { name: 'Duelist', desc: 'Win 20 PvP matches in total.' },
+      comeback: { name: 'Comeback', desc: 'Win a PvP match after at least 5 consecutive PvP losses.' },
+      mine_magnet: { name: 'Mine Magnet', desc: 'Lose 20 Minesweeper games in a row in Solo or PvP.' },
+      upper_hand: { name: 'Upper Hand', desc: 'Play at least 51 PvP matches with a win rate above 50%.' },
+      dominator: { name: 'Dominator', desc: 'Play at least 51 PvP matches with a win rate above 70%.' },
+      comebackReady: 'Win your next PvP match!',
+      grand_tour: { name: 'Grand Tour', desc: 'Win at least once in each of the 20 main games.' },
+      polymath: { name: 'Polymath', desc: 'Win 10 games in total across Solo and PvP.' },
       veteran: { name: 'Veteran', desc: 'Achieve 100 total wins.' },
       flawless: { name: 'Flawless', desc: 'Win 10 in a row without mistakes, undo or reset. Only Sudoku, Minesweeper, Queens, Kakuro, Binairo, Futoshiki and Light Up track mistakes. Missing records break the streak.' },
       pioneer: 'Pioneer',
@@ -981,7 +995,7 @@ export const dictionaries = {
       },
       gladiator: {
         name: 'Đấu sĩ',
-        description: 'Thắng 50 trận PvP.'
+        description: 'Thắng tổng cộng 50 trận PvP.'
       },
       sudokuMind: {
         name: 'Bậc thầy Sudoku',
@@ -1049,7 +1063,21 @@ export const dictionaries = {
       hacker: { name: 'Hacker', desc: 'Thắng 20 ván Binairo.' },
       plumber: { name: 'Thợ Ống Nước', desc: 'Thắng 20 ván Pipes.' },
       survivor: { name: 'Kẻ Sinh Tồn', desc: 'Thắng 20 ván Fog Labyrinth.' },
-      polymath: { name: 'Học Giả', desc: 'Thắng ít nhất 1 ván ở tất cả các trò chơi.' },
+      first_solve: { name: 'Lời Giải Đầu', desc: 'Thắng ván Solo hoặc PvP đầu tiên.' },
+      curious_mind: { name: 'Óc Tò Mò', desc: 'Thắng ít nhất 1 ván ở mỗi trò trong 5 trò khác nhau.' },
+      explorer: { name: 'Nhà Thám Hiểm', desc: 'Thắng ít nhất 1 ván ở mỗi trò trong 10 trò khác nhau.' },
+      all_rounder: { name: 'Đa Tài', desc: 'Thắng ít nhất 1 ván ở mỗi trò trong 15 trò khác nhau.' },
+      quick_thinker: { name: 'Nhanh Trí', desc: 'Thắng 10 ván, mỗi ván trong tối đa 60 giây.' },
+      lightning_reflex: { name: 'Phản Xạ Chớp', desc: 'Thắng 50 ván, mỗi ván trong tối đa 60 giây.' },
+      arena_rookie: { name: 'Tân Binh PvP', desc: 'Hoàn thành 5 trận PvP có kết quả thắng hoặc thua.' },
+      duelist: { name: 'Kiếm Sĩ', desc: 'Thắng tổng cộng 20 trận PvP.' },
+      comeback: { name: 'Lội Ngược Dòng', desc: 'Thua ít nhất 5 trận PvP liên tiếp rồi thắng trận PvP kế tiếp.' },
+      mine_magnet: { name: 'Nam Châm Mìn', desc: 'Thua 20 ván Dò mìn liên tiếp, tính cả Solo và PvP.' },
+      upper_hand: { name: 'Chiếm Ưu Thế', desc: 'Chơi ít nhất 51 trận PvP với tỷ lệ thắng trên 50%.' },
+      dominator: { name: 'Áp Đảo', desc: 'Chơi ít nhất 51 trận PvP với tỷ lệ thắng trên 70%.' },
+      comebackReady: 'Hãy thắng trận PvP kế tiếp!',
+      grand_tour: { name: 'Đại Hành Trình', desc: 'Thắng ít nhất 1 ván ở mỗi trò trong cả 20 trò chơi chính.' },
+      polymath: { name: 'Học Giả', desc: 'Thắng tổng cộng 10 ván Solo hoặc PvP.' },
       veteran: { name: 'Lão Tướng', desc: 'Đạt tổng cộng 100 ván thắng.' },
       flawless: { name: 'Hoàn Mỹ', desc: 'Thắng 10 ván liên tiếp, không mắc lỗi, hoàn tác hay đặt lại. Chỉ Sudoku, Minesweeper, Queens, Kakuro, Binairo, Futoshiki và Light Up ghi nhận lỗi. Ván thiếu dữ liệu sẽ ngắt chuỗi.' },
       pioneer: 'Tiên Phong',

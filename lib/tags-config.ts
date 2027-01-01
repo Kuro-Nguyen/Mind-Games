@@ -11,7 +11,31 @@ function puzzleTag(id: string, icon: string, conditionType: string): PlayerTag {
   }
 }
 
+function milestone(
+  id: string, icon: string, conditionType: string, targetValue: number,
+  rarity: 'common' | 'elite' | 'epic',
+): PlayerTag {
+  const finishes = { common: 'bronze', elite: 'silver', epic: 'gold' } as const
+  return {
+    id, icon, conditionType, targetValue, rarity, fixedFinish: finishes[rarity],
+    nameKey: `tags.${id}.name`, descriptionKey: `tags.${id}.desc`,
+  }
+}
+
 export const PLAYER_TAGS: Record<string, PlayerTag> = {
+  grand_tour: milestone('grand_tour', 'Globe', 'unique_games_won', 20, 'epic'),
+  first_solve: milestone('first_solve', 'Puzzle', 'total_wins', 1, 'common'),
+  curious_mind: milestone('curious_mind', 'Search', 'unique_games_won', 5, 'common'),
+  explorer: milestone('explorer', 'Map', 'unique_games_won', 10, 'common'),
+  all_rounder: milestone('all_rounder', 'Layers', 'unique_games_won', 15, 'elite'),
+  quick_thinker: milestone('quick_thinker', 'Timer', 'fast_wins', 10, 'common'),
+  lightning_reflex: milestone('lightning_reflex', 'CloudLightning', 'fast_wins', 50, 'epic'),
+  arena_rookie: milestone('arena_rookie', 'ShieldHalf', 'totalPvpMatches', 5, 'common'),
+  duelist: milestone('duelist', 'Sword', 'pvp_wins', 20, 'common'),
+  comeback: milestone('comeback', 'Undo2', 'pvp_comeback', 6, 'common'),
+  mine_magnet: milestone('mine_magnet', 'Magnet', 'minesweeper_loss_streak', 20, 'common'),
+  upper_hand: milestone('upper_hand', 'TrendingUp', 'pvp_rate_50', 100, 'common'),
+  dominator: milestone('dominator', 'Trophy', 'pvp_rate_70', 100, 'epic'),
   snowman: {
     id: 'snowman', nameKey: 'tags.snowman.name', descriptionKey: 'tags.snowman.desc',
     icon: 'Snowflake', rarity: 'elite', fixedFinish: 'silver', conditionType: 'christmas_sleigh', targetValue: 7,
@@ -89,7 +113,8 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
     id: 'gladiator',
     nameKey: 'tags.gladiator.name',
     descriptionKey: 'tags.gladiator.description',
-    rarity: 'elite',
+    rarity: 'epic',
+    fixedFinish: 'gold',
     icon: '🛡️',
     conditionType: 'pvp_wins',
     targetValue: 50,
@@ -239,7 +264,7 @@ export const PLAYER_TAGS: Record<string, PlayerTag> = {
   clockwork: puzzleTag('clockwork', '⚙️', 'twiddle_wins'),
   switchmaster: puzzleTag('switchmaster', '🔀', 'grid_shift_wins'),
   weaver: puzzleTag('weaver', '🧵', 'untangle_wins'),
-  'polymath': { id: 'polymath', nameKey: 'tags.polymath.name', descriptionKey: 'tags.polymath.desc', rarity: 'elite', icon: '🧠', conditionType: 'all_games_played', targetValue: 1 },
+  'polymath': { id: 'polymath', nameKey: 'tags.polymath.name', descriptionKey: 'tags.polymath.desc', rarity: 'elite', icon: '🧠', conditionType: 'total_wins', targetValue: 10 },
   'veteran': { id: 'veteran', nameKey: 'tags.veteran.name', descriptionKey: 'tags.veteran.desc', rarity: 'elite', icon: '🏅', conditionType: 'total_wins', targetValue: 100 },
   'flawless': { id: 'flawless', nameKey: 'tags.flawless.name', descriptionKey: 'tags.flawless.desc', rarity: 'mythic', icon: '✨', conditionType: 'flawless_streak', targetValue: 10 },
   'pioneer': {

@@ -15,6 +15,7 @@ interface PlayerTagProps {
   currentValue?: number;
   /** Display goal for event milestones granted independently of the stats engine. */
   progressTarget?: number;
+  progressLabel?: string;
   currentTier?: number;
   equipment?: { active: boolean; onToggle: () => void; disabled: boolean; full: boolean };
 }
@@ -37,7 +38,7 @@ const ProgressRing = ({ current, target, size = 40, strokeWidth = 4 }: { current
   );
 };
 
-export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, currentTier = 1, progressTarget: goal, equipment }: PlayerTagProps) {
+export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, currentTier = 1, progressTarget: goal, progressLabel, equipment }: PlayerTagProps) {
   const { t } = useLanguage();
   const [isMobile, setIsMobile] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -93,8 +94,8 @@ export function PlayerTag({ tagId, className, isUnlocked = true, currentValue, c
       {currentValue !== undefined && progressTarget !== undefined && progressTarget > 1 && (
         <div className="flex-shrink-0 flex flex-col items-center">
           <ProgressRing current={currentValue} target={progressTarget} />
-          <span className="text-[9px] text-muted-foreground mt-1">
-            {currentValue} / {progressTarget}
+          <span className="mt-1 max-w-24 text-center text-[10px] text-muted-foreground">
+            {progressLabel ?? `${currentValue} / ${progressTarget}`}
           </span>
         </div>
       )}

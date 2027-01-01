@@ -52,7 +52,7 @@ function TagList({ items, equipped, saving, onToggle, progress }: TagListProps) 
   return (
     <div className="pb-3 pt-2">
       <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-1 sm:gap-x-4 sm:gap-y-3">
-        {(expanded ? items : items.slice(0, PAGE_SIZE)).map(({ tag, unlocked, value, tier, goal }, index) => {
+        {(expanded ? items : items.slice(0, PAGE_SIZE)).map(({ tag, unlocked, value, tier, goal, progressLabel }, index) => {
           const active = equipped.includes(tag.id)
           return (
             <li key={tag.id} className={cn(
@@ -64,6 +64,7 @@ function TagList({ items, equipped, saving, onToggle, progress }: TagListProps) 
                   tagId={tag.id}
                   currentTier={tier}
                   currentValue={value}
+                  progressLabel={progressLabel}
                   isUnlocked={unlocked}
                   equipment={unlocked ? {
                     active, disabled: saving, full: equipped.length >= MAX_EQUIPPED, onToggle: () => onToggle(tag.id),
@@ -77,7 +78,7 @@ function TagList({ items, equipped, saving, onToggle, progress }: TagListProps) 
               </div>
               {progress && (
                 <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                  {goal ? value + ' / ' + goal : t(unlocked ? 'tags.owned' : 'tags.locked')}
+                  {progressLabel ?? (goal ? value + ' / ' + goal : t(unlocked ? 'tags.owned' : 'tags.locked'))}
                 </span>
               )}
             </li>

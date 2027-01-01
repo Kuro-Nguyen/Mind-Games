@@ -9,6 +9,7 @@ function loader(stubs = {}) {
   const cache = new Map()
   function load(name, base = path.join(__dirname, '..', 'lib')) {
     if (Object.hasOwn(stubs, name)) return stubs[name]
+    if (name === '@/components/game-icons') return {}
     if (name.startsWith('@/')) return load('./' + name.slice(2), path.join(__dirname, '..'))
     if (!name.startsWith('.')) return require(name)
     const filename = require.resolve(path.resolve(base, name + '.ts'))
@@ -430,4 +431,98 @@ test('Inventory searches Vietnamese names without accents and sorts by the trans
   assert.deepEqual(find('', 'za'), ['Ong Thợ', 'Đấu sĩ', 'Anh hùng'])
   assert.equal(find('', 'rarity')[0], 'Đấu sĩ')
   assert.deepEqual(items.map(item => item.name), names)
+})
+
+const { calculateCompletion } = inventory('./services/achievement-service')
+const { GAMES } = inventory('./games')
+function finish(data, params = {}) {
+  const match = { ...win, ...params }
+  const { newStats, newlyUnlockedTags } = calculateCompletion(match, data)
+  data.stats = newStats
+  data.unlockedTags = [...(data.unlockedTags ?? []), ...newlyUnlockedTags]
+  if (match.mode === 'pvp') {
+    data.totalPvpMatches = (data.totalPvpMatches ?? 0) + 1
+    data.pvpWins = (data.pvpWins ?? 0) + Number(match.isWin)
+  }
+  return newlyUnlockedTags
+}
+
+test('Total wins, fast wins and main game coverage advance independently', () => {
+  const data = {}
+  const fast = { timeElapsed: 60 }
+  assert.deepEqual(finish(data, fast), ['first_solve'])
+  for (let i = 1; i < 9; i++) finish(data, fast)
+  assert.ok(!data.unlockedTags.includes('polymath'))
+  assert.ok(finish(data, { timeElapsed: 61 }).includes('polymath'))
+  assert.ok(finish(data, fast).includes('quick_thinker'))
+  assert.equal(data.stats.unique_games_won, 1)
+  assert.ok(!data.unlockedTags.includes('explorer'))
+  for (let i = 10; i < 49; i++) finish(data, fast)
+  assert.ok(!data.unlockedTags.includes('lightning_reflex'))
+  assert.ok(finish(data, fast).includes('lightning_reflex'))
+  assert.equal(data.stats.fast_wins, 50)
+
+  const collection = { stats: { played_event_mid_autumn: 1, unique_games_won: 1, all_games_played: 1 } }
+  const coverage = { 5: 'curious_mind', 10: 'explorer', 15: 'all_rounder', 20: 'grand_tour' }
+  for (const [i, game] of GAMES.entries()) {
+    const earned = finish(collection, { gameId: game.id })
+    assert.equal(collection.stats.unique_games_won, i + 1)
+    assert.deepEqual(earned.filter(id => Object.values(coverage).includes(id)), coverage[i+1] ? [coverage[i+1]] : [])
+    assert.equal(inventoryFor(collection).find(item => item.tag.id === 'grand_tour').unlocked, i+1 === 20)
+  }
+})
+
+test('PvP cumulative milestones survive losses, and Comeback needs a win after at least five losses', () => {
+  const pvp = { mode: 'pvp' }
+  const loss = { ...pvp, isWin: false }
+  const data = {}
+  for (let i = 0; i < 4; i++) finish(data, loss)
+  assert.ok(finish(data, pvp).includes('arena_rookie'))
+  assert.ok(!data.unlockedTags.includes('comeback'))
+  for (let i = 0; i < 6; i++) finish(data, loss)
+  finish(data)
+  assert.ok(!data.unlockedTags.includes('comeback'))
+  assert.equal(inventoryFor(data).find(item => item.tag.id === 'comeback').value, 5)
+  assert.ok(finish(data, pvp).includes('comeback'))
+  for (let count = 3; count <= 50; count++) {
+    finish(data, loss)
+    const earned = finish(data, pvp)
+    assert.equal(earned.includes('duelist'), count === 20)
+    assert.equal(earned.includes('gladiator'), count === 50)
+  }
+  const tag = inventoryFor({ unlockedTags: ['gladiator'] }).find(item => item.tag.id === 'gladiator')
+  assert.equal(tag.unlocked, true)
+  assert.equal(tag.tag.rarity, 'epic')
+})
+
+test('Mine Magnet counts only Minesweeper losses and survives subsequent wins', () => {
+  const data = {}
+  const mine = { gameId: 'minesweeper' }
+  finish(data, { ...mine, isWin: false })
+  finish(data, mine)
+  for (let i = 0; i < 19; i++) finish(data, { ...mine, isWin: false })
+  finish(data, { isWin: false })
+  assert.ok(!data.unlockedTags.includes('mine_magnet'))
+  assert.ok(finish(data, { ...mine, isWin: false, mode: 'pvp' }).includes('mine_magnet'))
+  finish(data, mine)
+  assert.equal(data.stats.minesweeper_loss_streak, 0)
+  assert.equal(inventoryFor(data).find(item => item.tag.id === 'mine_magnet').unlocked, true)
+})
+
+test('Rate tags use strict boundaries and the current result, preserving a qualifying old record', () => {
+  for (const [totalPvpMatches, pvpWins, common, epic] of [
+    [50,50,false,false], [51,26,true,false], [51,36,true,true],
+    [60,30,false,false], [60,42,true,false], [60,43,true,true],
+  ]) {
+    const items = inventoryFor({ totalPvpMatches, pvpWins })
+    assert.equal(items.find(item => item.tag.id === 'upper_hand').unlocked, common)
+    assert.equal(items.find(item => item.tag.id === 'dominator').unlocked, epic)
+  }
+  const data = { totalPvpMatches: 50, pvpWins: 35 }
+  const earned = finish(data, { mode: 'pvp' })
+  assert.ok(earned.includes('dominator') && earned.includes('upper_hand'))
+  assert.ok(!finish(data, { mode: 'pvp', isWin: false }).includes('dominator'))
+  const legacy = { totalPvpMatches: 51, pvpWins: 36 }
+  assert.ok(finish(legacy, { mode: 'pvp', isWin: false }).includes('dominator'))
+  assert.equal(inventoryFor(legacy).find(item => item.tag.id === 'dominator').unlocked, true)
 })

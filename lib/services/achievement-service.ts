@@ -1,3 +1,4 @@
+import { countGamesWon, markGameWon, pvpProgress, pvpRecord } from '../tag-progress'
 import { PLAYER_TAGS } from '../tags-config'
 import type { UserStats } from './user-stats'
 
@@ -20,15 +21,26 @@ export function calculateCompletion(params: CompletionParams, userData?: UserSta
   const newStats: Record<string, number> = { ...currentStats }
   newStats.total_games = (newStats.total_games || 0) + 1
 
+  const pvp = pvpRecord(userData)
+  const previous = pvpProgress(pvp)
+  if (mode === 'pvp') {
+    pvp.matches++
+    if (isWin) pvp.wins++
+    newStats.pvp_wins = pvp.wins
+    newStats.pvp_win_streak = isWin ? (newStats.pvp_win_streak ?? 0) + 1 : 0
+
+    // The fifth loss arms the tag. Further losses keep it ready until a win.
+    const losses = newStats.pvp_loss_streak ?? 0
+    newStats.pvp_loss_streak = isWin ? 0 : losses + 1
+    newStats.pvp_comeback = isWin && losses >= 5 ? 6 : Math.min(5, newStats.pvp_loss_streak)
+  }
+  if (gameId === 'minesweeper') {
+    newStats.minesweeper_loss_streak = isWin ? 0 : (newStats.minesweeper_loss_streak ?? 0) + 1
+  }
+
   if (isWin) {
     // Basic Wins
     newStats.total_wins = (newStats.total_wins || 0) + 1
-
-    // PvP Logic
-    if (mode === 'pvp') {
-      newStats.pvp_wins = (newStats.pvp_wins || 0) + 1
-      newStats.pvp_win_streak = (newStats.pvp_win_streak || 0) + 1
-    }
 
     // Flawless Logic (No errors made)
     if (errorsMade === 0) {
@@ -37,24 +49,13 @@ export function calculateCompletion(params: CompletionParams, userData?: UserSta
       newStats.flawless_streak = 0 // Missing evidence is not a flawless round.
     }
 
-    // Speed Demon Logic (Under 60 seconds)
-    if (timeElapsed !== undefined && timeElapsed <= 60) {
+    if (timeElapsed !== undefined && timeElapsed >= 0 && timeElapsed <= 60) {
       newStats.fast_wins = (newStats.fast_wins || 0) + 1
     }
 
-    // 1. Mark game as played for the Polymath (Học Giả) tag
-    const playedKey = `played_${gameId.replace(/-/g, '_')}`;
-    if (!newStats[playedKey]) {
-      newStats[playedKey] = 1;
-      newStats.unique_games_won = (newStats.unique_games_won || 0) + 1;
+    markGameWon(newStats, gameId)
 
-      // Keep the existing milestone of 15 different wins.
-      if (newStats.unique_games_won >= 15) {
-        newStats.all_games_played = 1;
-      }
-    }
-
-    // 2. Handle Combined Game Tags (Architect)
+    // Handle Combined Game Tags (Architect)
     if (gameId === 'bridges' || gameId === 'shikaku') {
       newStats.bridge_shikaku_wins = (newStats.bridge_shikaku_wins || 0) + 1;
     }
@@ -98,10 +99,13 @@ export function calculateCompletion(params: CompletionParams, userData?: UserSta
   } else {
     // LOST GAME - Reset Streaks
     newStats.flawless_streak = 0
-    if (mode === 'pvp') {
-      newStats.pvp_win_streak = 0
-    }
   }
+
+  newStats.unique_games_won = countGamesWon(newStats)
+  const progress: Record<string, number> = { ...newStats, ...pvpProgress(pvp) }
+  // A first loss after this update must not erase an already qualifying record.
+  progress.pvp_rate_50 = Math.max(previous.pvp_rate_50, progress.pvp_rate_50)
+  progress.pvp_rate_70 = Math.max(previous.pvp_rate_70, progress.pvp_rate_70)
 
   // Step B: Evaluate Unlocks
   const newlyUnlockedTags: string[] = []
@@ -110,7 +114,7 @@ export function calculateCompletion(params: CompletionParams, userData?: UserSta
     if (tag.isSpooky) continue // Retired event tags remain in existing collections.
     if (!currentUnlockedTags.includes(tag.id)) {
       if (tag.conditionType && tag.targetValue !== undefined) {
-        const statValue = newStats[tag.conditionType] ?? Number(userData?.[tag.conditionType as keyof UserStats] ?? 0);
+        const statValue = progress[tag.conditionType] ?? Number(userData?.[tag.conditionType as keyof UserStats] ?? 0);
         if (statValue >= tag.targetValue) {
           newlyUnlockedTags.push(tag.id)
         }
